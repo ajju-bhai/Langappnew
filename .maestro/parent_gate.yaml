@@ -1,0 +1,11 @@
+# Parent gate: a wrong answer must not open the grown-ups panel.
+appId: com.wordtrail.app
+---
+- runFlow: kids_onboarding.yaml
+- tapOn:
+    label: "Grown-ups.*"
+- assertVisible: "What is.*"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "0"
+- assertNotVisible: "Reset progress"

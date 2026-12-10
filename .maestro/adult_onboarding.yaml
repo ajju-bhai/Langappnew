@@ -1,0 +1,20 @@
+# Adult onboarding with a travel goal, then open the first lesson.
+appId: com.wordtrail.app
+---
+- clearState
+- launchApp
+- tapOn: "Adult.*"
+- tapOn: "Continue"
+- tapOn: "English for Adults"
+- tapOn: "Continue"
+- tapOn: "Your name"
+- inputText: "Arjun"
+- hideKeyboard
+- tapOn: "Continue"
+- tapOn: "Travel"
+- tapOn: "Continue"
+- tapOn: "15 min"
+- tapOn: "Let's go!"
+- assertVisible: ".*novice.*expert.*"
+- tapOn: "Review"
+- tapOn: "Progress"

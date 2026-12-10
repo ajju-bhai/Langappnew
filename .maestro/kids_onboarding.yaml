@@ -1,0 +1,15 @@
+# Kids onboarding: create a Little Explorer profile and reach the adventure map.
+appId: com.wordtrail.app
+---
+- clearState
+- launchApp
+- assertVisible: "Who's learning?"
+- tapOn: "Little Explorer.*"
+- tapOn: "Continue"
+- tapOn: "English for Kids"
+- tapOn: "Continue"
+- tapOn: "Your name"
+- inputText: "Mia"
+- hideKeyboard
+- tapOn: "Let's go!"
+- assertVisible: "Hi, Mia!"
