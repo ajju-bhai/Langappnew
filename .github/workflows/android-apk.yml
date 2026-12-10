@@ -17,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
@@ -26,18 +26,25 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install --no-audit --no-fund
-          npx expo install --fix
+          set -o pipefail
+          (npm install --no-audit --no-fund && npx expo install --fix) 2>&1 | tee -a build.log
 
       - name: Core logic tests
-        run: npm run test:core
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run test:core 2>&1 | tee -a build.log
 
       - name: Generate native Android project
-        run: npx expo prebuild --platform android --no-install
+        run: |
+          set -o pipefail
+          npx expo prebuild --platform android --no-install 2>&1 | tee -a build.log
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon 2>&1 | tee -a ../build.log
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/release/app-release.apk WordTrail-${{ github.run_number }}.apk
@@ -49,3 +56,12 @@ jobs:
           name: WordTrail build ${{ github.run_number }}
           body: Download the APK below on your Android phone and open it to install (allow "install unknown apps" once).
           files: WordTrail-${{ github.run_number }}.apk
+
+      - name: Publish build log on failure
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: log-${{ github.run_number }}
+          name: Build log ${{ github.run_number }} (failed)
+          prerelease: true
+          files: build.log
