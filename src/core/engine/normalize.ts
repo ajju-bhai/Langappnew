@@ -1,38 +1,34 @@
-/** Text normalisation and fuzzy matching used by type_answer / cloze / tile grading. */
-
-const CONTRACTIONS: Array<[RegExp, string]> = [
-  [/\bwon't\b/g, 'will not'],
-  [/\bcan't\b/g, 'can not'],
-  [/\bcannot\b/g, 'can not'],
-  [/\bshan't\b/g, 'shall not'],
-  [/\blet's\b/g, 'let us'],
-  [/\bi'm\b/g, 'i am'],
-  [/\b(\w+)n't\b/g, '$1 not'],
-  [/\b(\w+)'re\b/g, '$1 are'],
-  [/\b(\w+)'ve\b/g, '$1 have'],
-  [/\b(\w+)'ll\b/g, '$1 will'],
-  [/\b(\w+)'d\b/g, '$1 would'],
-  [/\b(\w+)'s\b/g, '$1 is'],
-];
+/** Text normalisation and fuzzy matching used by type_answer / cloze / tile grading and speech scoring. */
+import { getLang } from '../lang';
 
 /**
- * Lower-case, unify curly quotes, expand common English contractions,
+ * Lower-case, unify curly quotes, expand contractions (rules come from the language registry),
  * strip punctuation and collapse whitespace.
  * "Don't  worry!" -> "do not worry"
  */
-export function normalizeText(input: string): string {
+export function normalizeText(input: string, lang: string = 'en'): string {
   let s = input
     .normalize('NFC')
     .toLowerCase()
     .replace(/[‘’‛ʼ`´]/g, "'")
     .replace(/[“”„]/g, '"');
-  for (const [re, rep] of CONTRACTIONS) s = s.replace(re, rep);
+  for (const [re, rep] of getLang(lang).contractionRules) s = s.replace(re, rep);
   s = s
     .replace(/'/g, '')
     .replace(/[.,!?;:"()\[\]{}¿¡…–—\-_]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   return s;
+}
+
+/** Replace standalone integers 0..100 by their written form ("I have 5 cats" -> "I have five cats"). */
+export function numeralsToWords(input: string, lang: string = 'en'): string {
+  const words = getLang(lang).numberWords;
+  if (words.length === 0) return input;
+  return input.replace(/\b\d{1,3}\b/g, (m) => {
+    const n = Number(m);
+    return n >= 0 && n < words.length ? words[n]! : m;
+  });
 }
 
 /** Remove diacritics: "cómo" -> "como". */
@@ -70,15 +66,15 @@ export interface MatchResult {
  *  accent: equal ignoring diacritics (counts as correct, flagged)
  *  typo  : edit distance 1 and normalised length > 5 (disabled when `exact` is true)
  */
-export function matchAnswer(input: string, accepted: readonly string[], exact = false): MatchResult {
-  const n = normalizeText(input);
+export function matchAnswer(input: string, accepted: readonly string[], exact = false, lang: string = 'en'): MatchResult {
+  const n = normalizeText(input, lang);
   if (!n) return { kind: 'none' };
-  for (const a of accepted) if (normalizeText(a) === n) return { kind: 'exact', matched: a };
+  for (const a of accepted) if (normalizeText(a, lang) === n) return { kind: 'exact', matched: a };
   const na = stripAccents(n);
-  for (const a of accepted) if (stripAccents(normalizeText(a)) === na) return { kind: 'accent', matched: a };
+  for (const a of accepted) if (stripAccents(normalizeText(a, lang)) === na) return { kind: 'accent', matched: a };
   if (!exact) {
     for (const a of accepted) {
-      const target = stripAccents(normalizeText(a));
+      const target = stripAccents(normalizeText(a, lang));
       if (target.length > 5 && levenshtein(na, target) <= 1) return { kind: 'typo', matched: a };
     }
   }

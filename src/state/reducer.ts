@@ -1,16 +1,26 @@
 import { createCard, review, type Grade, type SrsCard } from '../core/srs';
 import {
   awardSticker,
+  defaultParental,
+  defaultPrefs,
   emptyProgress,
   recordLessonResult,
+  recordPlacementResult,
+  recordPronunciationAttempt,
+  recordTestOutResult,
+  saveWritingDraftText,
+  submitWritingResult,
   updateStreak,
+  type Parental,
+  type Prefs,
   type Progress,
   type SessionSummary,
   type UserProfile,
 } from '../core/engine';
+import { migrateState, STATE_VERSION } from './migrate';
 import { enqueue, type OutboxItem } from './sync';
 
-export const STATE_VERSION = 1;
+export { STATE_VERSION };
 
 export interface AppState {
   version: number;
@@ -38,7 +48,7 @@ export const initialState: AppState = {
 };
 
 export type AppAction =
-  | { type: 'hydrate'; state: Partial<PersistedState> | null }
+  | { type: 'hydrate'; state: unknown }
   | { type: 'addProfile'; profile: UserProfile; makeActive?: boolean; now: number }
   | { type: 'updateProfile'; profileId: string; patch: Partial<Omit<UserProfile, 'id'>>; now: number }
   | { type: 'removeProfile'; profileId: string; now: number }
@@ -51,8 +61,18 @@ export type AppAction =
       words: string[];
       now: number;
       tzOffsetMinutes: number;
+      /** Minutes spent (writes the activity history). Default: about 30 seconds per scored exercise, at least 1. */
+      minutes?: number;
     }
   | { type: 'awardSticker'; profileId: string; stickerId: string; now: number }
+  | { type: 'recordPlacement'; profileId: string; courseId: string; levelCode: string; score: number; now: number }
+  | { type: 'recordTestOut'; profileId: string; scopeId: string; score: number; passed: boolean; coversUnitIds?: string[]; now: number }
+  | { type: 'saveWritingDraft'; profileId: string; exerciseId: string; draft: string }
+  | { type: 'submitWriting'; profileId: string; exerciseId: string; /** 0..100 */ score: number; now: number }
+  | { type: 'recordPronunciation'; profileId: string; itemKey: string; score: number; selfAssessed?: boolean }
+  | { type: 'updatePrefs'; profileId: string; patch: Partial<Prefs>; now: number }
+  | { type: 'updateParental'; profileId: string; patch: Partial<Parental>; now: number }
+  | { type: 'resetProgress'; profileId: string; now: number }
   | { type: 'srsAddCards'; profileId: string; cardIds: string[]; now: number }
   | { type: 'srsReview'; profileId: string; cardId: string; grade: Grade; now: number }
   | { type: 'ackOutbox'; ids: string[] }
@@ -61,23 +81,17 @@ export type AppAction =
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'hydrate': {
-      const s = action.state;
+      const s = migrateState(action.state);
       if (!s) return { ...state, hydrated: true };
-      const profiles = s.profiles ?? [];
-      const active = s.activeProfileId && profiles.some((p) => p.id === s.activeProfileId) ? s.activeProfileId : null;
-      return {
-        ...state,
-        hydrated: true,
-        profiles,
-        activeProfileId: active,
-        progress: s.progress ?? {},
-        srs: s.srs ?? {},
-        outbox: s.outbox ?? [],
-      };
+      return { ...state, hydrated: true, version: s.version, profiles: s.profiles, activeProfileId: s.activeProfileId, progress: s.progress, srs: s.srs, outbox: s.outbox };
     }
     case 'addProfile': {
-      const { profile } = action;
-      if (state.profiles.some((p) => p.id === profile.id)) return state;
+      if (state.profiles.some((p) => p.id === action.profile.id)) return state;
+      const profile: UserProfile = {
+        ...action.profile,
+        prefs: action.profile.prefs ?? defaultPrefs(action.profile.track),
+        ...(action.profile.track === 'kids' ? { parental: action.profile.parental ?? defaultParental() } : {}),
+      };
       return {
         ...state,
         profiles: [...state.profiles, profile],
@@ -119,7 +133,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'recordLesson': {
       const prev = state.progress[action.profileId];
       if (!prev) return state;
-      let next = recordLessonResult(prev, action.lessonId, action.summary, action.words, action.now);
+      let next = recordLessonResult(prev, action.lessonId, action.summary, action.words, action.now, { tzOffsetMinutes: action.tzOffsetMinutes, minutes: action.minutes });
       next = updateStreak(next, action.now, action.tzOffsetMinutes);
       return {
         ...state,
@@ -141,6 +155,81 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         progress: { ...state.progress, [action.profileId]: next },
         outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'progress.sticker', payload: { stickerId: action.stickerId }, createdAt: action.now }),
+      };
+    }
+    case 'recordPlacement': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      const rec = { courseId: action.courseId, levelCode: action.levelCode, score: action.score, at: action.now };
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: recordPlacementResult(prev, rec) },
+        outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'progress.placement', payload: rec, createdAt: action.now }),
+      };
+    }
+    case 'recordTestOut': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: recordTestOutResult(prev, action.scopeId, action.score, action.passed, action.now, action.coversUnitIds ?? []) },
+        outbox: enqueue(state.outbox, {
+          profileId: action.profileId,
+          op: 'progress.testout',
+          payload: { scopeId: action.scopeId, score: action.score, passed: action.passed },
+          createdAt: action.now,
+        }),
+      };
+    }
+    case 'saveWritingDraft': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      if (prev.writing[action.exerciseId]?.draft === action.draft) return state;
+      // Drafts are device-local: no outbox item.
+      return { ...state, progress: { ...state.progress, [action.profileId]: saveWritingDraftText(prev, action.exerciseId, action.draft) } };
+    }
+    case 'submitWriting': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: submitWritingResult(prev, action.exerciseId, action.score, action.now) },
+        outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'writing.submit', payload: { exerciseId: action.exerciseId, score: action.score }, createdAt: action.now }),
+      };
+    }
+    case 'recordPronunciation': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      const next = recordPronunciationAttempt(prev, action.itemKey, action.score, action.selfAssessed);
+      return next === prev ? state : { ...state, progress: { ...state.progress, [action.profileId]: next } };
+    }
+    case 'updatePrefs': {
+      const existing = state.profiles.find((p) => p.id === action.profileId);
+      if (!existing) return state;
+      const prefs = { ...defaultPrefs(existing.track), ...existing.prefs, ...action.patch };
+      return {
+        ...state,
+        profiles: state.profiles.map((p) => (p.id === existing.id ? { ...p, prefs } : p)),
+        outbox: enqueue(state.outbox, { profileId: existing.id, op: 'profile.prefs', payload: prefs, createdAt: action.now }),
+      };
+    }
+    case 'updateParental': {
+      const existing = state.profiles.find((p) => p.id === action.profileId);
+      if (!existing) return state;
+      const parental = { ...defaultParental(), ...existing.parental, ...action.patch };
+      return {
+        ...state,
+        profiles: state.profiles.map((p) => (p.id === existing.id ? { ...p, parental } : p)),
+        outbox: enqueue(state.outbox, { profileId: existing.id, op: 'profile.prefs', payload: { parental }, createdAt: action.now }),
+      };
+    }
+    case 'resetProgress': {
+      if (!state.progress[action.profileId]) return state;
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: emptyProgress() },
+        srs: { ...state.srs, [action.profileId]: {} },
+        outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'progress.reset', payload: null, createdAt: action.now }),
       };
     }
     case 'srsAddCards': {
@@ -174,5 +263,5 @@ export function appReducer(state: AppState, action: AppAction): AppState {
 export function toPersisted(state: AppState): PersistedState {
   const { hydrated: _h, ...rest } = state;
   void _h;
-  return rest;
+  return { ...rest, version: STATE_VERSION };
 }

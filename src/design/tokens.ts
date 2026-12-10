@@ -1,0 +1,584 @@
+/**
+ * WordTrail design tokens. PURE TypeScript (no React Native imports) so it can be unit tested with node:test.
+ * This is the only file in the app allowed to contain raw colour literals.
+ */
+
+export type Track = 'kids' | 'teen' | 'adult';
+export type Scheme = 'light' | 'dark';
+export type Variant = 'kids' | 'pro';
+
+/* ------------------------------------------------------------------ primitives */
+
+export const violet = {
+  50: '#F5F3FF',
+  100: '#EDE9FE',
+  200: '#DDD6FE',
+  300: '#C4B5FD',
+  400: '#A78BFA',
+  500: '#8B5CF6',
+  600: '#7C3AED',
+  700: '#6D28D9',
+  800: '#5B21B6',
+  900: '#4C1D95',
+} as const;
+
+export const teal = {
+  50: '#F0FDFA',
+  100: '#CCFBF1',
+  300: '#5EEAD4',
+  400: '#2DD4BF',
+  600: '#0D9488',
+  700: '#0F766E',
+  900: '#134E4A',
+} as const;
+
+export const neutral = {
+  0: '#FFFFFF',
+  25: '#FBFAFE',
+  50: '#F6F5FA',
+  100: '#EEEDF5',
+  200: '#E2E0EC',
+  300: '#CBC8DA',
+  400: '#A19DB5',
+  /** Added for 3:1 UI borders on light surfaces. */
+  450: '#8A86A0',
+  500: '#757189',
+  600: '#57536A',
+  700: '#3D3A4F',
+  /** Added for 3:1 UI borders on dark surfaces. */
+  750: '#6B6788',
+  800: '#26243A',
+  900: '#17152A',
+  950: '#0E0D1A',
+} as const;
+
+export const kidsPalette = {
+  sun: '#F97316',
+  sunPressed: '#C2410C',
+  sunContainer: '#FFEDD5',
+  sunContainerDark: '#3A2412',
+  sunOnContainer: '#7C2D12',
+  sunOnContainerDark: '#FED7AA',
+  sky: '#38BDF8',
+  grass: '#22C55E',
+  berry: '#A855F7',
+  berry400: '#C084FC',
+  berry700: '#7E22CE',
+  cream: '#FFF7ED',
+  bgDark: '#1E1A2E',
+  surfaceDark: '#2A2540',
+  surfaceAltDark: '#353052',
+  borderLight: '#FED7AA',
+  borderDark: '#4A4370',
+} as const;
+
+export const status = {
+  success: { light: '#15803D', dark: '#4ADE80' },
+  warning: { light: '#B45309', dark: '#FBBF24' },
+  danger: { light: '#D12020', dark: '#F87171' },
+  info: { light: '#2563EB', dark: '#60A5FA' },
+} as const;
+
+export const amber = '#F59E0B';
+
+const statusContainers = {
+  light: {
+    success: { bg: '#DCFCE7', on: '#14532D' },
+    warning: { bg: '#FEF3C7', on: '#78350F' },
+    danger: { bg: '#FEE2E2', on: '#7F1D1D' },
+    info: { bg: '#DBEAFE', on: '#1E3A8A' },
+  },
+  dark: {
+    success: { bg: '#0F2E1B', on: '#BBF7D0' },
+    warning: { bg: '#33260A', on: '#FDE68A' },
+    danger: { bg: '#3B1414', on: '#FECACA' },
+    info: { bg: '#14233F', on: '#BFDBFE' },
+  },
+} as const;
+
+/** Tints used by emoji picture tiles. Each is {light tile bg, dark tile bg}. */
+export const pictureTints = {
+  violet: { light: '#EDE9FE', dark: '#2A1F4D' },
+  teal: { light: '#CCFBF1', dark: '#0F2E2C' },
+  sun: { light: '#FFEDD5', dark: '#3A2412' },
+  sky: { light: '#E0F2FE', dark: '#0C2A3D' },
+  grass: { light: '#DCFCE7', dark: '#0F2E1B' },
+  berry: { light: '#F3E8FF', dark: '#2E1A47' },
+  rose: { light: '#FFE4E6', dark: '#3B1420' },
+  amber: { light: '#FEF3C7', dark: '#33260A' },
+} as const;
+export type PictureTint = keyof typeof pictureTints;
+
+/* ------------------------------------------------------------------ semantic roles */
+
+export interface ColorRoles {
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  /** Raised surface (elevated cards, sheets). */
+  surfaceRaised: string;
+  border: string;
+  /** Meets 3:1 against bg/surface; use for input outlines and control edges. */
+  borderStrong: string;
+  text: string;
+  textMuted: string;
+  textSubtle: string;
+  overlay: string;
+  focus: string;
+
+  primary: string;
+  onPrimary: string;
+  /** Darker/lighter variant for pressed state and the kids 3D button edge. */
+  primaryPressed: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  /** Primary colour safe to use as TEXT or icon on bg/surface (>=4.5:1). */
+  primaryText: string;
+  secondary: string;
+  onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+
+  success: string;
+  onSuccess: string;
+  successContainer: string;
+  onSuccessContainer: string;
+  warning: string;
+  onWarning: string;
+  warningContainer: string;
+  onWarningContainer: string;
+  danger: string;
+  onDanger: string;
+  dangerContainer: string;
+  onDangerContainer: string;
+  info: string;
+  onInfo: string;
+  infoContainer: string;
+  onInfoContainer: string;
+
+  streak: string;
+  star: string;
+  disabledBg: string;
+  disabledText: string;
+  /** Skeleton base + shimmer colours. */
+  skeleton: string;
+  skeletonHighlight: string;
+  white: string;
+  black: string;
+}
+
+interface Accent {
+  primary: string;
+  onPrimary: string;
+  primaryPressed: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  primaryText: string;
+  secondary: string;
+  onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+}
+
+export const trackAccents: Record<Track, Record<Scheme, Accent>> = {
+  adult: {
+    light: {
+      primary: violet[700],
+      onPrimary: neutral[0],
+      primaryPressed: violet[800],
+      primaryContainer: violet[100],
+      onPrimaryContainer: violet[900],
+      primaryText: violet[700],
+      secondary: teal[700],
+      onSecondary: neutral[0],
+      secondaryContainer: teal[100],
+      onSecondaryContainer: teal[900],
+    },
+    dark: {
+      primary: violet[400],
+      onPrimary: '#1A1033',
+      primaryPressed: violet[300],
+      primaryContainer: '#2A1F4D',
+      onPrimaryContainer: violet[200],
+      primaryText: violet[400],
+      secondary: teal[400],
+      onSecondary: '#042F2E',
+      secondaryContainer: '#0F2E2C',
+      onSecondaryContainer: teal[100],
+    },
+  },
+  teen: {
+    light: {
+      primary: teal[700],
+      onPrimary: neutral[0],
+      primaryPressed: teal[900],
+      primaryContainer: teal[50],
+      onPrimaryContainer: teal[900],
+      primaryText: teal[700],
+      secondary: violet[600],
+      onSecondary: neutral[0],
+      secondaryContainer: violet[100],
+      onSecondaryContainer: violet[900],
+    },
+    dark: {
+      primary: teal[400],
+      onPrimary: '#042F2E',
+      primaryPressed: teal[300],
+      primaryContainer: '#0F2E2C',
+      onPrimaryContainer: teal[100],
+      primaryText: teal[400],
+      secondary: violet[400],
+      onSecondary: '#1A1033',
+      secondaryContainer: '#2A1F4D',
+      onSecondaryContainer: violet[200],
+    },
+  },
+  kids: {
+    light: {
+      primary: kidsPalette.sun,
+      // White on sun orange is only ~2.8:1, so kids buttons use dark ink.
+      onPrimary: neutral[900],
+      primaryPressed: kidsPalette.sunPressed,
+      primaryContainer: kidsPalette.sunContainer,
+      onPrimaryContainer: kidsPalette.sunOnContainer,
+      primaryText: kidsPalette.sunPressed,
+      secondary: kidsPalette.berry700,
+      onSecondary: neutral[0],
+      secondaryContainer: '#F3E8FF',
+      onSecondaryContainer: '#581C87',
+    },
+    dark: {
+      primary: kidsPalette.sun,
+      onPrimary: neutral[900],
+      primaryPressed: kidsPalette.sunPressed,
+      primaryContainer: kidsPalette.sunContainerDark,
+      onPrimaryContainer: kidsPalette.sunOnContainerDark,
+      primaryText: kidsPalette.sun,
+      secondary: kidsPalette.berry400,
+      onSecondary: neutral[900],
+      secondaryContainer: '#2E1A47',
+      onSecondaryContainer: '#E9D5FF',
+    },
+  },
+};
+
+function baseColors(scheme: Scheme, track: Track): Omit<ColorRoles, keyof Accent> {
+  const light = scheme === 'light';
+  const kids = track === 'kids';
+  const sc = statusContainers[scheme];
+  const bg = light ? (kids ? kidsPalette.cream : neutral[50]) : kids ? kidsPalette.bgDark : neutral[950];
+  const surface = light ? neutral[0] : kids ? kidsPalette.surfaceDark : neutral[900];
+  const surfaceAlt = light ? (kids ? kidsPalette.sunContainer : neutral[100]) : kids ? kidsPalette.surfaceAltDark : '#201E33';
+  return {
+    bg,
+    surface,
+    surfaceAlt,
+    surfaceRaised: light ? neutral[0] : kids ? '#302A4C' : '#1B1930',
+    border: light ? (kids ? kidsPalette.borderLight : neutral[200]) : kids ? kidsPalette.borderDark : '#2E2B45',
+    borderStrong: light ? neutral[450] : kids ? '#8C86B3' : neutral[750],
+    text: light ? neutral[900] : '#F3F2F8',
+    textMuted: light ? neutral[600] : '#A9A6BD',
+    textSubtle: light ? neutral[500] : neutral[400],
+    overlay: light ? 'rgba(14,13,26,0.48)' : 'rgba(0,0,0,0.6)',
+    focus: violet[500],
+    success: status.success[scheme],
+    onSuccess: light ? neutral[0] : neutral[900],
+    successContainer: sc.success.bg,
+    onSuccessContainer: sc.success.on,
+    warning: status.warning[scheme],
+    onWarning: light ? neutral[0] : neutral[900],
+    warningContainer: sc.warning.bg,
+    onWarningContainer: sc.warning.on,
+    danger: status.danger[scheme],
+    onDanger: light ? neutral[0] : neutral[900],
+    dangerContainer: sc.danger.bg,
+    onDangerContainer: sc.danger.on,
+    info: status.info[scheme],
+    onInfo: light ? neutral[0] : neutral[900],
+    infoContainer: sc.info.bg,
+    onInfoContainer: sc.info.on,
+    streak: amber,
+    star: amber,
+    disabledBg: light ? neutral[100] : '#252238',
+    disabledText: light ? neutral[500] : neutral[400],
+    skeleton: light ? neutral[100] : '#252238',
+    skeletonHighlight: light ? neutral[50] : '#312D4A',
+    white: neutral[0],
+    black: '#000000',
+  };
+}
+
+export function buildColors(track: Track, scheme: Scheme): ColorRoles {
+  return { ...baseColors(scheme, track), ...trackAccents[track][scheme] };
+}
+
+/* ------------------------------------------------------------------ typography */
+
+export const fontFamilies = {
+  pro: {
+    regular: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    semibold: 'Inter_600SemiBold',
+    bold: 'Inter_700Bold',
+  },
+  kids: {
+    regular: 'Baloo2_500Medium',
+    medium: 'Baloo2_500Medium',
+    semibold: 'Baloo2_700Bold',
+    bold: 'Baloo2_700Bold',
+    extrabold: 'Baloo2_800ExtraBold',
+  },
+  numeric: {
+    semibold: 'SpaceGrotesk_600SemiBold',
+    bold: 'SpaceGrotesk_700Bold',
+  },
+} as const;
+
+export type TypeRole =
+  | 'display'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'title'
+  | 'body'
+  | 'bodySm'
+  | 'label'
+  | 'caption'
+  | 'overline'
+  | 'statLg'
+  | 'stat'
+  | 'statSm';
+
+export interface TextToken {
+  fontFamily: string;
+  fontSize: number;
+  lineHeight: number;
+  letterSpacing?: number;
+  textTransform?: 'uppercase';
+}
+export type TypeScale = Record<TypeRole, TextToken>;
+
+const P = fontFamilies.pro;
+const K = fontFamilies.kids;
+const N = fontFamilies.numeric;
+
+export const proTypeBase: TypeScale = {
+  display: { fontFamily: P.bold, fontSize: 32, lineHeight: 40, letterSpacing: -0.4 },
+  h1: { fontFamily: P.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.2 },
+  h2: { fontFamily: P.semibold, fontSize: 22, lineHeight: 28 },
+  h3: { fontFamily: P.semibold, fontSize: 18, lineHeight: 24 },
+  title: { fontFamily: P.semibold, fontSize: 16, lineHeight: 22 },
+  body: { fontFamily: P.regular, fontSize: 16, lineHeight: 24 },
+  bodySm: { fontFamily: P.regular, fontSize: 14, lineHeight: 20 },
+  label: { fontFamily: P.medium, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: P.regular, fontSize: 12, lineHeight: 16 },
+  overline: { fontFamily: P.semibold, fontSize: 11, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase' },
+  statLg: { fontFamily: N.bold, fontSize: 32, lineHeight: 36 },
+  stat: { fontFamily: N.bold, fontSize: 24, lineHeight: 28 },
+  statSm: { fontFamily: N.semibold, fontSize: 18, lineHeight: 24 },
+};
+
+export const kidsTypeBase: TypeScale = {
+  display: { fontFamily: K.extrabold, fontSize: 40, lineHeight: 48 },
+  h1: { fontFamily: K.extrabold, fontSize: 32, lineHeight: 40 },
+  h2: { fontFamily: K.bold, fontSize: 26, lineHeight: 32 },
+  h3: { fontFamily: K.bold, fontSize: 22, lineHeight: 28 },
+  title: { fontFamily: K.bold, fontSize: 20, lineHeight: 28 },
+  body: { fontFamily: K.regular, fontSize: 20, lineHeight: 28 },
+  bodySm: { fontFamily: K.regular, fontSize: 18, lineHeight: 24 },
+  label: { fontFamily: K.bold, fontSize: 18, lineHeight: 24 },
+  caption: { fontFamily: K.regular, fontSize: 16, lineHeight: 20 },
+  overline: { fontFamily: K.bold, fontSize: 14, lineHeight: 20, letterSpacing: 0.6, textTransform: 'uppercase' },
+  statLg: { fontFamily: K.extrabold, fontSize: 40, lineHeight: 44 },
+  stat: { fontFamily: K.extrabold, fontSize: 30, lineHeight: 34 },
+  statSm: { fontFamily: K.bold, fontSize: 22, lineHeight: 28 },
+};
+
+export const TEXT_SCALES = [1, 1.15, 1.3] as const;
+export type TextScale = (typeof TEXT_SCALES)[number];
+
+export function scaleTypeScale(base: TypeScale, scale: number): TypeScale {
+  const out = {} as TypeScale;
+  (Object.keys(base) as TypeRole[]).forEach((k) => {
+    const t = base[k];
+    out[k] = { ...t, fontSize: Math.round(t.fontSize * scale), lineHeight: Math.round(t.lineHeight * scale) };
+  });
+  return out;
+}
+
+/* ------------------------------------------------------------------ spacing, radius, elevation, motion, a11y */
+
+export const spacing = {
+  none: 0,
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  base: 16,
+  lg: 20,
+  xl: 24,
+  xxl: 32,
+  x3: 40,
+  x4: 48,
+  x5: 64,
+} as const;
+export type SpacingKey = keyof typeof spacing;
+export const layout = { gutter: 20, cardGap: 16, maxContentWidth: 640 } as const;
+
+export const radiusPro = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
+export const radiusKids = { xs: 8, sm: 12, md: 20, lg: 28, xl: 36, pill: 999 } as const;
+export type Radius = { [K in keyof typeof radiusPro]: number };
+
+export interface ElevationToken {
+  shadowColor: string;
+  shadowOffset: { width: number; height: number };
+  shadowOpacity: number;
+  shadowRadius: number;
+  elevation: number;
+}
+export type ElevationLevel = 'e0' | 'e1' | 'e2' | 'e3' | 'e4';
+
+export function buildElevation(scheme: Scheme): Record<ElevationLevel, ElevationToken> {
+  const k = scheme === 'dark' ? 1.8 : 1; // dark mode leans on surface steps, so shadows only need to ground the element
+  const mk = (y: number, blur: number, op: number, elev: number): ElevationToken => ({
+    shadowColor: neutral[950],
+    shadowOffset: { width: 0, height: y },
+    shadowOpacity: Math.min(0.5, +(op * k).toFixed(2)),
+    shadowRadius: blur,
+    elevation: elev,
+  });
+  return {
+    e0: { shadowColor: neutral[950], shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0, shadowRadius: 0, elevation: 0 },
+    e1: mk(1, 3, 0.06, 1),
+    e2: mk(2, 8, 0.08, 3),
+    e3: mk(6, 16, 0.12, 8),
+    e4: mk(8, 24, 0.16, 12),
+  };
+}
+
+export const motion = {
+  duration: { fast: 120, base: 200, slow: 320, celebrate: 600 },
+  /** Cubic-bezier control points [x1, y1, x2, y2]. */
+  easing: {
+    standard: [0.2, 0, 0, 1] as const,
+    emphasized: [0.3, 0, 0, 1] as const,
+    exit: [0.3, 0, 1, 1] as const,
+  },
+  pressScale: 0.97,
+  pressSpring: { damping: 18, stiffness: 220, mass: 1 },
+  sheetDuration: 320,
+  toastOffset: 8,
+} as const;
+
+export const a11y = {
+  minTarget: 48,
+  minTargetKids: 64,
+  maxFontSizeMultiplier: 1.6,
+  contrastText: 4.5,
+  contrastUi: 3,
+} as const;
+
+/* ------------------------------------------------------------------ WCAG contrast */
+
+export function hexToRgb(hex: string): [number, number, number] {
+  let h = hex.trim().replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 8) h = h.slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) throw new Error(`Invalid hex colour: ${hex}`);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+export function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG 2.x contrast ratio (1..21) between two opaque hex colours. */
+export function contrastRatio(fg: string, bg: string): number {
+  const a = relativeLuminance(fg);
+  const b = relativeLuminance(bg);
+  const hi = Math.max(a, b);
+  const lo = Math.min(a, b);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Alpha-blend `fg` (hex) at `alpha` over `bg` (hex), returning hex. */
+export function blend(fg: string, bg: string, alpha: number): string {
+  const f = hexToRgb(fg);
+  const b = hexToRgb(bg);
+  const to = (i: number) => Math.round(f[i]! * alpha + b[i]! * (1 - alpha)).toString(16).padStart(2, '0');
+  return `#${to(0)}${to(1)}${to(2)}`.toUpperCase();
+}
+
+/* ------------------------------------------------------------------ theme */
+
+export interface Theme {
+  track: Track;
+  scheme: Scheme;
+  variant: Variant;
+  isKids: boolean;
+  isDark: boolean;
+  textScale: number;
+  colors: ColorRoles;
+  type: TypeScale;
+  fonts: { body: string; bodyMedium: string; bodyBold: string; heading: string; numeric: string };
+  spacing: typeof spacing;
+  layout: typeof layout;
+  radius: Radius;
+  elevation: Record<ElevationLevel, ElevationToken>;
+  motion: typeof motion;
+  a11y: typeof a11y;
+  /** Minimum interactive target in dp for this variant. */
+  minTarget: number;
+}
+
+export interface BuildThemeInput {
+  track: Track;
+  scheme: Scheme;
+  textScale?: number;
+}
+
+export function variantForTrack(track: Track): Variant {
+  return track === 'kids' ? 'kids' : 'pro';
+}
+
+export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): Theme {
+  const variant = variantForTrack(track);
+  const kids = variant === 'kids';
+  const scale = Number.isFinite(textScale) && textScale > 0 ? textScale : 1;
+  const type = scaleTypeScale(kids ? kidsTypeBase : proTypeBase, scale);
+  return {
+    track,
+    scheme,
+    variant,
+    isKids: kids,
+    isDark: scheme === 'dark',
+    textScale: scale,
+    colors: buildColors(track, scheme),
+    type,
+    fonts: kids
+      ? { body: K.regular, bodyMedium: K.medium, bodyBold: K.bold, heading: K.extrabold, numeric: K.extrabold }
+      : { body: P.regular, bodyMedium: P.medium, bodyBold: P.semibold, heading: P.bold, numeric: N.bold },
+    spacing,
+    layout,
+    radius: kids ? radiusKids : radiusPro,
+    elevation: buildElevation(scheme),
+    motion,
+    a11y,
+    minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
+  };
+}
+
+/** Resolve a stored theme preference + system scheme into a concrete scheme. */
+export function resolveScheme(pref: 'system' | 'light' | 'dark' | undefined | null, system: 'light' | 'dark' | null | undefined): Scheme {
+  if (pref === 'light' || pref === 'dark') return pref;
+  return system === 'dark' ? 'dark' : 'light';
+}
+
+/** Snap an arbitrary stored value to a supported text scale. */
+export function normaliseTextScale(v: unknown): TextScale {
+  return v === 1.15 || v === 1.3 ? v : 1;
+}

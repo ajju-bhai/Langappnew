@@ -7,6 +7,11 @@ export type OutboxOp =
   | 'profile.delete'
   | 'progress.lesson'
   | 'progress.sticker'
+  | 'progress.placement'
+  | 'progress.testout'
+  | 'progress.reset'
+  | 'writing.submit'
+  | 'profile.prefs'
   | 'srs.review';
 
 export interface OutboxItem {

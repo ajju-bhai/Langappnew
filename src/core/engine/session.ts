@@ -1,41 +1,62 @@
-import type { Exercise, Lesson } from '../content/types';
-import { gradeAnswer, isKnownExercise, isScored, type Answer, type GradeResult } from './grade';
+import type { Exercise, ExerciseType } from '../content/types';
+import { gradeAnswer, isKnownExercise, isScored, scoreOf, type Answer, type GradeContext, type GradeResult } from './grade';
 
 export interface AnsweredEntry {
   exerciseId: string;
+  /** Correct enough to count (comprehension/writing: score >= 0.6). */
   correct: boolean;
   scored: boolean;
   near?: boolean;
+  /** 0..1 partial credit. */
+  score: number;
+  /** Speaking exercise passed with "I said it" (excluded from pronunciation stats). */
+  selfAssessed?: boolean;
 }
 
 export interface SessionSummary {
   total: number; // scored exercises
   correct: number;
-  accuracy: number; // 0..1
+  /** Mean score over scored exercises, 0..1 (sum of partial credits / total). */
+  accuracy: number;
   xp: number;
   stars: 0 | 1 | 2 | 3;
-  skipped: number; // unknown exercise types that were skipped
+  skipped: number; // unknown or excluded exercises that were skipped
   mistakes: string[]; // exercise ids answered wrongly
+  /** Per-exercise record (optional so hand-built summaries stay valid). */
+  entries?: AnsweredEntry[];
 }
+
+export type SessionMode = 'lesson' | 'quiz';
 
 export type SessionState =
   | { status: 'idle' }
   | {
       status: 'active';
       lessonId: string;
-      exercises: Exercise[]; // known types only
+      mode: SessionMode;
+      ctx: GradeContext;
+      exercises: Exercise[]; // known, non-excluded types only
       skipped: number;
       index: number;
-      /** 'question' = waiting for an answer; 'feedback' = answered, waiting for next. */
-      phase: 'question' | 'feedback';
+      /** 'question' = waiting for an answer; 'pending' = async grading (writing); 'feedback' = answered, waiting for next. Quiz mode never shows 'feedback'. */
+      phase: 'question' | 'pending' | 'feedback';
       lastResult?: GradeResult;
       answered: AnsweredEntry[];
     }
-  | { status: 'finished'; lessonId: string; answered: AnsweredEntry[]; summary: SessionSummary };
+  | { status: 'finished'; lessonId: string; mode: SessionMode; answered: AnsweredEntry[]; summary: SessionSummary };
+
+export interface StartOptions {
+  mode?: SessionMode;
+  /** Exercise types to leave out (e.g. ['speak_word','speak_sentence'] when the mic is off). */
+  exclude?: readonly ExerciseType[];
+  ctx?: GradeContext;
+}
 
 export type SessionAction =
-  | { type: 'start'; lesson: Lesson }
+  | ({ type: 'start'; lesson: { id: string; exercises: readonly Exercise[] } } & StartOptions)
   | { type: 'answer'; answer: Answer }
+  /** Deliver the result of async grading (writing) while phase is 'pending'. */
+  | { type: 'answerGraded'; result: GradeResult }
   | { type: 'next' }
   | { type: 'finish' };
 
@@ -56,28 +77,63 @@ export function summarize(answered: AnsweredEntry[], skipped: number): SessionSu
   const scored = answered.filter((a) => a.scored);
   const correct = scored.filter((a) => a.correct).length;
   const total = scored.length;
-  const accuracy = total === 0 ? 1 : correct / total;
+  const accuracy = total === 0 ? 1 : scored.reduce((s, a) => s + a.score, 0) / total;
   const stars = starsFor(accuracy, total);
-  const xp = correct * XP_PER_CORRECT + (total > 0 && correct === total ? XP_PERFECT_BONUS : 0);
-  return { total, correct, accuracy, xp, stars, skipped, mistakes: scored.filter((a) => !a.correct).map((a) => a.exerciseId) };
+  const xp = Math.round(scored.reduce((s, a) => s + a.score * XP_PER_CORRECT, 0)) + (total > 0 && correct === total ? XP_PERFECT_BONUS : 0);
+  return { total, correct, accuracy, xp, stars, skipped, mistakes: scored.filter((a) => !a.correct).map((a) => a.exerciseId), entries: answered };
+}
+
+/** Build the state for a new session (same as dispatching `start` on the idle state). */
+export function startSession(lesson: { id: string; exercises: readonly Exercise[] }, opts: StartOptions = {}): SessionState {
+  return sessionReducer(initialSession, { type: 'start', lesson, ...opts });
+}
+
+type Active = Extract<SessionState, { status: 'active' }>;
+
+function entryFor(ex: Exercise, result: GradeResult): AnsweredEntry {
+  return {
+    exerciseId: ex.id,
+    correct: result.correct,
+    scored: isScored(ex),
+    score: isScored(ex) ? scoreOf(result) : 1,
+    ...(result.near ? { near: true } : {}),
+    ...(result.detail?.selfAssessed ? { selfAssessed: true } : {}),
+  };
+}
+
+function record(state: Active, result: GradeResult): SessionState {
+  const ex = state.exercises[state.index]!;
+  const answered = [...state.answered, entryFor(ex, result)];
+  if (state.mode === 'quiz') {
+    const nextIndex = state.index + 1;
+    const base: Active = { ...state, answered, phase: 'question', lastResult: undefined };
+    return nextIndex >= state.exercises.length ? finishState(base) : { ...base, index: nextIndex };
+  }
+  return { ...state, phase: 'feedback', lastResult: result, answered };
 }
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
   switch (action.type) {
     case 'start': {
-      const known = action.lesson.exercises.filter(isKnownExercise);
+      const mode = action.mode ?? 'lesson';
+      const excluded = new Set<string>(action.exclude ?? []);
+      const known = action.lesson.exercises.filter((e) => isKnownExercise(e) && !excluded.has(e.type));
       const skipped = action.lesson.exercises.length - known.length;
       if (known.length === 0) {
-        return { status: 'finished', lessonId: action.lesson.id, answered: [], summary: summarize([], skipped) };
+        return { status: 'finished', lessonId: action.lesson.id, mode, answered: [], summary: summarize([], skipped) };
       }
-      return { status: 'active', lessonId: action.lesson.id, exercises: known, skipped, index: 0, phase: 'question', answered: [] };
+      return { status: 'active', lessonId: action.lesson.id, mode, ctx: action.ctx ?? {}, exercises: known, skipped, index: 0, phase: 'question', answered: [] };
     }
     case 'answer': {
       if (state.status !== 'active' || state.phase !== 'question') return state;
       const ex = state.exercises[state.index]!;
-      const result = gradeAnswer(ex, action.answer);
-      const entry: AnsweredEntry = { exerciseId: ex.id, correct: result.correct, scored: isScored(ex), ...(result.near ? { near: true } : {}) };
-      return { ...state, phase: 'feedback', lastResult: result, answered: [...state.answered, entry] };
+      const result = gradeAnswer(ex, action.answer, state.ctx);
+      if (result.pending) return { ...state, phase: 'pending', lastResult: result };
+      return record(state, result);
+    }
+    case 'answerGraded': {
+      if (state.status !== 'active' || state.phase !== 'pending') return state;
+      return record(state, { ...action.result, pending: undefined });
     }
     case 'next': {
       if (state.status !== 'active' || state.phase !== 'feedback') return state;
@@ -90,8 +146,8 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
   }
 }
 
-function finishState(state: Extract<SessionState, { status: 'active' }>): SessionState {
-  return { status: 'finished', lessonId: state.lessonId, answered: state.answered, summary: summarize(state.answered, state.skipped) };
+function finishState(state: Active): SessionState {
+  return { status: 'finished', lessonId: state.lessonId, mode: state.mode, answered: state.answered, summary: summarize(state.answered, state.skipped) };
 }
 
 export function currentExercise(state: SessionState): Exercise | undefined {

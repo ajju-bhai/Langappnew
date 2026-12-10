@@ -1,11 +1,10 @@
-import type { ContentPack, Course, Language } from '../types';
-import { englishKidsPack } from './englishKids';
-import { englishAdultPack } from './englishAdults';
-import { spanishAdultPack } from './spanishAdults';
+import type { ContentPack, Course, Language, PlacementBank } from '../types';
+import { englishPack } from './en';
 
-export { englishKidsPack, englishAdultPack, spanishAdultPack };
+export { englishPack, englishKidsCourse, englishTeenCourse, englishAdultCourse, mergeGlossary, LEGACY_LESSON_IDS, LEGACY_COURSE_IDS } from './en';
 
-export const ALL_PACKS: readonly ContentPack[] = [englishKidsPack, englishAdultPack, spanishAdultPack];
+/** Every pack bundled with the app. Add a language by adding its pack here (plus its core/lang data). */
+export const ALL_PACKS: readonly ContentPack[] = [englishPack];
 
 export function allCourses(packs: readonly ContentPack[] = ALL_PACKS): Course[] {
   return packs.flatMap((p) => p.courses);
@@ -28,8 +27,21 @@ export function ttsLocaleFor(course: Course, packs: readonly ContentPack[] = ALL
   return getLanguage(course.targetLang, packs)?.ttsLocale ?? course.targetLang;
 }
 
-/** Courses suitable for a learning track (teen uses adult courses). */
+/** Courses for a learning track: kids -> kids, teen -> teen, adult -> adult. */
 export function coursesForTrack(track: 'kids' | 'teen' | 'adult', packs: readonly ContentPack[] = ALL_PACKS): Course[] {
-  const want = track === 'teen' ? 'adult' : track;
-  return allCourses(packs).filter((c) => c.track === want);
+  return allCourses(packs).filter((c) => c.track === track);
+}
+
+export function getPlacementBank(bankId: string, packs: readonly ContentPack[] = ALL_PACKS): PlacementBank | undefined {
+  for (const p of packs) {
+    const b = p.placementBanks?.find((x) => x.id === bankId);
+    if (b) return b;
+  }
+  return undefined;
+}
+
+/** The placement bank of a course, if it has one with items. */
+export function placementBankFor(course: Course, packs: readonly ContentPack[] = ALL_PACKS): PlacementBank | undefined {
+  const bank = course.placementBankId ? getPlacementBank(course.placementBankId, packs) : undefined;
+  return bank && bank.stages.some((s) => s.items.length > 0) ? bank : undefined;
 }

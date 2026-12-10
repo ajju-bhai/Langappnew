@@ -1,0 +1,78 @@
+# WordTrail design system (WP1b)
+
+Everything is themed from `useTheme()`. No raw hex outside `src/design/tokens.ts`. No emoji in UI chrome (emoji only inside `Picture`/`Avatar` content).
+
+```ts
+import { useTheme } from '@/design/theme';          // ThemeProvider, useTheme
+import { buildTheme, contrastRatio } from '@/design/tokens'; // pure, node-testable
+import { useThemeTokens, useThemedStyles } from '@/design/useThemeTokens';
+import { Button, Screen, Text, ... } from '@/components';
+import { Icon, type IconName } from '@/icons/Icon';
+```
+
+## Theme
+`useTheme()` returns: `track`, `scheme`, `variant` ('kids' | 'pro'), `isKids`, `isDark`, `textScale`, `colors`, `type`, `fonts`, `spacing`, `layout` (gutter 20, cardGap 16), `radius`, `elevation` (e0..e4, spread into a style), `motion`, `a11y`, `minTarget` (48 pro, 64 kids).
+
+- `colors` roles: bg, surface, surfaceAlt, surfaceRaised, border, borderStrong (3:1 UI edge), text, textMuted, textSubtle, overlay, focus; primary/onPrimary/primaryPressed/primaryContainer/onPrimaryContainer/**primaryText** (use this when the accent is text or an icon on bg/surface); secondary*; success/warning/danger/info each with `on*`, `*Container`, `on*Container`; streak, star, disabledBg, disabledText, skeleton, white, black.
+- Pair rule: text on a fill uses the matching `on*` role; text on `*Container` uses `on*Container`. All pairs are contrast-tested.
+- Type roles: display, h1, h2, h3, title, body, bodySm, label, caption, overline, statLg, stat, statSm (numerals, Space Grotesk in pro). Already multiplied by the profile text scale (1, 1.15, 1.3).
+- `ThemeProvider` props: `track`, `schemePref` ('system' | 'light' | 'dark'), `scheme` (hard override), `textScale`. app/_layout.tsx wires these from the active profile (`profile.track`, `profile.prefs.theme`, `profile.prefs.textScale`, all optional).
+- Styles helper: `const styles = useThemedStyles((t) => ({ box: { padding: t.spacing.base, backgroundColor: t.colors.surface } }))`.
+- Variant switch for exercises: `theme.variant` equals the `variant` prop of `ExerciseViewProps` (src/exercises/types.ts).
+
+## Rules for screens
+- Wrap every screen in `<Screen appBar={...}>`; it handles safe area, 20dp gutter, scrolling, keyboard avoidance and max width. `scroll={false}` for fixed layouts (lesson player). `footer` pins a sticky action (Check button). Pass a function to `appBar` to receive `scrollY` for a collapsing large title.
+- Use `Text` for all copy: `<Text variant="h2" color="textMuted">`. `color` takes a ColorRoles key. Never import RN `Text` in features.
+- Interactive elements must be >= `theme.minTarget` (components already enforce it). Icon-only controls require a `label`.
+- Never convey correctness by colour alone (FeedbackSheet pairs icon + title + colour).
+- Press feedback: use `PressableScale` for any custom pressable (0.97 spring, skipped under reduce-motion).
+- Animations: use Reanimated and check `useReducedMotion()`; fade instead of move when true.
+
+## Components
+All exported from `@/components`.
+
+| Component | Key props | Notes |
+|---|---|---|
+| `Text` | `variant`, `color`, `align` | Compact roles cap font scale at 1.6. |
+| `PressableScale` | Pressable props, `scaleTo` | Base for custom tappables. |
+| `Divider` | `inset` | Hairline. |
+| `AppBar` | `title`, `subtitle`, `variant` 'small' \| 'large', `onBack`, `actions`, `scrollY`, `safeTop` | Large title collapses when `scrollY` given. Back button label via `backLabel`. |
+| `Screen` | `scroll`, `appBar` (node or `(scrollY)=>node`), `footer`, `padded`, `gap`, `background`, `edges`, `keyboardAvoiding`, `refreshControl` | Root of every route. |
+| `Card` | `variant` outlined \| elevated \| filled, `padding`, `tone`, `onPress` | Pressable when `onPress` is set. `padding="none"` for list cards. |
+| `ListItem` | `title`, `subtitle`, `leadingIcon`/`leading`, `trailing`, `chevron`, `onPress`, `selected`, `divider` | Min height 56. |
+| `Button` | `label`, `variant` primary \| secondary(outlined) \| tonal \| ghost \| danger, `size` sm \| md \| lg, `loading`, `disabled`, `icon`, `iconRight`, `fullWidth` | On kids track renders the chunky 3D variant automatically (64+ dp). Primary on kids uses dark ink text on orange (contrast). |
+| `IconButton` | `icon`, `label` (required), `variant` standard \| filled \| tonal \| outlined, `size`, `selected` | 48dp (kids 64+). |
+| `Chip` | `label`, `variant` filter \| assist \| status, `selected`, `tone`, `icon`, `onPress` | Status chips are read-only (e.g. "Tested out", "Coming soon"). |
+| `Badge` | `count` \| `label` \| `dot`, `tone` | Inline; position it yourself. |
+| `Avatar` | `name`, `emoji`, `imageUri`, `size`, `tint` | Initials fallback. |
+| `ProgressBar` | `value` 0..1, `tone`, `height`, `label` | Animated, reduce-motion aware. |
+| `ProgressRing` | `value`, `size`, `strokeWidth`, `tone`, `children` | SVG ring, children render in the centre. |
+| `Tabs` | `items [{key,label,icon,badge}]`, `value`, `onChange`, `scrollable` | Underline tabs for in-screen views (Plan / Write / Check). |
+| `SegmentedControl<T>` | `options [{value,label}]`, `value`, `onChange`, `label` | Sliding indicator. Level picker. |
+| `BottomSheet` | `visible`, `onClose`, `title`, `footer`, `scroll`, `dismissable` | Modal. Drag handle/title down, backdrop tap or Android back to close. Parent owns `visible`. |
+| `Dialog` | `visible`, `title`, `message`, `actions [{label,onPress,variant}]`, `onClose` | Last action is primary. Omit `onClose` to block dismissal. |
+| `ToastProvider` / `useToast()` | `show(string \| {message,tone,actionLabel,onAction,duration})`, `hide()` | Provider is mounted in app/_layout.tsx. Calls are a no-op without a provider. |
+| `EmptyState` | `icon`, `illustration`, `title`, `message`, `actionLabel`, `onAction` | |
+| `Skeleton` | `width`, `height`, `circle`, `radius` | Static under reduce-motion. |
+| `Banner` | `tone` info \| warning \| success \| danger, `title`, `message`, `actionLabel`, `onDismiss` | warning/danger use alert role. |
+| `TextField` | `label`, `helper`, `error`, `leadingIcon`, `password`, plus TextInput props | Forwards ref. |
+| `TextArea` | `label`, `minLines`, `maxLength`, `counter` `{text, warn}` | Default counter is chars when `maxLength` is set; pass `counter` for word counts. |
+| `SwitchRow` | `label`, `description`, `value`, `onValueChange`, `icon` | Whole row is the switch target. |
+| `SectionHeader` | `title`, `subtitle`, `actionLabel`, `onAction`, `overline` | |
+| `StatTile` | `label`, `value`, `unit`, `icon`, `tone` | Numerals in the stat face. |
+| `StreakFlame` | `days`, `lit`, `size` | Flickers when lit (not under reduce-motion). |
+| `LevelHeader` | `code`, `title`, `description`, `canDo`, `progress`, `comingSoon`, `onSkip`, `skipLabel` | Course browser level banner. |
+| `LessonRow` | `title`, `skillIcon`, `minutes`, `state` locked \| soft_locked \| available \| current \| done, `score`, `onPress` | `soft_locked` stays tappable (builds-on sheet is the caller's job). |
+| `Picture` | `source` `{kind:'svg',svgId}` \| `{kind:'emoji',glyph,tint?}`, `size`, `label` | Core-agnostic. Register SVGs once at startup: `registerSvgRenderer((svgId, size) => <MySvg .../> )`. Unknown SVG ids show an image placeholder. Tints: violet, teal, sun, sky, grass, berry, rose, amber. Pass `label` to expose to screen readers (else decorative). |
+| `AudioButton` | `text`, `lang`, `rate`, `slow`, `size`, `variant`, `autoPlay`, `onStart`, `onDone` | expo-speech; pulses while speaking; tap again to stop. WP2's `src/speech/tts.ts` can replace the engine later. |
+| `MicButton` | `listening`, `unavailable`, `onPress`, `size` | Visual only. Pulse ring while listening (static ring under reduce-motion). 56dp pro, 72dp kids. |
+| `FeedbackSheet` | `kind` correct \| incorrect \| near, `answer`, `explanation`, `title`, `onContinue`, `continueLabel`, `children` | Not a modal: render it at the bottom of the player (absolute or as a sibling after the body). Announces itself to screen readers. Kids copy is always encouraging. |
+
+## Icons
+`<Icon name="flame" size={24} color="primaryText" />`. Names are semantic (see `ICONS` in `src/icons/Icon.tsx`); add new ones there only. `accessibilityLabel` makes an icon non-decorative.
+
+## Dev gallery
+`/dev/gallery` (development builds only) shows every component, with track / scheme / text-size switches. Use it to eyeball changes in kids, teen, adult, light and dark.
+
+## Tests
+`tests/tokens.test.ts` asserts WCAG contrast for every text/surface and fill/on-fill pair for 3 tracks x 2 schemes, text-scale math and spacing/radius invariants. Run with `npm run test:core` once `src/design/tokens.ts` is in `tsconfig.core.json` (until then: `npx tsc -p tsconfig.tokens.json && node --test dist-tokens/tests/tokens.test.js`, then delete `dist-tokens`).

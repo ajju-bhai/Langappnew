@@ -2,14 +2,31 @@
   "compilerOptions": {
     "strict": true,
     "target": "ES2020",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "module": "node16",
     "moduleResolution": "node16",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true,
     "esModuleInterop": true,
     "rootDir": ".",
     "outDir": "dist-test"
   },
-  "include": ["src/core", "src/state/reducer.ts", "src/state/sync.ts", "tests", "src/ui/adult/logic"]
+  "include": [
+    "src/core",
+    "src/exercises/logic",
+    "src/features/learn/logic",
+    "src/design/tokens.ts",
+    "src/state/reducer.ts",
+    "src/state/sync.ts",
+    "src/state/migrate.ts",
+    "src/state/selectors.ts",
+    "src/i18n",
+    "src/ui/adult/logic",
+    "src/ui/kids/traceMath.ts",
+    "tests"
+  ]
 }

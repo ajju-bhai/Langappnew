@@ -1,0 +1,226 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  TEXT_SCALES,
+  a11y,
+  buildTheme,
+  contrastRatio,
+  kidsTypeBase,
+  layout,
+  motion,
+  normaliseTextScale,
+  pictureTints,
+  proTypeBase,
+  radiusKids,
+  radiusPro,
+  resolveScheme,
+  spacing,
+  blend,
+  type ColorRoles,
+  type Scheme,
+  type Track,
+} from '../src/design/tokens';
+
+const TRACKS: Track[] = ['adult', 'teen', 'kids'];
+const SCHEMES: Scheme[] = ['light', 'dark'];
+
+function each(fn: (track: Track, scheme: Scheme, c: ColorRoles) => void) {
+  for (const t of TRACKS) for (const s of SCHEMES) fn(t, s, buildTheme({ track: t, scheme: s }).colors);
+}
+
+function check(label: string, fg: string, bg: string, min: number, ctx: string) {
+  const r = contrastRatio(fg, bg);
+  assert.ok(r >= min, `${ctx}: ${label} ${fg} on ${bg} = ${r.toFixed(2)} < ${min}`);
+}
+
+test('contrast function matches known WCAG values', () => {
+  assert.equal(contrastRatio('#000000', '#FFFFFF').toFixed(2), '21.00');
+  assert.equal(contrastRatio('#FFFFFF', '#FFFFFF').toFixed(2), '1.00');
+  // order independent
+  assert.equal(contrastRatio('#777777', '#FFFFFF').toFixed(2), contrastRatio('#FFFFFF', '#777777').toFixed(2));
+  // well-known: #767676 on white is 4.54
+  assert.equal(contrastRatio('#767676', '#FFFFFF').toFixed(2), '4.54');
+  assert.throws(() => contrastRatio('nope', '#FFFFFF'));
+});
+
+test('text and muted text meet 4.5:1 on bg, surface, surfaceAlt, surfaceRaised', () => {
+  each((t, s, c) => {
+    for (const bg of ['bg', 'surface', 'surfaceAlt', 'surfaceRaised'] as const) {
+      check('text', c.text, c[bg], a11y.contrastText, `${t}/${s}/${bg}`);
+      check('textMuted', c.textMuted, c[bg], a11y.contrastText, `${t}/${s}/${bg}`);
+    }
+  });
+});
+
+test('textSubtle and disabled text stay legible (>=3:1) on bg and surface', () => {
+  each((t, s, c) => {
+    for (const bg of ['bg', 'surface'] as const) check('textSubtle', c.textSubtle, c[bg], 3, `${t}/${s}/${bg}`);
+    check('disabledText', c.disabledText, c.disabledBg, 3, `${t}/${s}`);
+  });
+});
+
+test('onPrimary on primary, onSecondary on secondary, and containers >= 4.5:1', () => {
+  each((t, s, c) => {
+    const ctx = `${t}/${s}`;
+    check('onPrimary', c.onPrimary, c.primary, 4.5, ctx);
+    check('onSecondary', c.onSecondary, c.secondary, 4.5, ctx);
+    check('onPrimaryContainer', c.onPrimaryContainer, c.primaryContainer, 4.5, ctx);
+    check('onSecondaryContainer', c.onSecondaryContainer, c.secondaryContainer, 4.5, ctx);
+    for (const k of ['success', 'warning', 'danger', 'info'] as const) {
+      const cap = k[0]!.toUpperCase() + k.slice(1);
+      check(`on${cap}`, c[`on${cap}` as 'onSuccess'], c[k], 4.5, ctx);
+      check(`on${cap}Container`, c[`on${cap}Container` as 'onSuccessContainer'], c[`${k}Container` as 'successContainer'], 4.5, ctx);
+    }
+  });
+});
+
+test('primaryText and status colours usable as text on bg/surface (>=4.5:1)', () => {
+  each((t, s, c) => {
+    for (const bg of ['bg', 'surface'] as const) {
+      check('primaryText', c.primaryText, c[bg], 4.5, `${t}/${s}/${bg}`);
+      for (const k of ['success', 'warning', 'danger', 'info'] as const) check(k, c[k], c[bg], 4.5, `${t}/${s}/${bg}`);
+    }
+  });
+});
+
+test('UI components: borderStrong, focus >= 3:1 on bg and surface; kids button edge >= 3:1', () => {
+  each((t, s, c) => {
+    for (const bg of ['bg', 'surface'] as const) {
+      check('borderStrong', c.borderStrong, c[bg], a11y.contrastUi, `${t}/${s}/${bg}`);
+      check('focus', c.focus, c[bg], a11y.contrastUi, `${t}/${s}/${bg}`);
+    }
+    check('primaryPressed(edge)', c.primaryPressed, c.bg, a11y.contrastUi, `${t}/${s}`);
+  });
+});
+
+test('large text (display/h1/h2) in primaryText passes 3:1 and stat numerals use text colour', () => {
+  each((t, s, c) => {
+    check('primaryText large', c.primaryText, c.bg, 3, `${t}/${s}`);
+  });
+});
+
+test('picture tint tiles keep dark ink / light ink legible', () => {
+  for (const [name, v] of Object.entries(pictureTints)) {
+    const light = buildTheme({ track: 'adult', scheme: 'light' }).colors.text;
+    const dark = buildTheme({ track: 'adult', scheme: 'dark' }).colors.text;
+    check(`tint ${name} light`, light, v.light, 4.5, 'tint');
+    check(`tint ${name} dark`, dark, v.dark, 4.5, 'tint');
+  }
+});
+
+test('blend mixes colours', () => {
+  assert.equal(blend('#FFFFFF', '#000000', 0.5), '#808080');
+  assert.equal(blend('#FF0000', '#0000FF', 1), '#FF0000');
+});
+
+test('buildTheme: text scale multiplies font size and line height (rounded)', () => {
+  const base = buildTheme({ track: 'adult', scheme: 'light' });
+  for (const scale of TEXT_SCALES) {
+    const th = buildTheme({ track: 'adult', scheme: 'light', textScale: scale });
+    assert.equal(th.textScale, scale);
+    for (const k of Object.keys(proTypeBase) as (keyof typeof proTypeBase)[]) {
+      assert.equal(th.type[k].fontSize, Math.round(proTypeBase[k].fontSize * scale), `${k} size @${scale}`);
+      assert.equal(th.type[k].lineHeight, Math.round(proTypeBase[k].lineHeight * scale), `${k} lh @${scale}`);
+      assert.ok(th.type[k].lineHeight >= th.type[k].fontSize, `${k} line height >= size @${scale}`);
+    }
+  }
+  assert.equal(base.type.body.fontSize, 16);
+  assert.equal(buildTheme({ track: 'teen', scheme: 'dark', textScale: 1.3 }).type.body.fontSize, 21);
+  assert.equal(buildTheme({ track: 'adult', scheme: 'light', textScale: 1.15 }).type.h1.fontSize, 30);
+  // spacing is not scaled
+  assert.deepEqual(buildTheme({ track: 'adult', scheme: 'light', textScale: 1.3 }).spacing, spacing);
+  // invalid scale falls back to 1
+  assert.equal(buildTheme({ track: 'adult', scheme: 'light', textScale: NaN }).textScale, 1);
+});
+
+test('buildTheme: planned type scale values', () => {
+  assert.deepEqual([proTypeBase.display.fontSize, proTypeBase.display.lineHeight], [32, 40]);
+  assert.deepEqual([proTypeBase.body.fontSize, proTypeBase.body.lineHeight], [16, 24]);
+  assert.deepEqual([kidsTypeBase.display.fontSize, kidsTypeBase.display.lineHeight], [40, 48]);
+  assert.deepEqual([kidsTypeBase.body.fontSize, kidsTypeBase.body.lineHeight], [20, 28]);
+  assert.equal(proTypeBase.stat.fontFamily, 'SpaceGrotesk_700Bold');
+  assert.ok(kidsTypeBase.body.fontFamily.startsWith('Baloo2'));
+  assert.ok(proTypeBase.body.fontFamily.startsWith('Inter'));
+});
+
+test('buildTheme: variants, targets and radii per track', () => {
+  const kids = buildTheme({ track: 'kids', scheme: 'light' });
+  const teen = buildTheme({ track: 'teen', scheme: 'light' });
+  const adult = buildTheme({ track: 'adult', scheme: 'dark' });
+  assert.equal(kids.variant, 'kids');
+  assert.equal(kids.isKids, true);
+  assert.equal(kids.minTarget, 64);
+  assert.equal(teen.variant, 'pro');
+  assert.equal(teen.minTarget, 48);
+  assert.equal(adult.isDark, true);
+  assert.deepEqual(kids.radius, radiusKids);
+  assert.deepEqual(adult.radius, radiusPro);
+  assert.notEqual(teen.colors.primary, adult.colors.primary);
+  assert.notEqual(kids.colors.primary, adult.colors.primary);
+});
+
+test('buildTheme: every colour role is a defined colour string for all tracks and schemes', () => {
+  each((t, s, c) => {
+    for (const [k, v] of Object.entries(c)) {
+      assert.ok(typeof v === 'string' && /^(#[0-9A-Fa-f]{6}|rgba\(.+\))$/.test(v), `${t}/${s}/${k} = ${String(v)}`);
+    }
+  });
+});
+
+test('light and dark differ and dark bg is darker than light bg', () => {
+  for (const t of TRACKS) {
+    const l = buildTheme({ track: t, scheme: 'light' }).colors;
+    const d = buildTheme({ track: t, scheme: 'dark' }).colors;
+    assert.ok(contrastRatio(l.bg, '#000000') > contrastRatio(d.bg, '#000000'));
+  }
+});
+
+test('spacing is a 4-pt grid (with the 2dp hairline) and strictly ascending', () => {
+  const vals = Object.values(spacing);
+  for (let i = 1; i < vals.length; i++) assert.ok(vals[i]! > vals[i - 1]!, 'ascending');
+  for (const v of vals) assert.ok(v === 2 || v % 4 === 0, `${v} on grid`);
+  assert.equal(layout.gutter, 20);
+  assert.equal(layout.cardGap, 16);
+});
+
+test('radius invariants: ascending, kids at least as round as pro', () => {
+  for (const r of [radiusPro, radiusKids]) {
+    const order = [r.xs, r.sm, r.md, r.lg, r.xl];
+    for (let i = 1; i < order.length; i++) assert.ok(order[i]! > order[i - 1]!);
+    assert.equal(r.pill, 999);
+  }
+  for (const k of ['xs', 'sm', 'md', 'lg', 'xl'] as const) assert.ok(radiusKids[k] >= radiusPro[k]);
+  assert.deepEqual(radiusPro, { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, pill: 999 });
+});
+
+test('elevation steps rise monotonically in both schemes', () => {
+  for (const s of SCHEMES) {
+    const e = buildTheme({ track: 'adult', scheme: s }).elevation;
+    const order = [e.e0, e.e1, e.e2, e.e3, e.e4];
+    for (let i = 1; i < order.length; i++) {
+      assert.ok(order[i]!.elevation > order[i - 1]!.elevation);
+      assert.ok(order[i]!.shadowRadius > order[i - 1]!.shadowRadius);
+      assert.ok(order[i]!.shadowOpacity >= order[i - 1]!.shadowOpacity);
+    }
+  }
+});
+
+test('motion and a11y constants', () => {
+  assert.deepEqual(motion.duration, { fast: 120, base: 200, slow: 320, celebrate: 600 });
+  assert.equal(motion.pressScale, 0.97);
+  assert.equal(a11y.minTarget, 48);
+  assert.equal(a11y.minTargetKids, 64);
+  assert.equal(a11y.maxFontSizeMultiplier, 1.6);
+});
+
+test('resolveScheme and normaliseTextScale', () => {
+  assert.equal(resolveScheme('light', 'dark'), 'light');
+  assert.equal(resolveScheme('dark', 'light'), 'dark');
+  assert.equal(resolveScheme('system', 'dark'), 'dark');
+  assert.equal(resolveScheme('system', null), 'light');
+  assert.equal(resolveScheme(undefined, 'dark'), 'dark');
+  assert.equal(normaliseTextScale(1.15), 1.15);
+  assert.equal(normaliseTextScale(1.3), 1.3);
+  assert.equal(normaliseTextScale(2), 1);
+  assert.equal(normaliseTextScale(undefined), 1);
+});

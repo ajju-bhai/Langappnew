@@ -1,154 +1,106 @@
-# WordTrail public API (contract for screen authors)
+# WordTrail public API (contract for Phase B agents), v2
 
-Import with the `@/` alias (`@/*` -> `src/*`). Build screens ONLY from what is listed here.
-Do not edit `src/core`, `src/state`, `src/ui/theme.tsx`, `app/_layout.tsx`, `app/index.tsx`, `app/welcome.tsx`.
-Kids screens go in `app/kids/`, adult/teen screens in `app/adult/`. Add shared screen components under
-`src/ui/kids/` or `src/ui/adult/` (new files only).
+Import with the `@/` alias (`@/*` -> `src/*`). `src/core` and the pure state files (`reducer`, `sync`, `migrate`, `selectors`) have no React/RN imports and are covered by `npm run test:core`. Do not edit them without updating tests.
+Route names and screen ownership are in `docs/PLAN.md` section 2.
 
-## Routes
-| Route | Owner |
-|---|---|
-| `/` (`app/index.tsx`) | foundation: redirects no profile -> `/welcome`, `kids` -> `/kids`, `teen`/`adult` -> `/adult` |
-| `/welcome` | foundation: who's learning, course, name, goal, daily minutes; creates profile and `router.replace`s to `/kids` or `/adult` |
-| `/kids/*` | kids agent. `app/kids/_layout.tsx` is a plain `Stack` (headerShown false); replace its TODO, keep the Stack |
-| `/adult/*` | adult agent. `app/adult/_layout.tsx` same. Teen profiles (`track: 'teen'`) also land here |
+## Breaking changes from v1
+- Levels have `code` ('K1'..'C1') and `status` ('available' | 'coming_soon'). Coming-soon levels may have no units.
+- Teen profiles use course `en-teen` (not `en-adult`). Spanish is removed.
+- Ids are deterministic: `en-kids.k1.u2.l3.e4` (course.level.unit.lesson.exercise). Old `ek.*` / `ea.*` ids map via `LEGACY_LESSON_IDS` (state migration does this automatically).
+- `normalizeText(input, lang='en')` and `matchAnswer(..., lang)` take a language.
+- `isUnitUnlocked(units, idx, progress)` now lives in `engine/unlock.ts`; prefer `unlockedFlags(course, progress)`.
+- `explanation?`, `translation?`, `imageId?` are on every exercise (base type).
+- `flattenUnits` / `findLesson` moved to `content/query.ts` (still exported from `@/core`).
+- `src/state` persisted state is v2. Storage key stays `wordtrail.state.v1`; the JSON has its own `version` and is migrated on load.
+- The carried-over K1-K4, A1, A2 level files are demo content with status 'available'. Content agents replace them. T1-T4, B1, B2, C1 are stubs (coming_soon, no units).
 
-Suggested: `index.tsx` (home path), `lesson/[lessonId].tsx`, `review.tsx`, `settings.tsx` (use the parent gate on kids settings).
-Look up lessons with `findLesson(course, lessonId)` (below) from the route param.
+## Content (`@/core`)
+- Types: `Course`, `Level`, `Unit`, `Lesson`, `Exercise` (25 types in `EXERCISE_TYPES`), `ExerciseDraft`, `GlossaryEntry`, `PlacementBank`, `ContentPack`.
+- Lookups (`content/query.ts`): `flattenUnits`, `flattenLessons`, `findLesson`, `findUnit`, `findLevel(course, idOrCode)`, `levelOfUnit`, `unitOfLesson`, `locateLesson`, `playableUnits`, `isPlayableUnit`, `prerequisiteUnit`, `lessonAfter`, `glossaryEntry`, `availableLevels`, `courseStats`.
+- Registry (`content/packs`): `getCourse(id)`, `allCourses()`, `getLanguage`, `ttsLocaleFor(course)`, `coursesForTrack(track)`, `getPlacementBank`, `placementBankFor(course)`.
+- Validation: `validatePack(pack)` in `content/validate.ts` (errors fail tests; unknown exercise type, emoji newer than Unicode 11 and unknown picture ids are warnings). `tests/content.test.ts` validates every registered course.
 
-## Theme (`@/ui/theme`)
-- `Theme` `{ name:'kids'|'adult', colors, fonts, radius, spacing, minTouch, text }`
-  - colors: `bg bgAlt surface ink inkMuted primary primaryShadow onPrimary secondary secondaryShadow success successShadow danger border deep star`
-  - fonts: `heading headingBold body bodyMedium bodyBold` (loaded font family names; kids = Baloo 2, adult = Space Grotesk headings + Inter body)
-  - `radius {sm md lg pill}`, `spacing {xs sm md lg xl}`, `minTouch` (kids 64, adult 48), `text {caption body title display}`
-- `kidsTheme`, `adultTheme`, `themeForTrack(track)`, `ThemeProvider({theme, children})`, `useTheme()`.
-- The root layout already wraps everything in the right theme for the active profile. Always read colours/fonts from `useTheme()`.
-
-## Components (`@/ui/components`)
-| Component | Props |
-|---|---|
-| `ChunkyButton` (kids 3D button, min 64dp, haptic) | `label, onPress, tone?: 'primary'\|'secondary'\|'success', disabled?, icon?: ReactNode, style?, accessibilityLabel?` |
-| `Button` (adult flat) | `label, onPress, variant?: 'primary'\|'secondary'\|'ghost', disabled?, loading?, style?` |
-| `ProgressBar` | `value: 0..1, height?, color?, style?` |
-| `Card` | `children, onPress?, selected?, style?, accessibilityLabel?` |
-| `IconButton` | `icon: string\|ReactNode, onPress, accessibilityLabel, size?, tone?: 'primary'\|'secondary'\|'plain', style?` |
-| `AudioButton` (expo-speech) | `text, language (BCP-47, use useCourse().ttsLocale), rate?, size?=72, style?`. Default rate 0.85 on kids theme, 1 on adult |
-| `StarRow` | `stars, max?=3, size?=28` |
-
-Speech helpers (`@/ui/speech`): `speak(text, {language, rate?, pitch?, onDone?})`, `stopSpeaking()`, `KIDS_SPEECH_RATE = 0.85`.
-Call `speak` yourself for auto-play on exercise start.
-
-## Illustrations (`@/ui/illustrations`)
-`<Illustration id="sun" size={120} />`. Unknown ids render a "?" placeholder. Ids: `sun apple tiger pig igloo nest cat dog map hen pin sat red blue green yellow num1..num5 owl kid`.
-Also exported: `ILLUSTRATION_COMPONENTS`, and the individual components (`Sun`, `Owl`, `KidAvatar`, ...). `owl` is the mascot (Ollie), `kid` the avatar.
-Registry of ids/labels (core): `ILLUSTRATIONS`, `illustrationLabel(id)`, `hasIllustration(id)`.
-
-## State hooks (`@/state/hooks`, all need `AppStoreProvider`, already in root layout)
-- `useProfiles()` -> `{ ready, profiles, activeProfileId, addProfile(input, makeActive=true), setActiveProfile(id|null), updateProfile(id, patch), removeProfile(id) }`
-- `useActiveProfile()` -> `UserProfile | null`
-- `useProgress()` -> `{ progress: Progress, streakNow: number, recordLesson(lessonId, summary, words?), awardSticker(stickerId) }`
-  - `recordLesson` updates xp, best stars/accuracy, wordsKnown AND the streak (uses device timezone). Call once when a lesson finishes.
-  - `streakNow` already accounts for a missed day (0 if broken).
-- `useCourse()` -> `{ course, units: Unit[] (all levels flattened in order), ttsLocale } | null`
-- `useCoursePath()` -> `useCourse()` fields + `{ unlockedFlags: boolean[] (per units index), next?: {unitIndex, lessonId} }` or null
-- `useSrs()` -> `{ cards: SrsCard[], addWords(ids), review(cardId, grade), getDue(now?) }`. Seed with `addWords(lesson.words ?? [])` after a lesson.
-- `useAppStore()` -> `{ state, dispatch }` (escape hatch). Helpers: `tzOffsetMinutesEast()`, `newId(prefix)`.
-
-`AppStoreProvider` props: `storage?: StorageAdapter`, `sync?: SyncAdapter`.
-Sync seam (`@/state/sync`): `SyncAdapter {push, pull}`, `NoopSyncAdapter`, `OutboxItem`, `OutboxOp`, `enqueue`, `ackOutbox`.
-Storage seam (`@/state/storage`): `StorageAdapter {getItem,setItem,removeItem}`, `asyncStorageAdapter`, `createMemoryStorage()`.
-
-## Core (`@/core`, pure TS)
-
-### Content model (`@/core/content/types`)
-`AgeTrack = 'kids'|'teen'|'adult'`, `CefrLevel = 'PRE_A1'|'A1'|...|'C2'`, `GoalTag = 'travel'|'work'|'exam'|'everyday'`.
-`Course {id,title,track,sourceLang,targetLang,levels}` > `Level {id,cefr,title,units}` > `Unit {id,title,goalTags,imageId?,lessons}` > `Lesson {id,title,words?,exercises}`.
-`flattenUnits(course)`, `flattenLessons(course)`, `findLesson(course, lessonId)`. `ContentPack {manifest{id,version,title}, languages, courses, lexemes?}`, `Language {code,name,nativeName,ttsLocale}`, `Lexeme`.
-
-`Exercise` is a discriminated union on `type` (every exercise also has `id` and optional `translation`):
-| type | fields | answer to send |
-|---|---|---|
-| `letter_trace` | `letter, strokes: string[] (SVG path "M..." in a 300x330 box, draw order), word, imageId` | `answer.trace(coverage 0..1)`; pass at >= 0.6 |
-| `picture_match` | `promptWord, audioText, options: {imageId,label}[], answerIndex` | `answer.index(i)` |
-| `listen_tap` | `audioText, options: {imageId,label}[], answerIndex` (show NO text, just play audio) | `answer.index(i)` |
-| `sound_discrimination` | `audioText, options: string[], answerIndex, hint?` | `answer.index(i)` |
-| `multiple_choice` | `prompt, options: string[], answerIndex, explanation?` | `answer.index(i)` |
-| `translate_tiles` | `source, answer: string[], distractors: string[]` (shuffle answer+distractors into tiles) | `answer.tiles(tokensInPlacedOrder)` |
-| `cloze` | `sentenceWithBlank` (contains `___` once), `answer, options?` (options => tap, else type) | `answer.text(str)` |
-| `type_answer` | `prompt, acceptedAnswers: string[], exact?` | `answer.text(str)` |
-| `conversation_scenario` | `title, turns: {speaker:'npc'\|'user', text, translation?, choices?: {text,correct,feedback}[]}[]` (user turns with `choices` are the ones to answer; their `text` is empty) | `answer.picks([choiceIndexPerChoiceTurnInOrder])` |
-| `grammar_note` | `title, markdown` (supports `**bold**`, `*italic*`, `- ` bullets, blank-line paragraphs) | `answer.ack()` (not scored) |
-
-`conversation_scenario` UI tip: show turns progressively; after each pick call `gradeConversationChoice(ex, choiceTurnIndex, pick)` for instant feedback, collect picks, then send `answer.picks(...)` once at the end.
-
-Unknown future exercise types: the engine skips them (`isKnownExercise`); never render an exercise without first running it through the session.
-
-Validation: `validatePack(pack): {ok, errors[], warnings[]}`. Packs: `ALL_PACKS`, `getCourse(id)`, `allCourses()`, `coursesForTrack(track)`, `getLanguage(code)`, `ttsLocaleFor(course)`.
-Bundled course ids: `en-kids`, `en-adult`, `es-adult`. To find a lesson from a route param:
+### Writing content (`content/packs/en/builders.ts`)
 ```ts
-const lesson = findLesson(course, lessonId);
+import { buildLevel, unit, lesson, ex, place, question, img, turn } from '../builders';
+export const level = buildLevel('en-adult', { code: 'A1', cefr: 'A1', title: '...', description: '...', canDo: ['...'], status: 'available' }, [
+  unit({ title: 'Greetings', kind: 'core', lessons: [lesson({ title: 'Hello', kind: 'vocab', exercises: [ex.mcq(...), ex.fillBlank(...)] })] }),
+]);
+export const glossary = [/* GlossaryEntry */];
 ```
+Ids are assigned by the builders from position. Do not hand-write ids. `ex.*` has a helper for each of the 25 types; `levelStub` / `comingSoonUnit` make placeholders. Each level file exports `level` and `glossary`; wire new files in `packs/en/index.ts`.
+Emoji in pictures must be Unicode 11 or older (for example use a cup or bottle emoji, not the Emoji 12 juice box).
 
-### Engine (`@/core/engine`)
+## Language data (`@/core`, `lang/`)
+`getLang(code)` returns `LangData` (contractions, number words, stopwords, linkers, irregular verbs, misspellings, minimal pairs, phonics hints, `phoneticKey`). Unknown codes fall back to generic rules. Register another language with `registerLang(data)`; `lang/fr.ts` is the small example used by `tests/french.test.ts`.
+
+## Grading (`engine/grade.ts`)
 ```ts
-const [s, dispatch] = useReducer(sessionReducer, initialSession);
-dispatch({ type: 'start', lesson });                 // skips unknown types, grammar_note included in queue
-const ex = currentExercise(s);                       // undefined unless s.status==='active'
-dispatch({ type: 'answer', answer: answer.index(2) });  // only valid when s.phase==='question'
-// s.phase==='feedback', s.lastResult: {correct, feedback, correctAnswer?, near?}
-dispatch({ type: 'next' });                          // advances or finishes
-dispatch({ type: 'finish' });                        // early exit
-// s.status==='finished' -> s.summary: {total, correct, accuracy, xp, stars 0-3, skipped, mistakes[]}
-sessionProgress(s)                                   // 0..1 for ProgressBar
+const ctx = gradeContext(course, profile.track);          // or useGradeContext()
+const r = gradeAnswer(exercise, answer.index(2), ctx);     // GradeResult { correct, score?, feedback, correctAnswer?, near?, detail?, pending? }
 ```
-Then: `recordLesson(lesson.id, s.summary, lesson.words)` from `useProgress()`.
-Scoring: xp = 10 per correct + 10 bonus if perfect; stars: >=90% 3, >=70% 2, >=50% 1, else 0. `grammar_note` is never scored.
-`gradeAnswer(exercise, answer): GradeResult` is also exported for custom flows. Answer constructors: `answer.index/text/tiles/trace/picks/ack`.
-Text helpers: `normalizeText`, `matchAnswer`, `levenshtein`, `stripAccents`. type_answer tolerance: case, punctuation, curly quotes, contractions, missing accents; edit distance 1 for normalised answers longer than 5 chars (`near: true` flags that). `exact: true` disables the typo tolerance.
+Answer shapes:
+| Answer | Used for |
+|---|---|
+| `answer.index(i)` | multiple choice, listen_pick, picture_pick, true/false and similar |
+| `answer.text(s)` | typing, fill-in, dictation |
+| `answer.tiles(tokens)` | word order / sentence build |
+| `answer.trace(coverage)` | letter tracing (pass at `TRACE_PASS_COVERAGE`) |
+| `answer.picks(picks[])` | comprehension (one pick per question), multi-select |
+| `answer.pairs(matches[])` | synonym_match, antonym_match (`matches[i]` = right-hand index for left item i) |
+| `answer.speech(alternatives, selfAssessed?)` | speak_word, speak_sentence (ASR alternatives, or self-assessed when no mic) |
+| `answer.writing(text)` | guided_writing, essay (returns `pending: true`) |
+| `answer.ack()` | grammar_note, phonics intro |
+`scoreOf(result)` gives 0..1 partial credit. `isAutoGradable(ex)` is false for grammar_note, speak_*, guided_writing, essay. `gradeConversationChoice(ex, turnIndex, pick)` grades one choice in a conversation scenario. `gradeAnswerAsync` runs the writing grader.
 
-### Progress model
-`UserProfile {id,name,track,ageBand:'4-8'|'9-15'|'16+',courseId,goal?,dailyMinutes?,avatar,createdAt}`
-`Progress {completedLessons: Record<lessonId, {stars,accuracy,attempts,completedAt}>, stars, xp, streak:{count,lastDayUTC}, stickers: string[], wordsKnown: string[]}`
-Pure functions: `emptyProgress`, `updateStreak(progress, nowUTC, tzOffsetMinutesEast)`, `currentStreak`, `practisedToday`, `localDay`, `recordLessonResult`,
-`awardSticker(progress,id)`, `awardNextSticker(progress)` (returns `{progress, sticker?}`), `STICKERS: {id,label,imageId}[]`,
-`isUnitUnlocked(units, unitIndex, progress)` (alias `unlocked`), `isUnitCompleted`, `unitAccuracy`, `unitCompletion(unit, progress)`, `nextLesson(units, progress)`.
-Unlock rule: unit 0 open; unit N open when unit N-1 is fully completed OR its average best accuracy over attempted lessons >= 80%, and N-1 is itself unlocked.
-Timezone: offsets are minutes EAST of UTC (IST = +330). Use `tzOffsetMinutesEast()`.
-Stickers: award on achievements (e.g. `awardNextSticker` on a 3-star lesson via `awardSticker(sticker.id)` from `useProgress`).
+## Session (`engine/session.ts`)
+Pure reducer: `sessionReducer(state, action)`, `initialSession`, `startSession(lesson, opts)`, `currentExercise`, `sessionProgress`, `summarize`, `starsFor`.
+- Start: `{ type:'start', lesson, mode:'lesson'|'quiz', exclude:[...types], ctx }`. Pass `exclude: ['speak_word','speak_sentence']` when the mic is off or the profile has speech disabled.
+- Phases: `question` -> (`pending` for writing) -> `feedback` -> `next`. In `quiz` mode there is no `feedback` phase (answers are held and the summary has `entries` for review at the end).
+- Writing: `answer` moves to `pending`; run `await gradeAnswerAsync(ex, ans, ctx)` then dispatch `{ type:'answerGraded', result }`.
+- Accuracy = sum of scores / total (partial credit). Unknown exercise types are skipped and counted in `summary.skipped`.
+- On finish call `recordLesson(lessonId, summary, words, minutes?)` (see State). Minutes default to about half the exercise count if omitted.
 
-### SRS (`@/core/srs`)
-`SrsCard {id,ease,intervalDays,due,reps,lapses,lastReviewed?}`, `Grade = 'again'|'hard'|'good'|'easy'`, `createCard(id, now)`, `review(card, grade, now)`, `dueCards(cards, now)`, `isKnown(card)`. All times are UTC epoch ms.
+## Placement and test-out (`@/core`)
+```ts
+let s = placement.createPlacement(bank, seed, { track });
+while (!placement.isDone(s)) { const item = placement.nextItem(s)!; s = placement.submit(s, gradeAnswer(item.exercise, a, ctx)); }
+const { levelCode, score, perStage } = placement.result(s);   // then usePlacement().recordPlacement(levelCode, score)
+```
+State is serialisable. Kids use a one-way ladder (max 16 items); others are adaptive (max 30). `placement.placementProgress(s)` for the progress bar. Banks come from `placementBankFor(course)` and may be empty until content lands (`bank` undefined or no stages: skip the quiz and start at the first level).
+Test-out: `buildTestOut({ kind:'unit'|'level', id }, course, seed)` -> plan; `testOutQuiz(plan)` is a quiz-mode lesson; `scoreTestOut(plan, summary)` -> `{ score, passed }` (pass 80% unit, 75% level); `testOutAvailability(record, now)` enforces the 10 minute retry cooldown. For a level test dispatch `recordTestOut` with `coversUnitIds` so every unit counts as complete.
 
-### Parent gate (`@/core/engine`)
-`generateChallenge(rng = Math.random) -> {question, answer}`, `checkChallenge(challenge, input: string|number) -> boolean`, `mulberry32(seed)`.
-Use before: leaving the kids area, settings, external links, switching profile.
+## Unlocking (`engine/unlock.ts`)
+- `unlockedFlags(course, progress)` aligned with `flattenUnits(course)`. A unit opens when the previous playable unit is completed (80% accuracy, or tested out). Placement opens all levels below the placed level plus the first unit of the placed level.
+- `lessonAccess(course, lessonId, progress, profile)` -> `'open' | 'soft_locked' | 'blocked'`; `lessonAccessInfo` also returns the `buildsOn` unit for the soft-lock sheet. Teen/adult profiles get soft locks (can try anyway); kids with parental controls get hard blocks.
+- `continueLesson(course, progress)`, `unitState`, `unitCompletion`, `unitAccuracy`, `isUnitCompleted`, `isTestedOut`, `isLevelCompleted`, `placementLevelIndex`.
 
-## Gotchas
-- Fonts must be referenced via `theme.fonts.*` names (loaded in the root layout).
-- `TextInput` in kids screens: use `theme.minTouch` height.
-- All speech: pass `useCourse().ttsLocale` as `language` (e.g. `en-US`, `es-ES`).
-- The RN/Expo code in `src/ui`, `src/state/{AppStore,hooks,storage}.ts(x)` and `app/` could not be type-checked or run in the build sandbox (no network, no RN types). Run `npx tsc --noEmit` after `npm install` and fix anything small.
+## Speech (`speech/*`)
+- `scorePronunciation(target, alternatives, { track, lang })` -> `{ score, matched, words[], verdict, ... }`. Pass marks `PRONUNCIATION_THRESHOLDS` (kids .6, teen .7, adult .75). Token alignment plus Metaphone-style keys, so "sounds alike" counts; listed minimal pairs (ship/sheep) do not.
+- `pronunciationHint(words, { lang, track })` (takes the scored words), `phonicsHintFor`, `minimalPairHint`, `isMinimalPair` for the "try this" hint.
+- Record attempts with `usePronunciation().record(itemKey, score, selfAssessed)`. Self-assessed attempts do not count toward stats.
 
-## Adult track (`app/adult/**`, `src/ui/adult/**`)
-Routes: `/adult` (Learn), `/adult/review`, `/adult/speak`, `/adult/progress` (tabs); hidden stack routes `/adult/lesson/[lessonId]` (id is `encodeURIComponent`-ed) and `/adult/complete` (params `lessonId`, `summary` = JSON `SessionSummary`).
-- The lesson player runs `sessionReducer` and navigates with `router.replace` to `/adult/complete` when finished. **`complete.tsx` is the only place that calls `recordLesson(lesson.id, summary, lesson.words)` (once, ref-guarded) and `addWords(lesson.words)` (only when stars >= 1).** Leaving a lesson early records nothing.
-- SRS card ids are the lesson `words` strings themselves; review shows the word, speaks it, and on flip shows an example sentence found in the same lesson plus the lesson name (no stored meanings in the data model yet).
-- Daily goal: no minutes are tracked, so it is lessons completed today (by `completedAt`, local day) vs `round(dailyMinutes / 5)` lessons (min 1). The 7-day chart uses each lesson's latest `completedAt` only (progress keeps no history).
-- "Reset progress" has no dedicated action: it dispatches `removeProfile` then `addProfile` with the same profile object (same id) through `useAppStore`. "Switch profile" calls `setActiveProfile(null)` then `router.replace('/welcome')`.
-- Pure helpers (tested in `tests/adult.test.ts`, included via `tsconfig.core.json` -> `src/ui/adult/logic`): `markdown.ts` (`parseMarkdown`, `parseInline`; supports headings, paragraphs, bullets, tables, bold/italic), `tiles.ts`, `cloze.ts`, `conversation.ts` (`conversationCursor`), `path.ts` (`cefrLadder`, `orderedOpenLessons` goal-first ordering, `last7Days`, `nextIntervalLabel`, `conversationScenarios`, ...). These use relative imports only; keep them free of RN imports.
-- Shared UI: `src/ui/adult/icons.tsx` (SVG icons), `kit.tsx` (Pill, Ring, SpeakButton, RowCard, ...), `exercises/` (`ExerciseView` dispatches by type; props `{exercise, locale, locked, onAnswer(Answer|null), result?}`; key by exercise id).
-- Conversation "Hold to speak" is a placeholder (TODO v2 speech recognition). `letter_trace` is not drawn on the adult track (auto-passes via a Continue button).
+## Writing (`writing/*`)
+- `taskFromExercise(ex, lang)` builds a `WritingTask`. `gradeWritingSync(task, text)` (or `getGrader().grade`) returns `WritingReport { score 0..100, band, criteria[], issues[], stats, graderId }`.
+- Criteria: task, organisation, grammar, vocabulary, cohesion (weights in `DEFAULT_WEIGHTS`, overridable per task via `rubric`). 28 offline rules (`ALL_RULE_IDS`); each issue has an offset range, rule id and a plain message for highlighting.
+- An AI grader can `registerGrader(g, true)` with the same report shape; screens must handle a rejected promise (keep the text, show `writing.gradingFailed`).
+- Drafts: `useWritingDraft(exerciseId).saveDraft(text)` on a 2 s autosave; `submit(score)` after grading.
 
-## Kids track (`app/kids/*`, `src/ui/kids/*`)
-Routes: `/kids` (adventure map), `/kids/lesson/[lessonId]`, `/kids/complete`, `/kids/stickers`, `/kids/parent`. `app/kids/_layout.tsx` wraps a Stack in `ThemeProvider kidsTheme`; lesson/complete have swipe-back disabled.
+## Pictures (`media/*`)
+`getPicture(id)`, `hasPicture`, `pictureLabel(id)`, `PICTURE_IDS`. An entry is `{ kind:'emoji'|'svg', ..., label, tint }` (`tint` is a named colour: sun, sky, grass, berry, rose, violet, teal, amber, neutral; map it to the theme). SVG illustrations win over emoji for the same id. Use `imageId` on exercises. `isEmojiSupported(char)` checks the Unicode 11 limit. Kids-only art goes in `media/pictures.kids.ts`.
 
-- **Map** (`index.tsx`): all units of `useCoursePath()` in one vertical scroll. Node states: `done` (completed), `current` (`path.next`, pulsing + speech bubble), `open` (first unfinished lesson of any other unlocked unit), `locked` (everything else; tapping it only speaks a hint). Unit unlocking is `unlockedFlags` from core. Auto-scrolls to the current node. Bottom nav (`BottomNav`): Map, Stickers, Grown-ups.
-- **Lesson player**: filters `lesson.exercises` with `isKidsExercise` (letter_trace, picture_match, listen_tap, sound_discrimination, multiple_choice, grammar_note) BEFORE `dispatch({type:'start'})`, so unsupported types are never graded. Each exercise view (`src/ui/kids/exercises`) gets `{exercise, onSubmit(answer, meta?)}` and is mounted with `key={exercise.id}`.
-  - Choice exercises (`useChoiceRound`): wrong tap = shake + "Try again!" voice, child retries; after 2 wrong taps the right card pulses. Only the final correct tap submits; if there was an earlier wrong tap the FIRST wrong index is submitted (engine records the mistake) and `meta.retried` makes the sheet say "You found it!".
-  - `LetterTrace`: coverage via `src/ui/kids/traceMath.ts` (pure, tested in `tests/kidsTrace.test.ts`, listed in `tsconfig.core.json`). Auto-submits at >= 0.9 coverage; "Done" submits at >= 0.6 (`TRACE_PASS_COVERAGE`), otherwise gives one more try, then submits whatever coverage it has (graded wrong). `traceCoverage` = recall of guide samples within 26 units, scaled down when < 50% of the ink is near the guide (anti-scribble).
-  - On `status === 'finished'` the lesson screen calls `recordLesson(lesson.id, summary, lesson.words)` exactly once, `useSrs().addWords(lesson.words)`, then `router.replace('/kids/complete', {lessonId, stars, xp, correct, total, prevBest})`. Closing (X / Android back) asks via `ConfirmModal` and leaves WITHOUT recording.
-- **Complete**: does not call `recordLesson`. Awards `awardNextSticker` + `awardSticker(id)` only when `stars === 3 && prevBest < 3` (no sticker farming by replays).
-- **Parent gate** (`parent.tsx`): `generateChallenge`/`checkChallenge` with an on-screen `NumberPad`; wrong answer -> new challenge. Panel: progress stats, daily limit stored in `profile.dailyMinutes` via `updateProfile` (stored only, NOT enforced yet), profile switch (`setActiveProfile` + `router.replace('/')`), "Add or change learner" -> `/welcome`, reset progress.
-  - Reset progress = `removeProfile(id)` + `addProfile(sameFields)` (the store has no clear-progress action), so the profile id changes and SRS cards/stickers are cleared too.
-- Reusable kids components (`src/ui/kids`): `SpeakerButton`, `PictureCard`, `FeedbackSheet`, `ConfirmModal`, `Confetti`, `NumberPad`, `BottomNav`, `PathNode`/`SpeechBubble`, `MapBackground`, `icons` (SVG icon set), `useKidsSpeech()` (`say` = English UI voice, `sayWord` = course ttsLocale).
-- Spoken UI prompts ("Great job!", "Try again!") use `UI_LOCALE = 'en-US'`; course words use `useCourse().ttsLocale`.
+## State (`@/state`)
+`AppStoreProvider` hydrates from storage through `migrateState` (v1 -> v2 is lossless). Hooks (all safe with no active profile):
+- `useProfiles()` (`addProfile(input)` fills default prefs), `useActiveProfile()`, `useCourse()`, `useCoursePath()`, `useContinue()`, `useLessonAccess()`, `useGradeContext()`.
+- `useProgress()` -> `{ progress, streakNow, recordLesson(lessonId, summary, words, minutes?), awardSticker, resetProgress }`.
+- `usePrefs()`, `useParental()`, `usePlacement()`, `useTestOuts()`, `useWritingDraft(id)`, `usePronunciation()`, `useActivity()`, `useSrs()`.
+- Selectors (`state/selectors.ts`, pure): `streak`, `todayStats`, `todayMinutes`, `todayXp`, `last7Days`, `weekTotals`, `dailyGoal`, `dailyLimit`, `skillMastery`, `dueReviewCount`, `wordsKnownCount`, `continueInfo`, `levelProgress`, `cardGlossary`.
+- Reducer actions: `recordLesson`, `recordPlacement`, `recordTestOut`, `saveWritingDraft` (not synced), `submitWriting`, `recordPronunciation`, `updatePrefs`, `updateParental`, `resetProgress`, plus the v1 actions. Outbox ops added: `progress.placement`, `progress.testout`, `progress.reset`, `writing.submit`, `profile.prefs`.
+- Stickers: `STICKERS` still has the 11 original entries; `awardNextSticker(progress)` picks the next one.
+- `parentGate` (`engine/parentGate.ts`) is unchanged.
+
+## UI copy (`@/i18n/ui.en`)
+`t(key, params?)` with keys grouped as `common.*`, `onboarding.*`, `kids.*`, `learn.*`, `testout.*`, `placement.*`, `writing.*`, `speaking.*`, `settings.*`, `parent.*`, `errors.*`. Add keys there instead of hard-coding strings. Placeholders look like `{n}`; unknown keys return the key.
+
+## Testing
+`npm run test:core` compiles `tsconfig.core.json` and runs `node --test`. Test helpers: `tests/helpers.ts` (`correctAnswer(ex)`, `wrongAnswer(ex)` for every type), `tests/fixtures/*`. `src/state/AppStore.tsx` and `hooks.ts` need RN/React and are checked by the app's own tsc, not by test:core.

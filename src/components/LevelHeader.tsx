@@ -1,0 +1,72 @@
+import React from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme } from '../design/theme';
+import { Icon } from '../icons/Icon';
+import { Button } from './Button';
+import { Card } from './Card';
+import { Chip } from './Chip';
+import { ProgressBar } from './ProgressBar';
+import { Text } from './Text';
+
+export interface LevelHeaderProps {
+  /** Level code, e.g. "B1" or "K2". */
+  code: string;
+  title: string;
+  description?: string;
+  /** "I can ..." statements. */
+  canDo?: string[];
+  /** 0..1 */
+  progress?: number;
+  comingSoon?: boolean;
+  /** Shows a "Skip this level" action when set. */
+  onSkip?: () => void;
+  skipLabel?: string;
+  comingSoonLabel?: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function LevelHeader({ code, title, description, canDo, progress, comingSoon, onSkip, skipLabel = 'Skip this level', comingSoonLabel = 'Coming soon', style }: LevelHeaderProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  return (
+    <Card variant="filled" tone={comingSoon ? 'default' : 'primary'} padding="lg" style={style}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+        <View
+          accessible={false}
+          style={{ minWidth: 56, height: 56, paddingHorizontal: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: comingSoon ? colors.disabledBg : colors.primary, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text variant="stat" color={comingSoon ? 'disabledText' : 'onPrimary'}>
+            {code}
+          </Text>
+        </View>
+        <View style={{ flex: 1, gap: theme.spacing.xxs }}>
+          <Text variant="h2" accessibilityRole="header">
+            {title}
+          </Text>
+          {description ? (
+            <Text variant="bodySm" color="textMuted">
+              {description}
+            </Text>
+          ) : null}
+        </View>
+        {comingSoon ? <Chip variant="status" label={comingSoonLabel} /> : null}
+      </View>
+      {typeof progress === 'number' && !comingSoon ? <ProgressBar value={progress} label={`${title} progress`} style={{ marginTop: theme.spacing.base }} /> : null}
+      {canDo && canDo.length > 0 ? (
+        <View style={{ marginTop: theme.spacing.base, gap: theme.spacing.sm }}>
+          {canDo.map((c) => (
+            <View key={c} style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}>
+              <View style={{ marginTop: 2 }}>
+                <Icon name="check-circle" size={18} color={colors.primaryText} />
+              </View>
+              <Text variant="bodySm" style={{ flex: 1 }}>
+                {c}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {onSkip && !comingSoon ? <Button label={skipLabel} onPress={onSkip} variant="secondary" size="sm" icon="skip" style={{ marginTop: theme.spacing.base }} /> : null}
+    </Card>
+  );
+}

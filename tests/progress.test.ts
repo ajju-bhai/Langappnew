@@ -129,7 +129,10 @@ test('stickers are idempotent and sequential', () => {
   assert.equal(r.progress.stickers.length, 2);
 });
 
-const mkUnit = (id: string, lessons: string[]): Unit => ({ id, title: id, goalTags: [], lessons: lessons.map((l) => ({ id: l, title: l, exercises: [] })) });
+const mkUnit = (id: string, lessons: string[]): Unit => ({
+  id, title: id, description: id, objectives: ['o'], skills: ['grammar'], goalTags: [], kind: 'core', status: 'available',
+  lessons: lessons.map((l) => ({ id: l, title: l, objectives: ['o'], skill: 'grammar' as const, kind: 'practice' as const, estMinutes: 3, exercises: [] })),
+});
 const units = [mkUnit('u0', ['a', 'b']), mkUnit('u1', ['c', 'd']), mkUnit('u2', ['e'])];
 const summary = (accuracy: number, stars: 0 | 1 | 2 | 3 = 2): SessionSummary => ({ total: 10, correct: Math.round(accuracy * 10), accuracy, xp: 50, stars, skipped: 0, mistakes: [] });
 
@@ -191,4 +194,140 @@ test('parent gate: challenges are deterministic for a seed and checkable', () =>
     const c = generateChallenge(mulberry32(seed));
     assert.ok(Number.isInteger(c.answer) && c.answer > 0);
   }
+});
+
+// ---------------------------------------------------------------- v2: unlock, placement, test-out, lessonAccess
+
+import {
+  unlockedFlags, lessonAccess, lessonAccessInfo, continueLesson, unitState, isUnitCompleted, isLevelCompleted, unitCompletion, flattenUnits, findLevel,
+  recordPlacementResult, recordTestOutResult, saveWritingDraftText, submitWritingResult, recordPronunciationAttempt, normalizeProgress, defaultPrefs, defaultParental,
+} from '../src/core';
+import { makeCourse } from './fixtures/courses';
+
+const course = makeCourse(); // A1: Alpha(3) Beta(2); A2: Gamma(4) Delta(2); B1: Epsilon(1) Zeta(1); B2 coming soon
+const flat = flattenUnits(course);
+const ids = (n: number) => flat[n]!.lessons.map((l) => l.id);
+const doneLessons = (...unitIdx: number[]): Progress => {
+  let p = emptyProgress();
+  for (const u of unitIdx) for (const id of ids(u)) p = recordLessonResult(p, id, summary(1, 3), [], T0);
+  return p;
+};
+const profile = (track: 'kids' | 'teen' | 'adult' = 'adult', allowFreeBrowse = false) => ({ track, parental: track === 'kids' ? { ...defaultParental(), allowFreeBrowse } : undefined });
+
+test('unlock v2: fresh learner has only the first unit open; completion opens the next one', () => {
+  const fresh = emptyProgress();
+  assert.deepEqual(unlockedFlags(course, fresh), [true, false, false, false, false, false]);
+  assert.deepEqual(unlockedFlags(course, doneLessons(0)).slice(0, 3), [true, true, false]);
+  assert.deepEqual(unlockedFlags(course, doneLessons(0, 1, 2)).slice(0, 5), [true, true, true, true, false]);
+  assert.equal(flat.length, 6);
+  assert.equal(unlockedFlags(course, fresh).length, flat.length);
+});
+
+test('unlock v2: placement opens everything below the placed level and the first unit of it', () => {
+  const p = recordPlacementResult(emptyProgress(), { courseId: course.id, levelCode: 'A2', score: 0.7, at: T0 });
+  assert.deepEqual(unlockedFlags(course, p), [true, true, true, false, false, false]);
+  const b1 = recordPlacementResult(emptyProgress(), { courseId: course.id, levelCode: 'B1', score: 0.8, at: T0 });
+  assert.deepEqual(unlockedFlags(course, b1), [true, true, true, true, true, false]);
+  // placement for another course does not count
+  const other = recordPlacementResult(emptyProgress(), { courseId: 'other', levelCode: 'B1', score: 0.8, at: T0 });
+  assert.deepEqual(unlockedFlags(course, other), unlockedFlags(course, emptyProgress()));
+  // and the next unit of the placed level opens by finishing the first
+  let q = b1;
+  for (const id of ids(4)) q = recordLessonResult(q, id, summary(1, 3), [], T0);
+  assert.equal(unlockedFlags(course, q)[5], true);
+  assert.equal(continueLesson(course, b1)!.unitId, flat[4]!.id, 'continue starts at the placed level');
+});
+
+test('unlock v2: test-out marks a unit complete and opens the next; level test-out covers all its units', () => {
+  const unit1 = flat[0]!;
+  const p = recordTestOutResult(emptyProgress(), unit1.id, 0.9, true, T0);
+  assert.equal(isUnitCompleted(unit1, p), true);
+  assert.equal(unitState(unit1, p), 'tested_out');
+  assert.equal(unitCompletion(unit1, p), 1);
+  assert.deepEqual(unlockedFlags(course, p).slice(0, 3), [true, true, false]);
+  assert.equal(continueLesson(course, p)!.unitId, flat[1]!.id, 'continue skips tested-out units');
+  // a failed attempt changes nothing
+  const failed = recordTestOutResult(emptyProgress(), unit1.id, 0.4, false, T0);
+  assert.equal(isUnitCompleted(unit1, failed), false);
+  assert.equal(failed.testOuts[unit1.id]!.passed, false);
+  // level test: passing the level marks each unit
+  const a1 = findLevel(course, 'A1')!;
+  const lv = recordTestOutResult(emptyProgress(), a1.id, 0.85, true, T0, a1.units.map((u) => u.id));
+  for (const u of a1.units) assert.equal(lv.testOuts[u.id]!.viaLevel, a1.id);
+  assert.equal(isLevelCompleted(a1, lv), true);
+  assert.deepEqual(unlockedFlags(course, lv).slice(0, 4), [true, true, true, false]);
+  // level id alone (without per-unit marks) is honoured too
+  const bare = recordTestOutResult(emptyProgress(), a1.id, 0.85, true, T0);
+  assert.equal(isUnitCompleted(a1.units[1]!, bare, a1.id), true);
+  assert.deepEqual(unlockedFlags(course, bare).slice(0, 3), [true, true, true]);
+  // tested out unit stays tested_out; finishing its lessons later turns it into complete
+  let both = p;
+  for (const id of ids(0)) both = recordLessonResult(both, id, summary(1, 3), [], T0);
+  assert.equal(unitState(unit1, both), 'complete');
+  assert.equal(unitState(flat[1]!, emptyProgress()), 'not_started');
+  assert.equal(unitState(flat[1]!, doneLessons().completedLessons ? recordLessonResult(emptyProgress(), ids(1)[0]!, summary(1, 3), [], T0) : emptyProgress()), 'in_progress');
+});
+
+test('unlock v2: coming_soon levels and units are never open; units after them keep working', () => {
+  const all = doneLessons(0, 1, 2, 3, 4, 5);
+  assert.equal(unlockedFlags(course, all).every(Boolean), true);
+  assert.equal(continueLesson(course, all), undefined);
+  const hole = makeCourse();
+  hole.levels[0]!.units[1] = { ...hole.levels[0]!.units[1]!, status: 'coming_soon', lessons: [] };
+  const flags = unlockedFlags(hole, doneLessons(0));
+  assert.equal(flags[1], false, 'coming_soon unit');
+  assert.equal(flags[2], true, 'the unit after a coming_soon unit opens when the last playable one is done');
+});
+
+test('lessonAccess: open / soft_locked / blocked for teen, adult and kids', () => {
+  const fresh = emptyProgress();
+  const first = ids(0)[0]!;
+  const later = ids(2)[0]!;
+  assert.equal(lessonAccess(course, first, fresh, profile('adult')), 'open');
+  assert.equal(lessonAccess(course, later, fresh, profile('adult')), 'soft_locked');
+  assert.equal(lessonAccess(course, later, fresh, profile('teen')), 'soft_locked');
+  assert.equal(lessonAccess(course, later, fresh, profile('kids')), 'blocked');
+  assert.equal(lessonAccess(course, later, fresh, profile('kids', true)), 'soft_locked');
+  assert.equal(lessonAccess(course, 'nope', fresh, profile('adult')), 'blocked');
+  assert.equal(lessonAccess(course, later, doneLessons(0, 1), profile('kids')), 'open');
+  const info = lessonAccessInfo(course, later, fresh, profile('adult'));
+  assert.equal(info.access, 'soft_locked');
+  assert.equal(info.buildsOn!.id, flat[1]!.id);
+  assert.equal(lessonAccessInfo(course, first, fresh, profile('adult')).buildsOn, undefined);
+  // coming soon content cannot be opened even when free browsing is allowed
+  const soon = makeCourse();
+  soon.levels[3]!.units = [{ ...flat[0]!, id: 'soon.u', status: 'coming_soon', lessons: [] }];
+  assert.equal(lessonAccess(soon, 'whatever', fresh, profile('adult')), 'blocked');
+  // with placement the placed level is open
+  const placed = recordPlacementResult(emptyProgress(), { courseId: course.id, levelCode: 'B1', score: 1, at: T0 });
+  assert.equal(lessonAccess(course, ids(4)[0]!, placed, profile('kids')), 'open');
+});
+
+test('recordLessonResult writes per-day activity (xp, lessons, minutes) in the learner\'s local day', () => {
+  const late = Date.UTC(2026, 0, 1, 20, 0, 0); // 2026-01-02 01:30 in IST
+  let p = recordLessonResult(emptyProgress(), 'a', summary(0.8), [], late, { tzOffsetMinutes: 330, minutes: 4 });
+  p = recordLessonResult(p, 'b', summary(0.9), [], late + 60_000, { tzOffsetMinutes: 330 });
+  const day = String(localDay(late, 330));
+  assert.deepEqual(p.activity[day], { xp: 100, lessons: 2, minutes: 4 + 5 }); // default minutes = round(total / 2)
+  assert.equal(Object.keys(p.activity).length, 1);
+  assert.notEqual(day, String(localDay(late, 0)));
+});
+
+test('progress v2 helpers: draft, submit, pronunciation, placement; normalizeProgress fills old shapes', () => {
+  let p = saveWritingDraftText(emptyProgress(), 'e1', 'Hello');
+  assert.deepEqual(p.writing['e1'], { draft: 'Hello' });
+  p = submitWritingResult(p, 'e1', 82, T0);
+  assert.deepEqual(p.writing['e1'], { lastScore: 82, submittedAt: T0 });
+  p = recordPronunciationAttempt(p, 'x1', 0.6);
+  p = recordPronunciationAttempt(p, 'x1', 0.9);
+  p = recordPronunciationAttempt(p, 'x1', 0.4);
+  assert.deepEqual(p.pronunciation['x1'], { best: 0.9, attempts: 3 });
+  assert.equal(recordPronunciationAttempt(p, 'x1', 1, true), p, 'self-assessed attempts are ignored');
+  const old = normalizeProgress({ completedLessons: {}, stars: 1, xp: 5, streak: { count: 1, lastDayUTC: 3 }, stickers: ['s'], wordsKnown: [] });
+  assert.deepEqual([old.testOuts, old.activity, old.pronunciation, old.writing], [{}, {}, {}, {}]);
+  assert.equal(old.placement, undefined);
+  assert.equal(normalizeProgress(undefined).xp, 0);
+  assert.equal(defaultPrefs('kids').speechRate, 0.85);
+  assert.equal(defaultPrefs('adult').speechRate, 1);
+  assert.deepEqual(defaultParental(), { allowSkip: false, allowFreeBrowse: false, dailyLimitMinutes: null, speakingEnabled: true });
 });

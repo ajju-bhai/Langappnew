@@ -22,4 +22,5 @@ export function createMemoryStorage(): StorageAdapter {
   };
 }
 
+/** Kept from v1 on purpose: the stored JSON carries its own `version` and is migrated on load. */
 export const STORAGE_KEY = 'wordtrail.state.v1';

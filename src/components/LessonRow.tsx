@@ -1,0 +1,86 @@
+import React from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme } from '../design/theme';
+import { Icon, type IconName } from '../icons/Icon';
+import { PressableScale } from './PressableScale';
+import { Text } from './Text';
+
+export type LessonState = 'locked' | 'soft_locked' | 'available' | 'current' | 'done';
+
+export interface LessonRowProps {
+  title: string;
+  /** Skill icon name (grammar, vocabulary, speaking...). */
+  skillIcon?: IconName;
+  minutes?: number;
+  state?: LessonState;
+  /** 0..1, shown as a percentage for completed lessons. */
+  score?: number;
+  /** Extra line, e.g. a skill label. */
+  subtitle?: string;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+const STATE_LABEL: Record<LessonState, string> = { locked: 'Locked', soft_locked: 'Builds on earlier lessons', available: 'Not started', current: 'Up next', done: 'Completed' };
+
+export function LessonRow({ title, skillIcon = 'book', minutes, state = 'available', score, subtitle, onPress, style, testID }: LessonRowProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const locked = state === 'locked';
+  const badge = (() => {
+    switch (state) {
+      case 'done':
+        return { bg: colors.successContainer, fg: colors.onSuccessContainer, icon: 'check' as IconName };
+      case 'current':
+        return { bg: colors.primary, fg: colors.onPrimary, icon: 'play' as IconName };
+      case 'locked':
+        return { bg: colors.disabledBg, fg: colors.disabledText, icon: 'lock' as IconName };
+      case 'soft_locked':
+        return { bg: colors.warningContainer, fg: colors.onWarningContainer, icon: 'unlock' as IconName };
+      default:
+        return { bg: colors.surfaceAlt, fg: colors.primaryText, icon: skillIcon };
+    }
+  })();
+  const meta = [minutes ? `${minutes} min` : null, state === 'done' && typeof score === 'number' ? `${Math.round(score * 100)}%` : null, subtitle ?? null].filter(Boolean).join('  ·  ');
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${STATE_LABEL[state]}${minutes ? `. ${minutes} minutes` : ''}${state === 'done' && typeof score === 'number' ? `. Score ${Math.round(score * 100)} percent` : ''}`}
+      accessibilityState={{ disabled: locked }}
+      disabled={locked || !onPress}
+      onPress={onPress}
+      scaleTo={0.985}
+      testID={testID}
+      style={[
+        {
+          minHeight: theme.minTarget + 16,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.md,
+          padding: theme.spacing.md,
+          borderRadius: theme.radius.md,
+          backgroundColor: state === 'current' ? colors.primaryContainer : colors.surface,
+          borderWidth: 1,
+          borderColor: state === 'current' ? colors.primary : colors.border,
+        },
+        style,
+      ]}
+    >
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: badge.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={badge.icon} size={22} color={badge.fg} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="title" color={locked ? 'disabledText' : 'text'}>
+          {title}
+        </Text>
+        {meta ? (
+          <Text variant="caption" color={locked ? 'disabledText' : 'textMuted'}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+      {!locked ? <Icon name="chevron" size={22} color={colors.textSubtle} /> : null}
+    </PressableScale>
+  );
+}

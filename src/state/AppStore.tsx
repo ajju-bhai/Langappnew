@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
-import { appReducer, initialState, toPersisted, type AppAction, type AppState, type PersistedState } from './reducer';
+import { appReducer, initialState, toPersisted, type AppAction, type AppState } from './reducer';
 import { asyncStorageAdapter, STORAGE_KEY, type StorageAdapter } from './storage';
 import { NoopSyncAdapter, type SyncAdapter } from './sync';
 
@@ -27,10 +27,11 @@ export function AppStoreProvider({ children, storage = asyncStorageAdapter, sync
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      let parsed: Partial<PersistedState> | null = null;
+      // Whatever is stored (v1 or v2) goes through the reducer's migration (see ./migrate.ts).
+      let parsed: unknown = null;
       try {
         const raw = await storage.getItem(STORAGE_KEY);
-        parsed = raw ? (JSON.parse(raw) as Partial<PersistedState>) : null;
+        parsed = raw ? (JSON.parse(raw) as unknown) : null;
       } catch {
         parsed = null; // corrupt storage: start fresh rather than crash
       }

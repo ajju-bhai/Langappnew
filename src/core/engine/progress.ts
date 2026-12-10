@@ -1,7 +1,36 @@
-import type { AgeTrack, GoalTag, Unit } from '../content/types';
+import type { AgeTrack, GoalTag } from '../content/types';
 import type { SessionSummary } from './session';
 
 export type AgeBand = '4-8' | '9-15' | '16+';
+
+export interface Prefs {
+  theme: 'system' | 'light' | 'dark';
+  textScale: 1 | 1.15 | 1.3;
+  /** TTS speed multiplier (1 = normal). */
+  speechRate: number;
+  autoplay: boolean;
+  haptics: boolean;
+  sounds: boolean;
+  speakingMode: 'auto' | 'self' | 'off';
+  onDeviceOnly: boolean;
+}
+
+export function defaultPrefs(track: AgeTrack = 'adult'): Prefs {
+  return { theme: 'system', textScale: 1, speechRate: track === 'kids' ? 0.85 : 1, autoplay: true, haptics: true, sounds: true, speakingMode: 'auto', onDeviceOnly: false };
+}
+
+/** Parent-controlled settings (kids profiles; behind the parent gate). */
+export interface Parental {
+  allowSkip: boolean;
+  allowFreeBrowse: boolean;
+  /** null = no limit. */
+  dailyLimitMinutes: number | null;
+  speakingEnabled: boolean;
+}
+
+export function defaultParental(): Parental {
+  return { allowSkip: false, allowFreeBrowse: false, dailyLimitMinutes: null, speakingEnabled: true };
+}
 
 export interface UserProfile {
   id: string;
@@ -13,9 +42,11 @@ export interface UserProfile {
   goal?: GoalTag;
   /** Adults / teens only. */
   dailyMinutes?: number;
-  /** 'owl' | 'kid' | 'initial' or any Illustration id. */
+  /** 'owl' | 'kid' | 'initial' or any picture id / emoji. */
   avatar: string;
   createdAt: number;
+  prefs: Prefs;
+  parental?: Parental;
 }
 
 export interface LessonRecord {
@@ -36,6 +67,39 @@ export interface Streak {
   lastDayUTC: number | null;
 }
 
+export interface PlacementRecord {
+  courseId: string;
+  levelCode: string;
+  /** 0..1 overall share of placement items answered correctly. */
+  score: number;
+  at: number;
+}
+
+export interface TestOutRecord {
+  score: number;
+  passed: boolean;
+  at: number;
+  /** Set when a unit was marked tested-out by passing its whole level test. */
+  viaLevel?: string;
+}
+
+export interface ActivityDay {
+  xp: number;
+  lessons: number;
+  minutes: number;
+}
+
+export interface PronunciationRecord {
+  best: number;
+  attempts: number;
+}
+
+export interface WritingRecord {
+  draft?: string;
+  lastScore?: number;
+  submittedAt?: number;
+}
+
 export interface Progress {
   completedLessons: Record<string, LessonRecord>;
   /** Sum of best stars over all lessons. */
@@ -45,6 +109,15 @@ export interface Progress {
   stickers: string[];
   /** Words/phrases the learner has met and passed (deduplicated). */
   wordsKnown: string[];
+  placement?: PlacementRecord;
+  /** scopeId (unit id or level id) -> latest attempt. */
+  testOuts: Record<string, TestOutRecord>;
+  /** Local-day index (as a string, see `localDay`) -> activity. */
+  activity: Record<string, ActivityDay>;
+  /** itemKey (exercise id) -> pronunciation stats (self-assessed attempts are not counted). */
+  pronunciation: Record<string, PronunciationRecord>;
+  /** exerciseId -> draft / last score. */
+  writing: Record<string, WritingRecord>;
 }
 
 export const emptyProgress = (): Progress => ({
@@ -54,7 +127,29 @@ export const emptyProgress = (): Progress => ({
   streak: { count: 0, lastDayUTC: null },
   stickers: [],
   wordsKnown: [],
+  testOuts: {},
+  activity: {},
+  pronunciation: {},
+  writing: {},
 });
+
+/** Fill any v2 fields missing from a progress object loaded from older storage. */
+export function normalizeProgress(p: Partial<Progress> | undefined | null): Progress {
+  const e = emptyProgress();
+  if (!p) return e;
+  return {
+    ...e,
+    ...p,
+    streak: p.streak ?? e.streak,
+    testOuts: p.testOuts ?? {},
+    activity: p.activity ?? {},
+    pronunciation: p.pronunciation ?? {},
+    writing: p.writing ?? {},
+    completedLessons: p.completedLessons ?? {},
+    stickers: p.stickers ?? [],
+    wordsKnown: p.wordsKnown ?? [],
+  };
+}
 
 const DAY_MS = 86_400_000;
 
@@ -87,13 +182,21 @@ export function practisedToday(progress: Progress, nowUTC: number, tzOffsetMinut
   return progress.streak.lastDayUTC === localDay(nowUTC, tzOffsetMinutes);
 }
 
-/** Fold a finished session into progress (xp, best stars/accuracy, words). Does not touch the streak. */
+export interface RecordOptions {
+  /** Minutes east of UTC; decides which local day the activity belongs to (default 0). */
+  tzOffsetMinutes?: number;
+  /** Minutes spent in the lesson (default: about half a minute per scored exercise, at least 1). */
+  minutes?: number;
+}
+
+/** Fold a finished session into progress (xp, best stars/accuracy, words, activity). Does not touch the streak. */
 export function recordLessonResult(
   progress: Progress,
   lessonId: string,
   summary: SessionSummary,
   words: readonly string[],
   nowUTC: number,
+  opts: RecordOptions = {},
 ): Progress {
   const prev = progress.completedLessons[lessonId];
   const record: LessonRecord = {
@@ -105,7 +208,42 @@ export function recordLessonResult(
   const completedLessons = { ...progress.completedLessons, [lessonId]: record };
   const stars = Object.values(completedLessons).reduce((s, r) => s + r.stars, 0);
   const wordsKnown = summary.stars >= 1 ? Array.from(new Set([...progress.wordsKnown, ...words])) : progress.wordsKnown;
-  return { ...progress, completedLessons, stars, xp: progress.xp + summary.xp, wordsKnown };
+  const day = String(localDay(nowUTC, opts.tzOffsetMinutes ?? 0));
+  const before = progress.activity[day] ?? { xp: 0, lessons: 0, minutes: 0 };
+  const minutes = opts.minutes ?? Math.max(1, Math.round(summary.total / 2));
+  const activity = { ...progress.activity, [day]: { xp: before.xp + summary.xp, lessons: before.lessons + 1, minutes: before.minutes + minutes } };
+  return { ...progress, completedLessons, stars, xp: progress.xp + summary.xp, wordsKnown, activity };
+}
+
+export function recordPlacementResult(progress: Progress, rec: PlacementRecord): Progress {
+  return { ...progress, placement: rec };
+}
+
+/** Record a test-out attempt. `coversUnitIds` (level tests) marks each unit as tested out too when passed. */
+export function recordTestOutResult(progress: Progress, scopeId: string, score: number, passed: boolean, at: number, coversUnitIds: readonly string[] = []): Progress {
+  const testOuts = { ...progress.testOuts, [scopeId]: { score, passed, at } };
+  if (passed) for (const id of coversUnitIds) if (!testOuts[id]?.passed) testOuts[id] = { score, passed, at, viaLevel: scopeId };
+  return { ...progress, testOuts };
+}
+
+export function saveWritingDraftText(progress: Progress, exerciseId: string, draft: string): Progress {
+  const prev = progress.writing[exerciseId] ?? {};
+  return { ...progress, writing: { ...progress.writing, [exerciseId]: { ...prev, draft } } };
+}
+
+/** Store a submitted writing score (0..100) and clear the draft. */
+export function submitWritingResult(progress: Progress, exerciseId: string, score: number, at: number): Progress {
+  const prev = progress.writing[exerciseId] ?? {};
+  const { draft: _d, ...rest } = prev;
+  void _d;
+  return { ...progress, writing: { ...progress.writing, [exerciseId]: { ...rest, lastScore: score, submittedAt: at } } };
+}
+
+/** Pronunciation stats. Self-assessed attempts ("I said it") are ignored. */
+export function recordPronunciationAttempt(progress: Progress, itemKey: string, score: number, selfAssessed = false): Progress {
+  if (selfAssessed) return progress;
+  const prev = progress.pronunciation[itemKey];
+  return { ...progress, pronunciation: { ...progress.pronunciation, [itemKey]: { best: Math.max(prev?.best ?? 0, score), attempts: (prev?.attempts ?? 0) + 1 } } };
 }
 
 export interface StickerDef {
@@ -137,46 +275,4 @@ export function awardSticker(progress: Progress, stickerId: string): Progress {
 export function awardNextSticker(progress: Progress): { progress: Progress; sticker?: StickerDef } {
   const next = STICKERS.find((s) => !progress.stickers.includes(s.id));
   return next ? { progress: awardSticker(progress, next.id), sticker: next } : { progress };
-}
-
-export const UNLOCK_THRESHOLD = 0.8;
-
-export function isUnitCompleted(unit: Unit, progress: Progress): boolean {
-  return unit.lessons.every((l) => progress.completedLessons[l.id] !== undefined);
-}
-
-/** Average best accuracy over the unit's attempted lessons (0 when none attempted). */
-export function unitAccuracy(unit: Unit, progress: Progress): number {
-  const recs = unit.lessons.map((l) => progress.completedLessons[l.id]).filter((r): r is LessonRecord => r !== undefined);
-  return recs.length === 0 ? 0 : recs.reduce((s, r) => s + r.accuracy, 0) / recs.length;
-}
-
-/**
- * Unlock rule: unit 0 is always open. Unit N is open when unit N-1 is completed
- * (every lesson done) OR its average accuracy over attempted lessons is >= 80%.
- * Pass the course's units in order (see `flattenUnits`). Unit N also requires N-1 itself to be unlocked.
- */
-export function isUnitUnlocked(units: readonly Unit[], unitIndex: number, progress: Progress): boolean {
-  if (unitIndex <= 0) return unitIndex === 0;
-  if (unitIndex >= units.length) return false;
-  const prev = units[unitIndex - 1]!;
-  const passed = isUnitCompleted(prev, progress) || unitAccuracy(prev, progress) >= UNLOCK_THRESHOLD;
-  return passed && isUnitUnlocked(units, unitIndex - 1, progress);
-}
-export const unlocked = isUnitUnlocked;
-
-/** Fraction of lessons completed in a unit, 0..1. */
-export function unitCompletion(unit: Unit, progress: Progress): number {
-  const done = unit.lessons.filter((l) => progress.completedLessons[l.id]).length;
-  return unit.lessons.length ? done / unit.lessons.length : 0;
-}
-
-/** First lesson in the course not yet completed within unlocked units, if any. */
-export function nextLesson(units: readonly Unit[], progress: Progress): { unitIndex: number; lessonId: string } | undefined {
-  for (let i = 0; i < units.length; i++) {
-    if (!isUnitUnlocked(units, i, progress)) break;
-    const l = units[i]!.lessons.find((x) => !progress.completedLessons[x.id]);
-    if (l) return { unitIndex: i, lessonId: l.id };
-  }
-  return undefined;
 }
