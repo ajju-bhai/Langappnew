@@ -35,6 +35,11 @@ jobs:
           set -o pipefail
           npm run test:core 2>&1 | tee -a build.log
 
+      - name: Check JS bundle
+        run: |
+          set -o pipefail
+          npx expo export --platform android --output-dir /tmp/bundle-check 2>&1 | tee -a build.log
+
       - name: Generate native Android project
         run: |
           set -o pipefail
