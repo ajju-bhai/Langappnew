@@ -9,7 +9,7 @@ Three tracks, one engine. All lessons are data, so a new language is content plu
   - **Kids (about 4 to 10):** letters and sounds (K1), blending (K2), sight words and first vocabulary (K3), simple sentences (K4). Picture and audio led, letter tracing, stickers (40 to collect), a grown-up area behind a parent gate with a daily time limit and skip controls.
   - **Young learners (about 11 to 17):** four levels of grammar, vocabulary, reading, listening and writing (T1 to T3 available, T4 announced).
   - **Adults (18 and up):** CEFR path A1 to C1 with goal-based units (everyday, work, travel, exam).
-- 30 exercise types, from picture match and tracing to dictation, conversation scenarios, essays and guided writing.
+- 25 exercise types, from picture match and tracing to dictation, conversation scenarios, essays and guided writing.
 - Speaking practice with on-device or Android speech recognition, always with a "say it and self-check" fallback.
 - Writing studio with an offline grader and a report (grammar, spelling, register, cohesion).
 - Placement test, unit test-outs and level skips, spaced-repetition review, streaks, daily goals, certificates.
