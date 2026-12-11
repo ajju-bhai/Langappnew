@@ -48,8 +48,12 @@ export function AudioButton({ text, lang = 'en-US', rate, label, size = 'md', va
         if (mounted.current) setSpeaking(false);
         onDone?.();
       },
-      onStopped: () => mounted.current && setSpeaking(false),
-      onError: () => mounted.current && setSpeaking(false),
+      onStopped: () => {
+        if (mounted.current) setSpeaking(false);
+      },
+      onError: () => {
+        if (mounted.current) setSpeaking(false);
+      },
     });
   }, [text, lang, rate, slow, onStart, onDone]);
 

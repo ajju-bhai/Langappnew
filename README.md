@@ -1,61 +1,76 @@
 # WordTrail
 
-Language learning app for Android (Expo SDK 52, React Native, TypeScript strict, expo-router).
-Kids (4-8), young learners (9-15) and adults (16+), content-driven so new languages are data-only.
+An offline-first English learning app for Android, built with Expo SDK 52, React Native, TypeScript (strict) and expo-router.
+Three tracks, one engine. All lessons are data, so a new language is content plus a small rules file, not new screens.
 
-## Setup
+## Features
+
+- Three tracks with their own look, pace and content
+  - **Kids (about 4 to 10):** letters and sounds (K1), blending (K2), sight words and first vocabulary (K3), simple sentences (K4). Picture and audio led, letter tracing, stickers (40 to collect), a grown-up area behind a parent gate with a daily time limit and skip controls.
+  - **Young learners (about 11 to 17):** four levels of grammar, vocabulary, reading, listening and writing (T1 to T3 available, T4 announced).
+  - **Adults (18 and up):** CEFR path A1 to C1 with goal-based units (everyday, work, travel, exam).
+- 30 exercise types, from picture match and tracing to dictation, conversation scenarios, essays and guided writing.
+- Speaking practice with on-device or Android speech recognition, always with a "say it and self-check" fallback.
+- Writing studio with an offline grader and a report (grammar, spelling, register, cohesion).
+- Placement test, unit test-outs and level skips, spaced-repetition review, streaks, daily goals, certificates.
+- Light and dark themes, three text sizes, reduced-motion support.
+- Progress is stored on the phone. Nothing is uploaded.
+
+## Install the APK
+
+Every push to `main` builds a release APK with GitHub Actions.
+
+1. Open the **Releases** page of this repository and pick the newest `build-N` release.
+2. Download `WordTrail-N.apk` on your Android phone.
+3. Open the file and allow "Install unknown apps" for your browser or file manager when asked.
+4. Open WordTrail and follow the short setup (who is learning, name, goal).
+
+If a build fails, a `log-N` pre-release is published with `build.log` for debugging.
+The APK is signed with the debug key, which is fine for sideloading but not for Google Play.
+
+## Develop
 
 ```bash
 npm install
-npx expo install --check   # optional: align versions with the installed Expo SDK
-npx expo start             # press "a" for an Android emulator, or scan the QR code with Expo Go
+npx expo install --fix
+npx expo start                 # Expo Go works for everything except speech recognition
+npm run typecheck              # tsc --noEmit
+npm run test:core              # pure-logic tests, about 3 seconds
 ```
 
-## Pure-logic tests (no React Native needed)
+CI runs the core tests, `tsc --noEmit`, a JS bundle check (`expo export`), `expo prebuild` and `gradlew assembleRelease`.
+
+## Project layout
+
+- `app/` expo-router routes: `onboarding/`, `learn/` (teen and adult), `kids/` (with `kids/parent/`), `lesson/`, `placement/`, `write/`
+- `src/core/` pure TypeScript with no React: content model and packs, validator, grading, session, progress, SRS, placement, speech scoring, writing grader
+- `src/design/` tokens, themes and contrast rules
+- `src/components/` shared UI kit; `src/exercises/` the lesson player and exercise views; `src/features/` screens by area
+- `src/speech/` text to speech and the speech recognition wrapper
+- `src/state/` store, persistence, v1 to v2 migration
+- `docs/` plan, phase notes and design; `CONTRACTS.md` the public API for screen authors
+- `assets/brand/mark.svg` the logo; the PNGs in `assets/` are rendered from it
+
+## Add French (or any language) as content
+
+A new language needs data, not new screens. `tests/fixtures/frenchMini.ts` is a working example.
+
+1. **Language rules.** Add `src/core/lang/<code>.ts` exporting a `LangData` (see `fr.ts`): contraction rules, number words, stopwords, linking words, a phonetic key for speech matching. Register it in `src/core/lang/index.ts` with `registerLang`. Anything you leave empty falls back to safe defaults.
+2. **Content pack.** Create `src/core/content/packs/fr/` and export a `ContentPack`: a manifest, `languages: [{ code: 'fr', name: 'French', nativeName: 'Francais', ttsLocale: 'fr-FR' }]`, and one or more `courses` with `track`, `sourceLang`, `targetLang`, levels, units and lessons. Use the builders in `packs/en/builders.ts` (`buildLevel`, `unit`, `lesson`, `ex.*`) so ids stay deterministic.
+3. **Register it.** Add the pack to `ALL_PACKS` in `src/core/content/packs/index.ts`. The course then appears in onboarding for its track.
+4. **Check it.** Run `validatePack(pack)` in a test (see `tests/french.test.ts`) and `npm run test:core`. Add a volume check for the new course in `tests/volume.test.ts`.
+5. **Speech.** Set `ttsLocale` to a locale Android TTS supports. Speech recognition follows the same locale; offer the offline model download in Settings.
+
+## Maestro end-to-end flows
 
 ```bash
-npm run test:core          # tsc -p tsconfig.core.json && node --test "dist-test/tests/*.test.js"
+maestro test .maestro/         # needs an emulator or phone with the APK installed
 ```
 
-All logic in `src/core/**` (content model, validator, SRS, grading, session, progress, parent gate)
-and `src/state/reducer.ts` + `src/state/sync.ts` is free of React/Expo imports and is tested this way.
+Flows cover kids onboarding, the parent gate (also by deep link `wordtrail://kids/parent/gate`) and adult onboarding.
 
-## Build an APK
+## Known limits
 
-```bash
-npm i -g eas-cli
-eas login
-eas build -p android --profile preview      # installable APK (internal distribution)
-eas build -p android --profile production   # AAB for Google Play
-```
-
-## Layout
-
-- `app/` expo-router routes (`welcome`, `kids/`, `adult/`)
-- `src/core/` pure TypeScript: content, packs, SRS, engine
-- `src/ui/` theme, components, SVG illustrations
-- `src/state/` store, hooks, storage + sync seams
-- `CONTRACTS.md` the public API for screen authors
-
-Replace the placeholder images in `assets/` (icon, adaptive-icon, splash) before publishing.
-
-## First run on your Android phone (step by step)
-
-1. Install Node.js 20+ on your laptop, then in this folder run `npm install` and `npx expo install --fix` (aligns package versions with the Expo SDK).
-2. Run `npm run typecheck`. This project was written without network access, so fix any small type errors it reports before going further.
-3. Quick look: install **Expo Go** from the Play Store, run `npx expo start`, scan the QR code.
-4. Real install: `eas build -p android --profile preview`. When the build finishes, open the link on your phone, download the APK and tap Install (allow "install unknown apps" once).
-
-## Mobile end-to-end tests (Maestro)
-
-```bash
-maestro test .maestro/            # needs an emulator or phone with the preview build installed
-```
-
-Flows: kids onboarding, parent gate (wrong answer stays locked), adult onboarding with travel goal.
-Selectors are text-based; add `testID`s if a flow is flaky.
-
-## What's in this slice / what's next
-
-- Done: kids track (map, letter tracing, picture match, listen and tap, stickers, parent gate), adult track (CEFR path, lessons, conversation, SRS review, progress), English for Kids and Adults, Spanish A1 sample, offline storage.
-- Next slice: Supabase accounts and sync (seam in `src/state/sync.ts`), admin CMS for content, placement test, speech scoring, Tamil/Hindi translations, Play internal testing.
+- Teen level T4 and some B2/C1 units are announced but not written yet; they show as "coming soon".
+- Speech recognition needs Google speech services on the phone; without them the app falls back to self-assessment.
+- Kids lessons play on the shared `/lesson` route, so the daily time limit overlay covers the kids area but a lesson already in progress is not interrupted.
