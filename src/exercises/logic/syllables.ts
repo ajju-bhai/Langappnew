@@ -3,7 +3,8 @@
  * Heuristic and for display only: it is right for most everyday words, not all.
  */
 const VOWELS = 'aeiou';
-const DIGRAPHS = ['sh', 'ch', 'th', 'ph', 'wh', 'ck', 'ng', 'qu'];
+// 'ng' is deliberately not here: it never starts a syllable (en·gi·neer, sin·ger).
+const DIGRAPHS = ['sh', 'ch', 'th', 'ph', 'wh', 'ck', 'qu'];
 const ONSETS = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw']);
 
 function silentFinalE(w: string): boolean {
@@ -65,12 +66,13 @@ export function syllabify(word: string): string[] {
     const units = consonantUnits(w.slice(from, to));
     let cut: number;
     if (units.length <= 1) {
-      cut = from;
+      cut = units[0] === 'ck' ? from + 2 : from;
     } else {
       const last = units[units.length - 1]!;
       const pair = units.length >= 2 ? units[units.length - 2]! + last : '';
       const lastIsDigraph = last.length === 2;
-      if (lastIsDigraph) cut = to - last.length;
+      if (last === 'ck') cut = to; // rock·et: "ck" closes the syllable before it
+      else if (lastIsDigraph) cut = to - last.length;
       else if (ONSETS.has(pair) && units[units.length - 2]!.length === 1) cut = to - 2;
       else cut = from + units[0]!.length;
     }
@@ -96,4 +98,18 @@ export function syllableText(text: string, sep = '·'): string {
       return m ? `${m[1]}${syllabify(m[2]!).join(sep)}${m[3]}` : w;
     })
     .join(' ');
+}
+
+/**
+ * Syllable help for only the words the learner missed, e.g. "en·gi·neer". Words of one syllable are left out,
+ * so a whole-sentence target never produces a noisy line. Returns '' when nothing needs splitting.
+ */
+export function missedSyllableText(words: ReadonlyArray<{ target: string; status: string }>, sep = '·'): string {
+  const out: string[] = [];
+  for (const w of words) {
+    if ((w.status !== 'missed' && w.status !== 'close') || w.target === '') continue;
+    const parts = syllabify(w.target);
+    if (parts.length > 1) out.push(parts.join(sep));
+  }
+  return out.join('  ');
 }

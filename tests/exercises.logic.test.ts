@@ -10,7 +10,7 @@ import { parseMarkdown } from '../src/exercises/logic/markdown';
 import { conversationCursor } from '../src/exercises/logic/conversation';
 import { makePairBoard, emptyAssignment, connect, disconnect, toMatches, holderOf, pairCorrectness, slotOf, PAIR_SLOTS } from '../src/exercises/logic/pairs';
 import { diffWords, bestDiff, summarizeDiff } from '../src/exercises/logic/dictation';
-import { syllabify, syllableText } from '../src/exercises/logic/syllables';
+import { missedSyllableText, syllabify, syllableText } from '../src/exercises/logic/syllables';
 import { segmentText, countParagraphs, lengthState, topSeverity } from '../src/exercises/logic/highlight';
 import { ladderAfter, buildStartOptions, alternativesFrom, effectiveRate, usesSelfAssess, SLOW_RATE } from '../src/exercises/logic/speak';
 import { feedbackKind, excludedTypes, minutesSince, toPercent, isTeachingCard, mistakeIds, describeExercise } from '../src/exercises/logic/flow';
@@ -93,6 +93,12 @@ test('syllables', () => {
     ['cat', 'cat'],
     ['name', 'name'],
     ['Banana', 'Ba·na·na'],
+    ['engineer', 'en·gi·neer'],
+    ['beautiful', 'beau·ti·ful'],
+    ['hotel', 'ho·tel'],
+    ['Chennai', 'Chen·nai'],
+    ['singer', 'sin·ger'],
+    ['pocket', 'pock·et'],
   ];
   for (const [w, want] of cases) assert.equal(syllableText(w), want, w);
   assert.equal(syllableText('big apple'), 'big ap·ple');
@@ -179,4 +185,16 @@ test('describeExercise and findExercise cover every exercise type', () => {
   assert.equal(isTeachingCard(ALL_TYPE_EXERCISES[1]!), false);
   assert.equal(gradeAnswer(ALL_TYPE_EXERCISES[9]!, answer.ack()).correct, true);
   assert.equal(findExercise(course, 'nope'), undefined);
+});
+
+test('missed-word syllables only list the words that were missed and have more than one syllable', () => {
+  const words = [
+    { target: 'i', status: 'ok' },
+    { target: 'am', status: 'missed' },
+    { target: 'an', status: 'ok' },
+    { target: 'engineer', status: 'missed' },
+    { target: 'hotel', status: 'close' },
+  ];
+  assert.equal(missedSyllableText(words), 'en·gi·neer  ho·tel');
+  assert.equal(missedSyllableText([{ target: 'engineer', status: 'ok' }]), '');
 });

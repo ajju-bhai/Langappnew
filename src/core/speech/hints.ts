@@ -53,20 +53,31 @@ function patternHint(target: string, heard: string): string | undefined {
   return undefined;
 }
 
+/** Words that sound like "eye" and must never get a letter-sound hint for their first letter. */
+const LETTER_NAME_WORDS = new Set(['i']);
+
 /**
- * One short, kind hint for the first word that was missed or only close.
- * Kids get a phonics/mouth hint; teens and adults get minimal-pair advice when it applies.
+ * One short, kind hint for the first word that was heard wrongly (missed or only close).
+ * - Nothing heard at all (or the word was simply not said): no hint; the UI shows "we did not hear anything".
+ * - Minimal-pair / pattern advice applies to every track.
+ * - Letter-sound (phonics) hints are only for a single-word target (the word the learner is practising),
+ *   never for sentences, and never for the pronoun "I" (/aɪ/).
  */
 export function pronunciationHint(words: readonly ScoredWord[], opts: { lang?: string; track?: AgeTrack } = {}): string | undefined {
   const lang = opts.lang ?? 'en';
   const track = opts.track ?? 'adult';
-  const w = words.find((x) => (x.status === 'missed' || x.status === 'close') && x.target !== '');
-  if (!w) return undefined;
-  if (track !== 'kids' && w.heard) {
-    const pair = minimalPairHint(w.target, w.heard, lang) ?? patternHint(w.target, w.heard);
-    if (pair) return pair;
+  const heardWrong = words.find((x) => (x.status === 'missed' || x.status === 'close') && x.target !== '' && !!x.heard);
+  if (!heardWrong || !heardWrong.heard) return undefined;
+  const w = heardWrong;
+  const pair = minimalPairHint(w.target, w.heard!, lang) ?? patternHint(w.target, w.heard!);
+  if (pair) return pair;
+  const targets = words.filter((x) => x.status !== 'extra' && x.target !== '');
+  const single = targets.length === 1;
+  const lower = w.target.toLowerCase();
+  if (lower === 'i') return track === 'kids' ? 'Nearly! The word "I" sounds like "eye".' : 'The word "I" sounds like "eye".';
+  if (single && !LETTER_NAME_WORDS.has(lower)) {
+    const phonics = phonicsHintFor(w.target, lang);
+    if (phonics) return track === 'kids' ? `Nearly! ${phonics}` : phonics;
   }
-  const phonics = phonicsHintFor(w.target, lang);
-  if (track === 'kids') return phonics ? `Nearly! ${phonics}` : `Nearly! Listen again and say "${w.target}".`;
-  return phonics ?? `Listen again and say "${w.target}" slowly.`;
+  return track === 'kids' ? `Nearly! Listen again and say "${w.target}".` : `Listen again and say "${w.target}" slowly.`;
 }

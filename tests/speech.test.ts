@@ -112,9 +112,9 @@ test('hints: kids get a phonics hint, adults get minimal-pair advice', () => {
   const th = scorePronunciation('thought', ['fought'], { track: 'adult' });
   assert.match(th.hint!, /tongue between your teeth/);
   assert.equal(scorePronunciation('cat', ['cat']).hint, undefined);
-  const digraph = pronunciationHint([{ target: 'shop', status: 'missed' }], { track: 'kids' });
+  const digraph = pronunciationHint([{ target: 'shop', heard: 'sop', status: 'close' }], { track: 'kids' });
   assert.match(digraph!, /Start with \/sh\//);
-  assert.match(pronunciationHint([{ target: 'banana', status: 'missed' }], { track: 'adult' })!, /Start with \/b\//);
+  assert.match(pronunciationHint([{ target: 'banana', heard: 'nana', status: 'missed' }], { track: 'adult' })!, /Start with \/b\//);
   assert.equal(pronunciationHint([{ target: 'a', status: 'ok' }]), undefined);
 });
 
@@ -150,4 +150,22 @@ test('grading speak_word / speak_sentence through the engine: pass, fail with hi
   const ss = { id: 'ss', type: 'speak_sentence' as const, target: 'How much is this?', minScore: 0.8 };
   assert.ok(gradeAnswer(ss, answer.speech(['how much is this'])).correct);
   assert.equal(gradeAnswer(ss, answer.speech(['how many is that'])).correct, false);
+});
+
+test('hints: nothing heard gives no hint; sentences never get letter-sound hints; pronoun I is correct', () => {
+  const none = scorePronunciation('I am from Chennai. I am an engineer.', [], { track: 'adult' });
+  assert.equal(none.hint, undefined);
+  assert.equal(scorePronunciation('moon', [], { track: 'kids' }).hint, undefined);
+  assert.equal(scorePronunciation('moon', ['   '], { track: 'kids' }).hint, undefined);
+  const sentence = scorePronunciation('I am from Chennai. I am an engineer.', ['he am from chennai I am an engineer'], { track: 'adult' });
+  assert.doesNotMatch(sentence.hint ?? '', /Start with/);
+  assert.doesNotMatch(sentence.hint ?? '', /insect/);
+  const pron = pronunciationHint([{ target: 'I', heard: 'a', status: 'close' }, { target: 'am', heard: 'am', status: 'ok' }], { track: 'adult' });
+  assert.match(pron!, /eye/);
+  const notHeard = pronunciationHint([{ target: 'am', status: 'missed' }, { target: 'from', heard: 'from', status: 'ok' }], { track: 'adult' });
+  assert.equal(notHeard, undefined);
+  const kidsSentence = pronunciationHint([{ target: 'big', heard: 'pig', status: 'close' }, { target: 'dog', heard: 'dog', status: 'ok' }], { track: 'kids' });
+  assert.doesNotMatch(kidsSentence ?? '', /Start with/);
+  const adultWord = pronunciationHint([{ target: 'moon', heard: 'soon', status: 'close' }], { track: 'adult' });
+  assert.match(adultWord!, /Start with \/m\//);
 });

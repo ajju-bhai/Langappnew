@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { answer, scorePronunciation, type PronunciationResult, type ScoredWord } from '@/core';
 import type { Answer, GradeResult } from '@/core';
 import { AudioButton, Banner, Button, Card, MicButton, ProgressRing, Text } from '@/components';
@@ -9,7 +9,7 @@ import { useGradeContext, usePrefs, usePronunciation } from '@/state/hooks';
 import { useHaptics } from '@/exercises/feedback';
 import { copy } from '@/exercises/copy';
 import { MAX_ATTEMPTS, effectiveRate, ladderAfter, usesSelfAssess } from '@/exercises/logic/speak';
-import { syllableText } from '@/exercises/logic/syllables';
+import { missedSyllableText } from '@/exercises/logic/syllables';
 import { PictureById } from '@/exercises/pictures';
 import type { Variant } from '@/exercises/types';
 import { useSpeechRecognizer } from './recognizer';
@@ -143,6 +143,11 @@ export function SpeakPanel({ target, display, ipa, imageId, acceptAlso, minScore
   const finished = locked || passed || done !== null;
   const ringTone = !last ? 'primary' : last.passed ? 'success' : kids ? 'warning' : 'danger';
   const pct = last ? Math.round(last.score * 100) : 0;
+  // Syllable help: only after the 2nd failed attempt, only for words that were heard wrongly.
+  const syllables = step.showSyllables && !selfMode && last && !heardNothing ? missedSyllableText(last.words) : '';
+  const openSettings = () => {
+    Linking.openSettings().catch(() => undefined);
+  };
 
   return (
     <View style={{ gap: 20, alignItems: 'center' }}>
@@ -156,34 +161,53 @@ export function SpeakPanel({ target, display, ipa, imageId, acceptAlso, minScore
             {`/${ipa.replace(/^\/|\/$/g, '')}/`}
           </Text>
         ) : null}
-        {step.showSyllables && !selfMode ? (
-          <Text variant={kids ? 'h2' : 'h3'} color="primaryText" accessibilityLabel={`${copy.speak.syllables}: ${syllableText(target, ' ')}`}>
-            {syllableText(target)}
+        {syllables ? (
+          <Text variant={kids ? 'h2' : 'h3'} color="primaryText" accessibilityLabel={`${copy.speak.syllables}: ${syllables.replace(/·/g, ' ')}`}>
+            {syllables}
           </Text>
         ) : null}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <AudioButton text={target} lang={locale} rate={effectiveRate(prefs.speechRate)} size={kids ? 'lg' : 'md'} label="Play model" />
-        <AudioButton text={target} lang={locale} rate={slowRate} slow size={kids ? 'lg' : 'md'} variant="tonal" label={copy.speak.playSlow} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 24 }}>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <AudioButton text={target} lang={locale} rate={effectiveRate(prefs.speechRate)} size={kids ? 'lg' : 'md'} label="Play model" />
+          <Text variant={kids ? 'body' : 'label'} color="textMuted">
+            {copy.speak.listenBtn}
+          </Text>
+        </View>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <AudioButton text={target} lang={locale} rate={slowRate} slow size={kids ? 'lg' : 'md'} variant="tonal" label={copy.speak.playSlow} />
+          <Text variant={kids ? 'body' : 'label'} color="textMuted">
+            {copy.speak.slowBtn}
+          </Text>
+        </View>
       </View>
 
       {selfMode ? (
         <View style={{ alignSelf: 'stretch', gap: 12 }}>
-          {!kids ? <Banner tone="info" message={rec.availability === 'denied' ? copy.speak.denied : `${copy.speak.noMic} ${copy.speak.noMicHint}`} /> : null}
+          {!kids && prefs.speakingMode !== 'self' ? (
+            rec.availability === 'denied' ? (
+              <Banner tone="warning" title={copy.speak.deniedTitle} message={copy.speak.deniedHelp} actionLabel={copy.speak.openSettings} onAction={openSettings} />
+            ) : (
+              <Banner tone="info" message={rec.availability === 'no-native' || rec.availability === 'unavailable' ? copy.speak.unavailableHelp : `${copy.speak.noMic} ${copy.speak.noMicHint}`} />
+            )
+          ) : null}
           <Text variant={kids ? 'h3' : 'body'} align="center" color="textMuted">
             {copy.speak.selfListen}
           </Text>
           <Button label={copy.speak.saidIt} icon="check" variant="primary" size={kids ? 'lg' : 'md'} fullWidth disabled={finished} onPress={saidIt} />
-          <Button label={copy.speak.tryAgain} icon="repeat" variant="ghost" fullWidth disabled={finished} onPress={() => tts.speak(target)} />
+          <Button label={copy.speak.listenBtn} icon="volume" variant="ghost" fullWidth disabled={finished} onPress={() => tts.speak(target)} />
+          {rec.availability === 'denied' && kids ? <Button label={copy.speak.openSettings} icon="settings" variant="ghost" fullWidth onPress={openSettings} /> : null}
         </View>
       ) : (
         <>
-          <View style={{ alignItems: 'center' }}>
-            <MicButton listening={rec.listening} disabled={finished || rec.availability === 'checking'} onPress={onMic} size={kids ? 72 : 56} label={rec.listening ? 'Stop listening' : 'Start speaking'} />
-            <Text variant={kids ? 'body' : 'bodySm'} color="textMuted" align="center" accessibilityLiveRegion="polite">
-              {rec.listening ? copy.speak.listening : finished ? '' : kids ? copy.speak.tapMicKids : copy.speak.tapMic}
-            </Text>
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <MicButton listening={rec.listening} disabled={finished || rec.availability === 'checking'} onPress={onMic} size={kids ? 88 : 80} label={rec.listening ? 'Stop listening' : 'Start speaking'} />
+            {finished ? null : (
+              <Text variant={kids ? 'h3' : 'title'} color={rec.listening ? 'danger' : 'primaryText'} align="center" accessibilityLiveRegion="polite">
+                {rec.listening ? copy.speak.listeningNow : copy.speak.tapToSpeak}
+              </Text>
+            )}
           </View>
 
           {last ? (
@@ -225,13 +249,14 @@ export function SpeakPanel({ target, display, ipa, imageId, acceptAlso, minScore
             </Text>
           ) : null}
 
-          {!finished && step.offerEscape ? (
+          {!finished && fails > 0 ? (
             <View style={{ alignSelf: 'stretch', gap: 8 }}>
+              {step.canRetry ? <Button label={copy.speak.tryAgain} icon="mic" variant="secondary" fullWidth disabled={rec.listening} onPress={onMic} /> : null}
               <Button label={copy.speak.saidIt} icon="check" variant="primary" fullWidth onPress={saidIt} />
-              <Button label={copy.speak.skip} icon="skip" variant="ghost" fullWidth onPress={skip} />
+              {step.offerEscape ? <Button label={copy.speak.skip} icon="skip" variant="ghost" fullWidth onPress={skip} /> : null}
             </View>
           ) : null}
-          {done === 'skipped' ? (
+          {done !== null ? (
             <Text variant="bodySm" color="textMuted">
               {copy.speak.tapCheck}
             </Text>

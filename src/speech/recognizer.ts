@@ -72,6 +72,8 @@ export function useSpeechRecognizer(locale: string): SpeechRecognizerApi {
   const [result, setResult] = useState<RecognizerResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Per-session bookkeeping so an 'end' without a result or error is reported as "did not hear anything". */
+  const session = useRef<{ final: boolean; interim: string[]; errored: boolean }>({ final: false, interim: [], errored: false });
 
   useEffect(() => {
     const mod = loadModule();
@@ -101,12 +103,24 @@ export function useSpeechRecognizer(locale: string): SpeechRecognizerApi {
       mod.addListener('end', () => {
         setListening(false);
         if (timer.current) clearTimeout(timer.current);
+        const s = session.current;
+        if (s.final || s.errored) return;
+        // The recogniser stopped without a final result: use the last interim guess, or report silence.
+        if (s.interim.length > 0) setResult({ alternatives: s.interim, isFinal: true });
+        else setError('no-speech');
       }),
-      mod.addListener('result', (e) => setResult({ alternatives: alternativesFrom(e.results), isFinal: !!e.isFinal })),
+      mod.addListener('result', (e) => {
+        const alternatives = alternativesFrom(e.results);
+        if (alternatives.length === 0) return;
+        if (e.isFinal) session.current.final = true;
+        else session.current.interim = alternatives;
+        setResult({ alternatives, isFinal: !!e.isFinal });
+      }),
       mod.addListener('error', (e) => {
         setListening(false);
         const code = e.error ?? 'unknown';
         if (code === 'aborted') return;
+        session.current.errored = true;
         if (code === 'not-allowed') setAvailability('denied');
         else if (code === 'network' || code === 'service-not-allowed' || code === 'language-not-supported' || code === 'audio-capture') setAvailability('unavailable');
         setError(code);
@@ -133,6 +147,7 @@ export function useSpeechRecognizer(locale: string): SpeechRecognizerApi {
       }
       setError(null);
       setResult(null);
+      session.current = { final: false, interim: [], errored: false };
       try {
         const perm = await mod.requestPermissionsAsync?.();
         if (perm && !perm.granted) {

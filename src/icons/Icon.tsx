@@ -1,12 +1,12 @@
 import React from 'react';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../design/theme';
 import type { ColorRoles } from '../design/tokens';
 import { ICONS, type IconName } from './names';
+import { MDI_PATHS } from './mdiPaths';
 
 export { ICONS, type IconName };
-
-type Glyph = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 export interface IconProps {
   name: IconName;
@@ -17,19 +17,26 @@ export interface IconProps {
   accessibilityLabel?: string;
 }
 
+/**
+ * Draws the Material Design icon as an SVG path. This deliberately does not use an icon font:
+ * font glyphs rendered blank in the release APK, SVG paths do not depend on any font loading.
+ */
 export function Icon({ name, size = 24, color, accessibilityLabel }: IconProps) {
   const theme = useTheme();
   const resolved = color === undefined ? theme.colors.text : color in theme.colors ? theme.colors[color as keyof ColorRoles] : color;
-  const glyph = (ICONS[name] ?? ICONS.help) as Glyph;
+  const glyph = ICONS[name] ?? ICONS.help;
+  const d = MDI_PATHS[glyph] ?? MDI_PATHS[ICONS.help]!;
   return (
-    <MaterialCommunityIcons
-      name={glyph}
-      size={size}
-      color={resolved}
+    <View
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       accessibilityElementsHidden={!accessibilityLabel}
       importantForAccessibility={accessibilityLabel ? 'yes' : 'no-hide-descendants'}
-    />
+      style={{ width: size, height: size }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d={d} fill={resolved} />
+      </Svg>
+    </View>
   );
 }
