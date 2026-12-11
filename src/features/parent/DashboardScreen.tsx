@@ -6,6 +6,7 @@ import { AppBar, Banner, Card, EmptyState, ListItem, Picture, ProgressBar, Scree
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
 import { useActiveProfile, useActivity, useCourse, useProgress } from '@/state/hooks';
+import { revokeParentAccess } from './parentSession';
 import { useLeaveParentArea, useRequireParent } from './useParentAccess';
 import { pictureSourceFor } from './logic/picture';
 import { formatMinutes, lettersMastered, recentLessons } from './logic/stats';
@@ -102,6 +103,7 @@ export function DashboardScreen() {
       </View>
 
       <Card padding="none">
+        <ListItem title="Switch learner" subtitle="Choose another learner or add one" leadingIcon="swap" chevron onPress={() => { revokeParentAccess(); router.push('/profiles'); }} testID="parent-switch-learner" divider />
         <ListItem title="Controls and time limit" subtitle="Skipping, free browsing, speaking, daily limit" leadingIcon="shield" chevron onPress={() => router.push('/kids/parent/controls')} testID="parent-open-controls" divider />
         <ListItem title="Settings" subtitle="Text size, sounds, reset, switch learner" leadingIcon="settings" chevron onPress={() => router.push('/kids/parent/settings')} testID="parent-open-settings" />
       </Card>

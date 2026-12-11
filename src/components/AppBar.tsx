@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,7 +29,10 @@ export function AppBar({ title, subtitle, variant = 'small', onBack, backLabel =
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const large = variant === 'large';
-  const largeH = theme.type.h1.lineHeight + (subtitle ? theme.type.bodySm.lineHeight : 0) + theme.spacing.md * 2;
+  const [measured, setMeasured] = useState(0);
+  const minLargeH = theme.type.h1.lineHeight + (subtitle ? theme.type.bodySm.lineHeight : 0) + theme.spacing.md * 2;
+  // The large title wraps to two lines on narrow phones: use the real height of the text, never a fixed one.
+  const largeH = Math.max(minLargeH, measured);
 
   const smallTitle = useAnimatedStyle(() => ({
     opacity: !large ? 1 : scrollY ? interpolate(scrollY.value, [largeH * 0.4, largeH * 0.9], [0, 1], Extrapolation.CLAMP) : 0,
@@ -61,15 +64,23 @@ export function AppBar({ title, subtitle, variant = 'small', onBack, backLabel =
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>{actions}</View>
       </View>
       {large ? (
-        <Animated.View style={[{ overflow: 'hidden', paddingHorizontal: theme.layout.gutter, justifyContent: 'center' }, largeBlock]}>
-          <Text variant={theme.isKids ? 'display' : 'h1'} accessibilityRole="header" numberOfLines={2}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text variant="bodySm" color="textMuted">
-              {subtitle}
+        <Animated.View style={[{ overflow: 'hidden' }, scrollY ? largeBlock : null]}>
+          <View
+            onLayout={(e) => {
+              const h = Math.ceil(e.nativeEvent.layout.height);
+              if (Math.abs(h - measured) > 1) setMeasured(h);
+            }}
+            style={{ paddingHorizontal: theme.layout.gutter, paddingVertical: theme.spacing.md, gap: theme.spacing.xxs, justifyContent: 'center' }}
+          >
+            <Text variant={theme.isKids ? 'display' : 'h1'} accessibilityRole="header">
+              {title}
             </Text>
-          ) : null}
+            {subtitle ? (
+              <Text variant="bodySm" color="textMuted">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
         </Animated.View>
       ) : null}
       <Animated.View pointerEvents="none" style={[{ height: 1, backgroundColor: theme.colors.border }, hairline]} />

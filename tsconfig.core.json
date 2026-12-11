@@ -30,6 +30,8 @@
     "src/features/parent/logic",
     "src/features/kids/stickers.ts",
     "src/features/kids/logic",
+    "src/features/profiles/logic",
+    "src/icons/names.ts",
     "tests"
   ]
 }

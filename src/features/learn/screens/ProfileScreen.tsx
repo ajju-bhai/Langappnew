@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AppBar, Avatar, Card, Chip, EmptyState, Icon, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
+import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, Icon, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
 import { useActivity, useContinue } from '@/state/hooks';
 import { t } from '@/i18n/ui.en';
 import { ActivityChart } from '../components/ActivityChart';
@@ -61,6 +61,12 @@ export function ProfileScreen() {
               {[profile.goal ? copy.profile.goal.replace('{goal}', copy.goals[profile.goal]) : null, profile.dailyMinutes ? copy.profile.daily.replace('{n}', String(profile.dailyMinutes)) : null].filter(Boolean).join('  ·  ')}
             </Text>
           </View>
+        </Card>
+      </Reveal>
+
+      <Reveal index={1}>
+        <Card padding="none">
+          <ListItem leadingIcon="swap" title="Switch learner" subtitle="Change to another learner or add one" chevron onPress={nav.switchLearner} testID="profile-switch-learner" />
         </Card>
       </Reveal>
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
 import { useSrs } from '@/state/hooks';
@@ -11,6 +12,7 @@ function TabIcon({ name, color, size }: { name: IconName; color: string; size: n
 
 export default function LearnTabs() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { getDue } = useSrs();
   const due = getDue(Date.now()).length;
   return (
@@ -20,8 +22,14 @@ export default function LearnTabs() {
         tabBarActiveTintColor: theme.colors.primaryText,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: { fontFamily: theme.fonts.bodyMedium, fontSize: 12 },
-        tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
-        tabBarItemStyle: { minHeight: theme.minTarget },
+        tabBarStyle: {
+          // icon + label + padding, plus the system navigation bar inset so labels are never clipped
+          height: 64 + Math.round(12 * theme.textScale) + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 8,
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.border,
+        },
         sceneStyle: { backgroundColor: theme.colors.bg },
       }}
     >

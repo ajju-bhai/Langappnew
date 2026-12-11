@@ -11,6 +11,7 @@ import { HomeSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
 import { goalRecommendations, weeklyGrammar } from '../logic/recommend';
 import { SKILL_ICON, skillStrip } from '../logic/mastery';
+import { SwitchLearnerButton } from '@/features/profiles/SwitchLearnerButton';
 import { useLearn, useLearnNav } from '../useLearn';
 import { useStartLesson } from '../useStartLesson';
 
@@ -37,7 +38,12 @@ export function HomeScreen() {
       title={profile ? `${greeting}, ${profile.name}` : greeting}
       subtitle={cont ? `${cont.level.code} · ${cont.level.title}` : undefined}
       scrollY={scrollY}
-      actions={<IconButton icon="settings" label={t('settings.title')} onPress={nav.settings} />}
+      actions={
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton icon="settings" label={t('settings.title')} onPress={nav.settings} testID="home-settings" />
+          <SwitchLearnerButton />
+        </View>
+      }
     />
   );
 

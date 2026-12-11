@@ -18,9 +18,9 @@ export default function KidsTabs() {
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: { ...theme.type.label, fontSize: Math.min(theme.type.label.fontSize, 20) },
         tabBarStyle: {
-          height: 72 + insets.bottom,
-          paddingBottom: insets.bottom + 6,
-          paddingTop: 6,
+          height: 88 + insets.bottom,
+          paddingBottom: insets.bottom + 8,
+          paddingTop: 8,
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
           borderTopWidth: 2,

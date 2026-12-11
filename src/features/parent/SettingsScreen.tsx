@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AppBar, Avatar, Button, Card, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text } from '@/components';
+import { AppBar, Button, Card, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text } from '@/components';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
-import { useActiveProfile, usePrefs, useProfiles, useProgress } from '@/state/hooks';
+import { useActiveProfile, usePrefs, useProgress } from '@/state/hooks';
 import { revokeParentAccess } from './parentSession';
 import { useRequireParent } from './useParentAccess';
 
@@ -21,16 +21,8 @@ export function SettingsScreen() {
   const profile = useActiveProfile();
   const { prefs, updatePrefs } = usePrefs();
   const { resetProgress } = useProgress();
-  const { profiles, setActiveProfile } = useProfiles();
-  const [confirm, setConfirm] = useState(false);
+    const [confirm, setConfirm] = useState(false);
   if (!allowed || !profile) return null;
-  const others = profiles.filter((p) => p.id !== profile.id);
-
-  const switchTo = (id: string) => {
-    revokeParentAccess();
-    setActiveProfile(id);
-    router.replace('/');
-  };
 
   return (
     <Screen appBar={<AppBar title={t('settings.title')} onBack={() => router.back()} />} gap={theme.spacing.xl}>
@@ -64,16 +56,18 @@ export function SettingsScreen() {
       <View style={{ gap: theme.spacing.sm }}>
         <SectionHeader title="Learners" />
         <Card padding="none">
-          {others.map((p) => (
-            <ListItem
-              key={p.id}
-              title={`Switch to ${p.name}`}
-              leading={<Avatar name={p.name} emoji={/\p{Extended_Pictographic}/u.test(p.avatar) ? p.avatar : undefined} size={40} />}
-              chevron
-              onPress={() => switchTo(p.id)}
-              divider
-            />
-          ))}
+          <ListItem
+            title="Switch learner"
+            subtitle="Choose who is learning on this phone"
+            leadingIcon="swap"
+            chevron
+            onPress={() => {
+              revokeParentAccess();
+              router.push('/profiles');
+            }}
+            divider
+            testID="parent-switch-learner-settings"
+          />
           <ListItem
             title="Add another learner"
             leadingIcon="plus"

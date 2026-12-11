@@ -1,0 +1,39 @@
+# Two learners on one phone: the picker shows both, and tapping a name switches.
+appId: com.wordtrail.app
+---
+- runFlow: adult_onboarding.yaml
+# Add a second (adult) learner from the picker.
+- tapOn:
+    id: "switch-learner-avatar"
+- assertVisible: "Who's learning?"
+- assertVisible: "Arjun"
+- tapOn:
+    id: "profiles-add"
+- assertVisible: "Who is learning?"
+- tapOn:
+    id: "who-adult"
+- tapOn: "Continue"
+- tapOn:
+    id: "name-input"
+- inputText: "Meera"
+- hideKeyboard
+- tapOn: "Continue"
+- tapOn:
+    id: "goal-work"
+- tapOn: "10 min"
+- tapOn: "Continue"
+- tapOn: "Start from the beginning"
+- extendedWaitUntil:
+    visible: ".*Meera.*"
+    timeout: 15000
+# Switch back to the first learner.
+- tapOn:
+    id: "switch-learner-avatar"
+- tapOn:
+    id: "profile-card-Arjun"
+- extendedWaitUntil:
+    visible: ".*Arjun.*"
+    timeout: 15000
+# With two learners, a fresh launch opens the picker.
+- launchApp
+- assertVisible: "Who's learning?"
