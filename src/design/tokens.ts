@@ -106,6 +106,7 @@ export const pictureTints = {
   berry: { light: '#F3E8FF', dark: '#2E1A47' },
   rose: { light: '#FFE4E6', dark: '#3B1420' },
   amber: { light: '#FEF3C7', dark: '#33260A' },
+  neutral: { light: '#EEEDF3', dark: '#25243A' },
 } as const;
 export type PictureTint = keyof typeof pictureTints;
 

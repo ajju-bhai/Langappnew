@@ -172,6 +172,11 @@ test('session: half right gives 1 star (50%)', () => {
   assert.equal(end.summary.xp, 10);
 });
 
+/** Writing exercises are graded asynchronously (phase 'pending'); deliver a passing result so the lesson can move on. */
+function settleWriting(s: SessionState): SessionState {
+  return s.status === 'active' && s.phase === 'pending' ? sessionReducer(s, { type: 'answerGraded', result: { correct: true, score: 1, feedback: 'ok' } }) : s;
+}
+
 test('every bundled lesson can be played perfectly with correct answers', () => {
   for (const id of ['en-kids', 'en-teen', 'en-adult']) {
     for (const l of flattenLessons(getCourse(id)!)) {
@@ -179,6 +184,7 @@ test('every bundled lesson can be played perfectly with correct answers', () => 
       while (s.status === 'active') {
         const e = currentExercise(s)!;
         s = sessionReducer(s, { type: 'answer', answer: correctAnswer(e) });
+        s = settleWriting(s);
         if (s.status === 'active' && !s.lastResult!.correct) assert.fail(`${e.id}: ${s.lastResult!.feedback}`);
         s = sessionReducer(s, { type: 'next' });
       }
@@ -435,7 +441,7 @@ test('every carried-over lesson can be played to 3 stars with correct answers (a
   for (const id of ['en-kids', 'en-adult']) {
     for (const l of flat2(getCourse(id)!)) {
       let s = startSession(l, { exclude: ['speak_word', 'speak_sentence'] });
-      while (s.status === 'active') s = sessionReducer(sessionReducer(s, { type: 'answer', answer: correctAnswer(currentExercise(s)!) }), { type: 'next' });
+      while (s.status === 'active') s = sessionReducer(settleWriting(sessionReducer(s, { type: 'answer', answer: correctAnswer(currentExercise(s)!) })), { type: 'next' });
       assert.equal(s.status === 'finished' && s.summary.stars, 3, l.id);
     }
   }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>WordTrail mark</title>
+  <rect width="1024" height="1024" rx="232" fill="#6D28D9"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M225 392 L350 712 L485 484 L620 712 L700 508"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="748" cy="388" r="38"/>
+    <circle cx="792" cy="280" r="30"/>
+    <circle cx="830" cy="190" r="22"/>
+  </g>
+</svg>

@@ -5,7 +5,7 @@ import type { Exercise, Lesson } from '../src/core';
 import { phonics } from '../src/core/content/packs/en/kids/phonics';
 import { UPPER_STROKES, LOWER_STROKES, ALPHABET } from '../src/core/content/packs/en/kids/strokes';
 import { KIDS_STICKERS } from '../src/features/kids/stickers';
-import { pathToPolylines, sampleStrokes, strokesLength, traceCoverage, densify, type Pt } from '../src/ui/kids/traceMath';
+import { pathToPolylines, sampleStrokes, strokesLength, traceCoverage, densify, type Pt } from '../src/exercises/logic/traceMath';
 
 const kids = getCourse('en-kids')!;
 const lessons = flattenLessons(kids);

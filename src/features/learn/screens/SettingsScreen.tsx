@@ -8,6 +8,7 @@ import { ListSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
 import { ON_DEVICE_NOTE, SPEAKING_MODE_OPTIONS, SPEED_OPTIONS, TEXT_SCALE_OPTIONS, THEME_OPTIONS, nearestSpeed } from '../logic/settings';
 import { useLearn, useLearnNav } from '../useLearn';
+import { triggerOfflineModelDownload } from '@/speech/recognizer';
 
 const GOAL_MINUTES = [5, 10, 15, 20, 30];
 
@@ -126,6 +127,20 @@ export function SettingsScreen() {
               value={prefs.onDeviceOnly}
               disabled={prefs.speakingMode !== 'auto'}
               onValueChange={(v) => updatePrefs({ onDeviceOnly: v })}
+            />
+            <ListItem
+              leadingIcon="download"
+              title={copy.settings.downloadModel}
+              subtitle={copy.settings.downloadModelDesc}
+              onPress={async () => {
+                const r = await triggerOfflineModelDownload('en-US');
+                toast.show(
+                  r === 'ok'
+                    ? { message: copy.settings.downloadModelOk, tone: 'success' }
+                    : { message: r === 'no-native' ? copy.settings.downloadModelNone : copy.settings.downloadModelFailed, tone: 'warning' },
+                );
+              }}
+              divider
             />
             <View style={{ padding: theme.spacing.base, paddingTop: 0 }}>
               <Banner tone="info" title={copy.settings.onDeviceNote} message={ON_DEVICE_NOTE} />

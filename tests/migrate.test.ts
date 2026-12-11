@@ -81,6 +81,19 @@ test('migrate: every mapped legacy lesson id exists in the new course content', 
   assert.equal(Object.keys(LEGACY_LESSON_IDS).length, 19);
 });
 
+test('migrate: v1 adult unit 2 (cafe/shopping) and unit 3 (workplace) land on the matching v2 lessons', () => {
+  assert.equal(LEGACY_LESSON_IDS['ea.u2.l1'], 'en-adult.a1.u7.l1');
+  assert.equal(LEGACY_LESSON_IDS['ea.u2.l2'], 'en-adult.a1.u7.l2');
+  assert.equal(LEGACY_LESSON_IDS['ea.u3.l1'], 'en-adult.a1.u9.l2');
+  assert.equal(LEGACY_LESSON_IDS['ea.u3.l2'], 'en-adult.a1.u9.l3');
+  const adult = flattenLessons(getCourse('en-adult')!);
+  const title = (id: string) => adult.find((l) => l.id === id)!.title;
+  assert.equal(title('en-adult.a1.u7.l1'), 'Ordering a drink');
+  assert.equal(title('en-adult.a1.u7.l2'), 'Prices and paying');
+  assert.equal(title('en-adult.a1.u9.l2'), 'Office words and tasks');
+  assert.equal(title('en-adult.a1.u9.l3'), 'Phone calls and messages');
+});
+
 test('migrate is idempotent and tolerates garbage', () => {
   const once = migrateState(JSON.parse(JSON.stringify(V1)))!;
   const twice = migrateState(JSON.parse(JSON.stringify(once)))!;

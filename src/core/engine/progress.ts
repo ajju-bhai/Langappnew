@@ -1,5 +1,8 @@
 import type { AgeTrack, GoalTag } from '../content/types';
 import type { SessionSummary } from './session';
+import { STICKERS, type StickerDef } from './stickers';
+
+export { STICKERS, type StickerDef } from './stickers';
 
 export type AgeBand = '4-8' | '9-15' | '16+';
 
@@ -245,25 +248,6 @@ export function recordPronunciationAttempt(progress: Progress, itemKey: string, 
   const prev = progress.pronunciation[itemKey];
   return { ...progress, pronunciation: { ...progress.pronunciation, [itemKey]: { best: Math.max(prev?.best ?? 0, score), attempts: (prev?.attempts ?? 0) + 1 } } };
 }
-
-export interface StickerDef {
-  id: string;
-  label: string;
-  imageId: string;
-}
-export const STICKERS: readonly StickerDef[] = [
-  { id: 'sticker-sun', label: 'Sunny Day', imageId: 'sun' },
-  { id: 'sticker-apple', label: 'Apple Picker', imageId: 'apple' },
-  { id: 'sticker-tiger', label: 'Tiny Tiger', imageId: 'tiger' },
-  { id: 'sticker-pig', label: 'Pink Pig', imageId: 'pig' },
-  { id: 'sticker-igloo', label: 'Igloo Builder', imageId: 'igloo' },
-  { id: 'sticker-nest', label: 'Nest Finder', imageId: 'nest' },
-  { id: 'sticker-cat', label: 'Cat Friend', imageId: 'cat' },
-  { id: 'sticker-dog', label: 'Dog Friend', imageId: 'dog' },
-  { id: 'sticker-map', label: 'Explorer', imageId: 'map' },
-  { id: 'sticker-hen', label: 'Hen House', imageId: 'hen' },
-  { id: 'sticker-owl', label: 'Wise Owl', imageId: 'owl' },
-];
 
 /** Idempotent. */
 export function awardSticker(progress: Progress, stickerId: string): Progress {

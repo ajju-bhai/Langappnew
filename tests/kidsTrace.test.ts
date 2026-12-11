@@ -4,7 +4,7 @@ import { ALL_PACKS } from '../src/core';
 import type { LetterTraceExercise } from '../src/core';
 import {
   pathToPolylines, resample, sampleStrokes, strokeStarts, strokesLength, traceCoverage, densify, pointsToPath, type Pt,
-} from '../src/ui/kids/traceMath';
+} from '../src/exercises/logic/traceMath';
 
 test('pathToPolylines: M/L absolute', () => {
   const lines = pathToPolylines('M 10 20 L 30 40 L 50 20');

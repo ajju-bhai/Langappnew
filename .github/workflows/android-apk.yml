@@ -30,10 +30,16 @@ jobs:
           (npm install --no-audit --no-fund && npx expo install --fix) 2>&1 | tee -a build.log
 
       - name: Core logic tests
-        continue-on-error: true
         run: |
           set -o pipefail
           npm run test:core 2>&1 | tee -a build.log
+
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx tsc --noEmit 2>&1 | tee -a build.log
 
       - name: Check JS bundle
         run: |
@@ -63,7 +69,7 @@ jobs:
           files: WordTrail-${{ github.run_number }}.apk
 
       - name: Publish build log on failure
-        if: failure()
+        if: failure() || steps.typecheck.outcome == 'failure'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: log-${{ github.run_number }}

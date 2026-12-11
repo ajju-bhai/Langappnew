@@ -16,7 +16,7 @@ export function pictureSource(id: string): PictureSource {
   const p = getPicture(id);
   if (!p) return { kind: 'svg', svgId: id };
   if (p.kind === 'svg') return { kind: 'svg', svgId: p.svgId };
-  const tint: UiTint = p.tint === 'neutral' ? 'sky' : p.tint;
+  const tint: UiTint = p.tint;
   return { kind: 'emoji', glyph: p.glyph, tint };
 }
 

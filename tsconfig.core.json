@@ -25,8 +25,6 @@
     "src/state/migrate.ts",
     "src/state/selectors.ts",
     "src/i18n",
-    "src/ui/adult/logic",
-    "src/ui/kids/traceMath.ts",
     "src/features/onboarding/logic",
     "src/features/placement/logic",
     "src/features/parent/logic",

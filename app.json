@@ -2,24 +2,40 @@
   "expo": {
     "name": "WordTrail",
     "slug": "wordtrail",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "scheme": "wordtrail",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#f8f7fc"
-    },
     "android": {
       "package": "com.wordtrail.app",
+      "versionCode": 2,
+      "permissions": ["RECORD_AUDIO"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#7c3aed"
+        "monochromeImage": "./assets/adaptive-icon-mono.png",
+        "backgroundColor": "#6D28D9"
       }
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "WordTrail uses the microphone to check your pronunciation. Audio stays on your phone.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F6F5FA",
+          "dark": { "backgroundColor": "#0E0D1A" }
+        }
+      ]
+    ],
     "experiments": { "typedRoutes": false }
   }
 }

@@ -83,7 +83,7 @@ test('path: ladder, ordering by goal, current unit', () => {
   const ladder = cefrLadder(course, fresh);
   assert.equal(ladder.length, 7);
   assert.equal(ladder.find((r) => r.cefr === 'A1')!.status, 'current');
-  assert.equal(ladder.find((r) => r.cefr === 'B2')!.hasContent, false);
+  assert.equal(ladder.find((r) => r.cefr === 'B2')!.hasContent, true);
 
   const flags = units.map((_, i) => isUnitUnlocked(units, i, fresh));
   assert.deepEqual(flags.slice(0, 2), [true, false]);

@@ -151,7 +151,7 @@ test('content coverage: courses, levels, ids, query helpers', () => {
   const l = findLesson(kids, 'en-kids.k2.u1.l1')!;
   assert.equal(l.title, 'cat, hat and map');
   assert.equal(findLesson(kids, 'nope'), undefined);
-  assert.equal(findUnit(adult, 'en-adult.a1.u2')!.title, 'At the Café');
+  assert.equal(findUnit(adult, 'en-adult.a1.u2')!.title, 'Present simple: daily life');
   assert.equal(findLevel(adult, 'B1')!.id, 'en-adult.b1');
   assert.equal(findLevel(adult, 'en-adult.b1')!.code, 'B1');
   assert.equal(levelIndexByCode(adult, 'A2'), 1);
@@ -162,8 +162,12 @@ test('content coverage: courses, levels, ids, query helpers', () => {
   assert.equal(loc.lessonIndex, 1);
   assert.equal(prerequisiteUnit(adult, 'en-adult.a1.u2')!.id, 'en-adult.a1.u1');
   assert.equal(prerequisiteUnit(adult, 'en-adult.a1.u1'), undefined);
-  assert.equal(lessonAfter(adult, 'en-adult.a1.u1.l2')!.lessonId, 'en-adult.a1.u2.l1');
-  assert.equal(lessonAfter(adult, 'en-adult.a2.u1.l2'), undefined, 'coming_soon levels are skipped');
+  assert.equal(lessonAfter(adult, 'en-adult.a1.u1.l2')!.lessonId, 'en-adult.a1.u1.l3');
+  const allAdult = flattenLessons(adult);
+  assert.equal(lessonAfter(adult, allAdult[allAdult.length - 1]!.id), undefined, 'nothing follows the last lesson of the course');
+  const a1 = adult.levels[0]!.units.filter((u) => u.lessons.length);
+  const a1Last = a1[a1.length - 1]!;
+  assert.ok(lessonAfter(adult, a1Last.lessons[a1Last.lessons.length - 1]!.id)!.lessonId.startsWith('en-adult.a2.'), 'A1 flows into A2');
   assert.equal(glossaryEntry(adult, 'Bill')?.pos, 'noun');
   assert.ok(flattenUnits(adult).length >= 4);
   assert.ok(courseStats(kids).lessons >= 11);
@@ -174,16 +178,19 @@ test('content coverage: courses, levels, ids, query helpers', () => {
   }
 });
 
-test('stub levels are coming_soon with no units; carried-over levels are available', () => {
-  const adult = getCourse('en-adult')!;
-  const teen = getCourse('en-teen')!;
-  for (const code of ['B1', 'B2', 'C1']) {
-    const lv = findLevel(adult, code)!;
-    assert.equal(lv.status, 'coming_soon');
-    assert.equal(lv.units.length, 0);
+test('only teen T4 is a coming_soon level; in other levels a unit without lessons is coming_soon', () => {
+  for (const id of ['en-kids', 'en-teen', 'en-adult']) {
+    for (const lv of getCourse(id)!.levels) {
+      if (lv.id === 'en-teen.t4') {
+        assert.equal(lv.status, 'coming_soon');
+        assert.ok(lv.units.every((u) => u.lessons.length === 0));
+        continue;
+      }
+      assert.equal(lv.status, 'available', lv.id);
+      assert.ok(lv.units.some((u) => u.lessons.length > 0), lv.id);
+      for (const u of lv.units) if (u.lessons.length === 0) assert.equal(u.status, 'coming_soon', u.id);
+    }
   }
-  for (const lv of teen.levels) assert.equal(lv.status, 'coming_soon');
-  assert.equal(findLevel(adult, 'A1')!.status, 'available');
   assert.equal(getCourse('en-kids')!.placementBankId, 'en-kids-placement');
 });
 

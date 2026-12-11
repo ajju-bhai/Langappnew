@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design/theme';
 import { Icon } from '@/icons/Icon';
@@ -9,6 +9,7 @@ import { kidsCopy as copy } from '@/features/kids/copy';
 export default function KidsTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
@@ -31,6 +32,16 @@ export default function KidsTabs() {
       <Tabs.Screen name="index" options={{ title: copy.tabMap, tabBarAccessibilityLabel: copy.tabMap, tabBarIcon: ({ color }) => <Icon name="map" size={34} color={color} /> }} />
       <Tabs.Screen name="sounds" options={{ title: copy.tabSounds, tabBarAccessibilityLabel: copy.tabSounds, tabBarIcon: ({ color }) => <Icon name="phonics" size={34} color={color} /> }} />
       <Tabs.Screen name="rewards" options={{ title: copy.tabRewards, tabBarAccessibilityLabel: copy.tabRewards, tabBarIcon: ({ color }) => <Icon name="trophy" size={34} color={color} /> }} />
+      <Tabs.Screen
+        name="grownups"
+        options={{ title: copy.tabGrownups, tabBarAccessibilityLabel: copy.tabGrownups, tabBarIcon: ({ color }) => <Icon name="parent" size={34} color={color} /> }}
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            router.push('/kids/parent/gate');
+          },
+        }}
+      />
     </Tabs>
   );
 }

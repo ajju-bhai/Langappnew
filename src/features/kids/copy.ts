@@ -3,6 +3,7 @@ export const kidsCopy = {
   tabMap: 'Map',
   tabSounds: 'Sounds',
   tabRewards: 'Rewards',
+  tabGrownups: 'Grown-ups',
   hello: (name: string) => `Hi, ${name}!`,
   friend: 'friend',
   start: 'Start here!',

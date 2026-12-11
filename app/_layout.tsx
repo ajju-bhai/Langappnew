@@ -7,19 +7,19 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { Baloo2_500Medium, Baloo2_600SemiBold, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
+import { Baloo2_500Medium, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { AppStoreProvider, useAppStore } from '@/state/AppStore';
 import { useActiveProfile } from '@/state/hooks';
 import { ThemeProvider, useTheme } from '@/design/theme';
 import type { SchemePreference } from '@/design/theme';
 import type { Track } from '@/design/tokens';
 import { ToastProvider } from '@/components/Toast';
-// Legacy theme: remove together with src/ui in WP8.
-import { ThemeProvider as LegacyThemeProvider, themeForTrack } from '@/ui/theme';
+import { registerKidsIllustrations } from '@/ui/illustrations/kids';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+registerKidsIllustrations();
 
 /** Profile fields the theme cares about. Read defensively: the state shape may gain or lose optional fields. */
 interface ThemeProfileShape {
@@ -50,11 +50,9 @@ function ThemedApp() {
   const track: Track = profile?.track ?? 'adult';
   return (
     <ThemeProvider track={track} schemePref={profile?.prefs?.theme ?? 'system'} textScale={profile?.prefs?.textScale ?? 1}>
-      <LegacyThemeProvider theme={themeForTrack(track)}>
-        <ToastProvider>
-          <Shell />
-        </ToastProvider>
-      </LegacyThemeProvider>
+      <ToastProvider>
+        <Shell />
+      </ToastProvider>
     </ThemeProvider>
   );
 }
@@ -66,10 +64,8 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
     Baloo2_500Medium,
-    Baloo2_600SemiBold, // legacy ui only
     Baloo2_700Bold,
     Baloo2_800ExtraBold,
-    SpaceGrotesk_500Medium, // legacy ui only
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
   });

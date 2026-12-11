@@ -26,7 +26,7 @@ export function useLearnNav() {
       course: () => router.navigate('/learn/course'),
       practice: () => router.navigate('/learn/practice'),
       back: () => (router.canGoBack() ? router.back() : router.replace('/learn')),
-      switchLearner: () => router.replace('/onboarding/profile'),
+      switchLearner: () => router.push('/onboarding/who'),
     }),
     [router],
   );

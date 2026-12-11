@@ -18,7 +18,7 @@ export function pictureSource(id: string | undefined): PictureSource | undefined
   const p = getPicture(id);
   if (!p) return { kind: 'svg', svgId: id };
   if (p.kind === 'svg') return { kind: 'svg', svgId: p.svgId };
-  return { kind: 'emoji', glyph: p.glyph, tint: p.tint === 'neutral' ? 'violet' : p.tint };
+  return { kind: 'emoji', glyph: p.glyph, tint: p.tint };
 }
 
 export interface PictureByIdProps {
