@@ -1,0 +1,162 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import Animated, { FadeInRight, useReducedMotion } from 'react-native-reanimated';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { gradeAnswer, gradeContext, getCourse, placement, placementBankFor, ttsLocaleFor, type Answer, type Course, type PlacementBank } from '@/core';
+import { Button, Dialog, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { Illustration } from '@/ui/illustrations';
+import { ExerciseView } from '@/exercises';
+import { useTheme } from '@/design/theme';
+import { t } from '@/i18n/ui.en';
+import { useActiveProfile } from '@/state/hooks';
+import { homeHref } from '@/features/onboarding/logic/options';
+
+/**
+ * /placement/[courseId]. Runs the adaptive level check as a quiz: no feedback after each question, "I don't know"
+ * counts as wrong. Falls back to "start at the first level" when the course has no placement bank yet.
+ */
+export function PlacementScreen() {
+  const { courseId, from } = useLocalSearchParams<{ courseId: string; from?: string }>();
+  const course = useMemo(() => (courseId ? getCourse(courseId) : undefined), [courseId]);
+  const bank = useMemo(() => (course ? placementBankFor(course) : undefined), [course]);
+  const router = useRouter();
+  const toast = useToast();
+  const profile = useActiveProfile();
+  const skipped = useRef(false);
+
+  // No bank (or empty): nothing to ask. Start at the first level.
+  useEffect(() => {
+    if (course && bank) return;
+    if (skipped.current) return;
+    skipped.current = true;
+    toast.show('The level check is not ready for this course yet. Starting from the first lesson.');
+    router.replace(homeHref(profile?.track ?? 'adult'));
+  }, [course, bank, profile?.track, router, toast]);
+
+  if (!course || !bank) return null;
+  return <PlacementRun course={course} bank={bank} from={from} />;
+}
+
+function PlacementRun({ course, bank, from }: { course: Course; bank: PlacementBank; from?: string }) {
+  const theme = useTheme();
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const profile = useActiveProfile();
+  const track = profile?.track ?? bank.track;
+  const ctx = useMemo(() => gradeContext(course, track), [course, track]);
+  const locale = useMemo(() => ttsLocaleFor(course), [course]);
+  const kids = theme.isKids || track === 'kids';
+
+  const [started, setStarted] = useState(false);
+  const [state, setState] = useState(() => placement.createPlacement(bank, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0));
+  const [current, setCurrent] = useState<Answer | null>(null);
+  const [leave, setLeave] = useState(false);
+  const finished = useRef(false);
+
+  const item = placement.nextItem(state);
+  const progress = placement.placementProgress(state);
+
+  const exit = useCallback(() => {
+    if (from === 'parent' && router.canGoBack()) router.back();
+    else router.replace(homeHref(track));
+  }, [from, router, track]);
+
+  useEffect(() => {
+    if (!started) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setLeave(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, [started]);
+
+  const finish = useCallback(
+    (s: typeof state) => {
+      if (finished.current) return;
+      finished.current = true;
+      const r = placement.result(s);
+      router.replace({ pathname: '/placement/result', params: { courseId: course.id, levelCode: r.levelCode, score: String(r.score), confidence: r.confidence, from: from ?? '' } });
+    },
+    [course.id, from, router],
+  );
+
+  useEffect(() => {
+    if (started && placement.isDone(state)) finish(state);
+  }, [started, state, finish]);
+
+  const submit = (answer: Answer | null) => {
+    if (!item) return;
+    const grade = answer ? gradeAnswer(item.exercise, answer, ctx) : { correct: false };
+    const next = placement.submit(state, grade);
+    setCurrent(null);
+    setState(next);
+  };
+
+  if (!started) {
+    return (
+      <Screen
+        gap={theme.spacing.xl}
+        contentContainerStyle={{ justifyContent: 'center' }}
+        footer={
+          <View style={{ gap: theme.spacing.sm }}>
+            <Button label="Start the quiz" size="lg" fullWidth onPress={() => setStarted(true)} testID="placement-start" />
+            <Button label="Not now" variant="ghost" fullWidth onPress={exit} testID="placement-cancel" />
+          </View>
+        }
+      >
+        <View style={{ alignItems: 'center', gap: theme.spacing.base }}>
+          {kids ? <Illustration id="owl" size={120} /> : null}
+          <Text variant="h1" align="center" accessibilityRole="header">
+            {kids ? 'Grown-up level check' : t('placement.title')}
+          </Text>
+          <Text variant="body" color="textMuted" align="center">
+            {kids ? 'Sit with your child for this one. They tap their answers, and it gets harder as they go.' : t('placement.intro')}
+          </Text>
+          <Text variant="body" color="textMuted" align="center">
+            It takes about 5 to 10 minutes. There is no score to worry about.
+          </Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (!item) return null;
+
+  return (
+    <>
+      <Screen
+        scroll={false}
+        padded={false}
+        appBar={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingTop: theme.spacing.xs }}>
+            <IconButton icon="close" label="Stop the quiz" onPress={() => setLeave(true)} testID="placement-close" />
+            <View style={{ flex: 1 }}>
+              <ProgressBar value={Math.min(1, progress.answered / Math.max(1, progress.max))} height={10} label={t('placement.progress', { n: progress.answered + 1 })} />
+            </View>
+            <View style={{ width: theme.spacing.base }} />
+          </View>
+        }
+        footer={
+          <View style={{ gap: theme.spacing.sm }}>
+            <Button label={t('common.next')} size="lg" fullWidth disabled={!current} onPress={() => submit(current)} testID="placement-next" />
+            <Button label={t('placement.dontKnow')} variant="ghost" fullWidth onPress={() => submit(null)} testID="placement-dont-know" />
+          </View>
+        }
+      >
+        <Animated.View key={item.id} entering={reduce ? undefined : FadeInRight.duration(240)} style={{ flex: 1, paddingHorizontal: theme.layout.gutter, paddingTop: theme.spacing.base }}>
+          <ExerciseView exercise={item.exercise} variant={theme.variant} locale={locale} locked={false} onAnswer={setCurrent} result={null} />
+        </Animated.View>
+      </Screen>
+      <Dialog
+        visible={leave}
+        title="Stop the quiz?"
+        message="Your answers so far will not be saved."
+        onClose={() => setLeave(false)}
+        actions={[
+          { label: 'Keep going', variant: 'ghost', onPress: () => setLeave(false) },
+          { label: 'Stop', variant: 'danger', onPress: () => { setLeave(false); exit(); } },
+        ]}
+      />
+    </>
+  );
+}

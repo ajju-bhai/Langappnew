@@ -149,7 +149,7 @@ test('content coverage: courses, levels, ids, query helpers', () => {
   for (const c of [kids, teen, adult]) for (const l of c.levels) assert.ok(l.id.startsWith(c.id + '.'));
 
   const l = findLesson(kids, 'en-kids.k2.u1.l1')!;
-  assert.equal(l.title, 'cat and dog');
+  assert.equal(l.title, 'cat, hat and map');
   assert.equal(findLesson(kids, 'nope'), undefined);
   assert.equal(findUnit(adult, 'en-adult.a1.u2')!.title, 'At the Café');
   assert.equal(findLevel(adult, 'B1')!.id, 'en-adult.b1');

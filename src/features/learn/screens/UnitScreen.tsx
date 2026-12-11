@@ -1,0 +1,130 @@
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import { AppBar, Banner, Button, Card, Chip, EmptyState, Icon, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme } from '../components/ui';
+import { findUnit, levelOfUnit } from '@/core';
+import { useTestOuts } from '@/state/hooks';
+import { ListSkeleton } from '../components/Skeletons';
+import { Reveal } from '../components/Reveal';
+import { copy } from '../copy';
+import { buildLessonViews, buildUnitCards, cooldownLabel } from '../logic/course';
+import { SKILL_ICON, SKILL_LABEL } from '../logic/mastery';
+import { useLearn, useLearnNav } from '../useLearn';
+import { useStartLesson } from '../useStartLesson';
+
+export function UnitScreen({ unitId }: { unitId: string }) {
+  const theme = useTheme();
+  const { loading, profile, info, progress } = useLearn();
+  const nav = useLearnNav();
+  const { start, sheet } = useStartLesson();
+  const { availability } = useTestOuts();
+
+  const unit = info ? findUnit(info.course, unitId) : undefined;
+  const level = info && unit ? levelOfUnit(info.course, unit.id) : undefined;
+  const views = useMemo(() => (info && unit && profile ? buildLessonViews(info.course, unit, progress, profile) : []), [info, unit, profile, progress]);
+  const card = useMemo(() => (info && unit && level ? buildUnitCards(info.course, level, progress, Date.now()).find((c) => c.unit.id === unit.id) : undefined), [info, unit, level, progress]);
+
+  const bar = <AppBar title={unit?.title ?? copy.course.title} subtitle={level ? `${level.code} · ${level.title}` : undefined} onBack={nav.back} />;
+
+  if (loading) {
+    return (
+      <Screen appBar={bar}>
+        <ListSkeleton rows={3} height={72} />
+      </Screen>
+    );
+  }
+  if (!unit || !level || !card) {
+    return (
+      <Screen appBar={<AppBar title={copy.course.title} onBack={nav.back} />}>
+        <EmptyState icon="search" title={copy.unit.notFoundTitle} message={copy.unit.notFoundBody} actionLabel={copy.unit.toCourse} onAction={nav.course} />
+      </Screen>
+    );
+  }
+
+  const next = views.find((v) => v.state !== 'done' && v.access !== 'blocked');
+  const allDone = views.length > 0 && views.every((v) => v.state === 'done');
+  const avail = availability(unit.id);
+  const footer = next ? (
+    <Button label={card.doneLessons > 0 ? copy.home.continueCta : copy.home.startCta} icon="play" size="lg" fullWidth onPress={() => start(next.lesson.id)} />
+  ) : allDone ? (
+    <Button label={copy.unit.review} variant="tonal" size="lg" fullWidth onPress={() => start(views[0]!.lesson.id)} />
+  ) : undefined;
+
+  return (
+    <Screen appBar={bar} footer={footer} gap={theme.layout.cardGap}>
+      <Reveal>
+        <Card variant="filled" tone="primary" padding="lg" style={{ gap: theme.spacing.md }}>
+          <Text variant="body" color="onPrimaryContainer">
+            {unit.description}
+          </Text>
+          <View style={{ gap: theme.spacing.xs }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm }}>
+              <Text variant="label" color="onPrimaryContainer">
+                {copy.home.unitProgress.replace('{done}', String(card.doneLessons)).replace('{total}', String(card.totalLessons))}
+              </Text>
+              <Text variant="label" color="onPrimaryContainer">
+                {copy.course.minutes.replace('{n}', String(card.minutes))}
+              </Text>
+            </View>
+            <ProgressBar value={card.completion} height={8} label={`${unit.title} progress`} tone={allDone ? 'success' : 'primary'} />
+          </View>
+          {card.testedOut ? <Chip variant="status" tone="success" icon="check" label={copy.course.testedOut} /> : null}
+        </Card>
+      </Reveal>
+
+      {card.testedOut ? <Banner tone="success" message={copy.unit.testedOutBanner} /> : null}
+      {card.canTestOut ? (
+        <Banner
+          tone="info"
+          message={avail.allowed ? copy.unit.testOutBanner : copy.course.skipCooldown.replace('{m}', cooldownLabel(avail.remainingMs))}
+          actionLabel={avail.allowed ? copy.course.testOut : undefined}
+          onAction={avail.allowed ? () => nav.testOut(unit.id) : undefined}
+        />
+      ) : null}
+
+      {unit.objectives.length > 0 ? (
+        <Reveal index={1}>
+          <SectionHeader title={copy.unit.objectives} />
+          <View style={{ gap: theme.spacing.sm }}>
+            {unit.objectives.map((o) => (
+              <View key={o} style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}>
+                <View style={{ marginTop: 2 }}>
+                  <Icon name="check-circle" size={20} color="primaryText" />
+                </View>
+                <Text variant="body" style={{ flex: 1 }}>
+                  {o}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Reveal>
+      ) : null}
+
+      {unit.skills.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          {unit.skills.map((s) => (
+            <Chip key={s} variant="status" icon={SKILL_ICON[s]} label={SKILL_LABEL[s]} />
+          ))}
+        </View>
+      ) : null}
+
+      <Reveal index={2}>
+        <SectionHeader title={copy.unit.lessons} />
+        <View style={{ gap: theme.spacing.sm }}>
+          {views.map((v) => (
+            <LessonRow
+              key={v.lesson.id}
+              title={`${v.number}. ${v.lesson.title}`}
+              skillIcon={SKILL_ICON[v.lesson.skill]}
+              minutes={v.lesson.estMinutes}
+              state={v.state}
+              score={v.score}
+              subtitle={SKILL_LABEL[v.lesson.skill]}
+              onPress={() => start(v.lesson.id)}
+            />
+          ))}
+        </View>
+      </Reveal>
+      {sheet}
+    </Screen>
+  );
+}

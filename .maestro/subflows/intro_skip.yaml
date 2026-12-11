@@ -1,0 +1,6 @@
+# Skips the three intro slides and reaches "Who is learning?".
+appId: com.wordtrail.app
+---
+- assertVisible: "A few minutes a day"
+- tapOn: "Skip"
+- assertVisible: "Who is learning?"

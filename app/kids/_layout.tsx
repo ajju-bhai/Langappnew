@@ -1,15 +1,11 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { ThemeProvider, kidsTheme } from '@/ui/theme';
+import { useTheme } from '@/design/theme';
+import { ensureKidsIllustrations } from '@/features/kids/KidsPicture';
 
-/** Kids area: plain Stack, always the playful kids theme. Swipe-back is off so tracing never triggers navigation. */
+/** Kids area: a plain Stack around the three tabs (Map, Sounds, Rewards). Lessons play on the shared /lesson routes. */
 export default function KidsLayout() {
-  return (
-    <ThemeProvider theme={kidsTheme}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: kidsTheme.colors.bg } }}>
-        <Stack.Screen name="lesson/[lessonId]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="complete" options={{ gestureEnabled: false, animation: 'fade' }} />
-      </Stack>
-    </ThemeProvider>
-  );
+  const theme = useTheme();
+  ensureKidsIllustrations();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} />;
 }

@@ -1,15 +1,30 @@
-# Kids onboarding: create a Little Explorer profile and reach the adventure map.
+# Kids onboarding: a grown-up sets the defaults behind the gate, then the child reaches the kids home.
 appId: com.wordtrail.app
 ---
 - clearState
 - launchApp
-- assertVisible: "Who's learning?"
-- tapOn: "Little Explorer.*"
+- runFlow: subflows/intro_skip.yaml
+- tapOn:
+    id: "who-kids"
 - tapOn: "Continue"
-- tapOn: "English for Kids"
-- tapOn: "Continue"
-- tapOn: "Your name"
+- tapOn:
+    id: "name-input"
 - inputText: "Mia"
 - hideKeyboard
-- tapOn: "Let's go!"
-- assertVisible: "Hi, Mia!"
+- tapOn: "Continue"
+# Note for the grown-up, then the gate.
+- assertVisible: "A note for the grown-up"
+- tapOn: "I am the grown-up"
+- assertVisible: "What is.*"
+- runFlow: subflows/pass_gate.yaml
+# Parental defaults are only visible after the gate.
+- assertVisible: "Set up for Mia"
+- assertVisible: "Let my child skip ahead"
+- tapOn: "Continue"
+# Kids do not get the level quiz themselves.
+- assertVisible: "Ready, Mia?"
+- assertVisible: "Grown-up: check level"
+- tapOn: "Start from the beginning"
+- extendedWaitUntil:
+    visible: ".*Mia.*"
+    timeout: 15000

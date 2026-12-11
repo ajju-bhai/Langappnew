@@ -1,17 +1,764 @@
 import type { GlossaryEntry, Level } from '../../../types';
-import { levelStub } from '../builders';
+import { buildLevel, ex, lesson, question as q, unit } from '../builders';
 
-/**
- * Stub: replace `levelStub(...)` with `buildLevel(course, spec, units)` (see ../builders.ts) and fill in the units.
- * Keep the exported names `level` and `glossary`; packs/en/index.ts imports them.
- */
-export const level: Level = levelStub('en-teen', {
-  code: 'T2',
-  cefr: 'A2',
-  title: 'Builder',
-  description: 'Past and future tenses, comparisons, linking words and short stories.',
-  canDo: ['I can tell a story in the past.', 'I can talk about plans and predictions.', 'I can compare people and things.'],
+const { cloze, mc, mcAnswer, tenseTransform: tt, prepositionChoice: pc, sentenceOrder: so, errorSpotting: es, synonymMatch: syn, antonymMatch: ant, reading, listening, dictation, speakSentence: say, grammarNote: note, typeAnswer: ta, guidedWriting, essay } = ex;
+
+// ---------------------------------------------------------------- U1 Past simple
+const u1 = unit(
+  {
+    title: 'Past simple',
+    description: 'Talk about finished events: regular and irregular verbs, negatives and questions.',
+    objectives: ['Form the past simple of regular verbs', 'Use common irregular verbs', 'Make negatives and questions with did'],
+    imageId: 'calendar',
+  },
+  [
+    lesson({ title: 'Regular past simple verbs', objectives: ['Add -ed, -d, -ied or double the consonant', 'Use time words such as yesterday and ago'], skill: 'grammar', words: ['visited', 'studied', 'stopped', 'yesterday'] }, [
+      note(
+        'Past simple: regular verbs',
+        `Use the **past simple** for actions that finished at a definite time in the past: *We visited Goa last year.*\n\n| Rule | Example |\n|---|---|\n| add **-ed** | walk → walked, play → played |\n| verb ends in e: add **-d** | like → liked, dance → danced |\n| consonant + y: **-ied** | study → studied, try → tried |\n| short vowel + consonant: double it | stop → stopped, plan → planned |\n\nThe form is the same for every person: *I walked, she walked, they walked.*\n\nTime words: *yesterday, last week, in 2022, two days ago*.`,
+      ),
+      cloze('Yesterday we ___ a new game in the park.', 'played', ['play', 'played', 'plays']),
+      cloze('My mum ___ the car outside our house.', 'parked', ['park', 'parked', 'parking']),
+      cloze('We ___ for the bus for twenty minutes.', 'waited', ['waited', 'waits', 'waiting']),
+      cloze('He ___ hard for the geography exam.', 'studied', ['studyed', 'studied', 'studys']),
+      cloze('The goalkeeper ___ the ball at the last second.', 'stopped', ['stoped', 'stopped', 'stopt']),
+      es('Yesterday I walk to the library.', 2, 'walked', 'The word "yesterday" tells us to use the past simple.'),
+      es('She studyed all night for the test.', 1, 'studied', 'Change y to ied after a consonant.'),
+      tt('I watch a film every Friday.', 'present_simple', 'past_simple', 'Say it about last Friday.', ['I watched a film last Friday.']),
+      tt('They play basketball after school.', 'present_simple', 'past_simple', 'Change to the past. Add "yesterday" at the end.', ['They played basketball after school yesterday.']),
+      so(['We', 'visited', 'my', 'cousin', 'last', 'weekend']),
+    ]),
+    lesson({ title: 'Irregular past simple verbs', objectives: ['Use went, saw, bought, ate, wrote and other common irregular forms'], skill: 'grammar', words: ['went', 'bought', 'taught', 'wrote', 'threw'] }, [
+      note(
+        'Past simple: irregular verbs',
+        `Many common verbs are **irregular**. They do not take -ed, so you have to learn them.\n\n| Base | Past | Base | Past |\n|---|---|---|---|\n| go | went | write | wrote |\n| see | saw | eat | ate |\n| buy | bought | have | had |\n| teach | taught | lose | lost |\n| swim | swam | throw | threw |\n| find | found | take | took |\n\n**Common mistake:** *I buyed a phone.* Say *I bought a phone.*`,
+      ),
+      mc('What is the past simple of "go"?', ['went', 'goed', 'gone', 'going'], 0),
+      cloze('I ___ a great film last night.', 'saw', ['see', 'saw', 'seen']),
+      cloze('She ___ her keys on the bus.', 'lost', ['losed', 'lost', 'loses']),
+      cloze('We ___ pizza for dinner on Saturday.', 'had', ['have', 'had', 'has']),
+      cloze('He ___ the ball over the fence.', 'threw', ['throwed', 'threw', 'thrown']),
+      es('I buyed a new phone yesterday.', 1, 'bought', 'Buy is irregular: buy, bought.'),
+      es('She teached us a funny song.', 1, 'taught', 'Teach is irregular: teach, taught.'),
+      ta('Type the past simple of "write".', ['wrote'], true),
+      tt('He eats breakfast at seven.', 'present_simple', 'past_simple', 'Say it about yesterday. Add "yesterday" at the end.', ['He ate breakfast at seven yesterday.']),
+      so(['I', 'found', 'my', 'phone', 'under', 'the', 'bed']),
+      dictation('We swam in the lake and then ate lunch.'),
+    ]),
+    lesson({ title: 'Negatives and questions in the past', objectives: ['Use did and did not with the base verb', 'Ask past questions with Did and question words'], skill: 'reading', words: ['did', 'didn\'t'] }, [
+      note(
+        'Negatives and questions',
+        `After **did** or **didn't**, always use the **base verb**.\n\n| | Example |\n|---|---|\n| Negative | I **did not (didn't) see** the message. |\n| Yes/no question | **Did** you **finish** your project? |\n| Wh- question | What time **did** the film **start**? |\n\n**Common mistake:** *Did you went?* The past form is already in **did**, so say *Did you go?*\n\nThe verb **be** is different: *was / were* and *wasn't / weren't*, with no did.`,
+      ),
+      cloze('I ___ not see the message until later.', 'did', ['did', 'was', 'do']),
+      cloze('___ you finish your project on time?', 'Did', ['Did', 'Do', 'Were']),
+      cloze('She did not ___ to the party.', 'go', ['went', 'go', 'goes']),
+      cloze('What time ___ the film start yesterday?', 'did', ['did', 'does', 'was']),
+      es('Did you went to school yesterday?', 2, 'go', 'After "did", use the base verb.'),
+      es('He didn\'t liked the soup.', 2, 'like', 'After "didn\'t", use the base verb.'),
+      tt('She played tennis.', 'past_simple', 'past_simple', 'Make the sentence negative.', ['She did not play tennis.', 'She didn\'t play tennis.']),
+      tt('They won the match.', 'past_simple', 'past_simple', 'Make it a yes/no question.', ['Did they win the match?']),
+      so(['Where', 'did', 'you', 'go', 'on', 'holiday?']),
+      reading('Mia\'s Weekend', 'Last weekend, Mia went to a music festival with her cousins. They took the train on Saturday morning and arrived at noon. They did not buy lunch there, because Mia\'s mum made sandwiches for everyone. In the afternoon, they listened to three bands and danced in the sunshine. Mia lost her hat, but a stranger found it and gave it back. At the end of the day, they were tired, but they all agreed that it was the best weekend of the year.', [
+        q('How did Mia and her cousins get to the festival?', 'By train', ['By bus', 'By car', 'On foot'], 0),
+        q('Why did they not buy lunch?', 'Mia\'s mum made sandwiches', ['They were not hungry', 'The food was too expensive', 'They ate breakfast late'], 1),
+        q('What happened to Mia\'s hat?', 'She lost it, but a stranger found it', ['A friend borrowed it', 'It blew into the river', 'She forgot it at home'], 0),
+      ]),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U2 Past continuous vs past simple
+const u2 = unit(
+  {
+    title: 'Past continuous and past simple',
+    description: 'Describe what was happening at a moment in the past and what interrupted it.',
+    objectives: ['Form was/were + -ing', 'Use when and while with the two past tenses', 'Tell a short story in the past'],
+    imageId: 'calendar',
+  },
+  [
+    lesson({ title: 'Past continuous: was and were', objectives: ['Form the past continuous', 'Say what was in progress at a moment in the past'], skill: 'grammar', words: ['was', 'were', 'in progress'] }, [
+      note(
+        'Past continuous',
+        `Use the **past continuous** for an action that was **in progress** at a moment in the past: *At eight o'clock, I was doing my homework.*\n\nForm: **was / were + verb-ing**.\n\n| | Positive | Negative | Question |\n|---|---|---|---|\n| I/he/she/it | was playing | wasn't playing | Was he playing? |\n| you/we/they | were playing | weren't playing | Were they playing? |\n\n**Common mistake:** *We was watching TV.* Use **were** with we, you and they.`,
+      ),
+      cloze('At eight o\'clock, I ___ my homework.', 'was doing', ['did', 'was doing', 'am doing']),
+      cloze('They ___ football when it started to rain.', 'were playing', ['played', 'was playing', 'were playing']),
+      cloze('What ___ you doing at nine last night?', 'were', ['was', 'were', 'did']),
+      cloze('She ___ not listening to the teacher.', 'was', ['was', 'were', 'did']),
+      es('We was watching a film at seven.', 1, 'were', 'Use "were" with we.'),
+      es('He were sleeping on the sofa.', 1, 'was', 'Use "was" with he.'),
+      tt('I am reading a comic.', 'present_continuous', 'past_continuous', 'Change to the past continuous.', ['I was reading a comic.']),
+      tt('They are cooking dinner.', 'present_continuous', 'past_continuous', 'Change to the past continuous.', ['They were cooking dinner.']),
+      so(['She', 'was', 'wearing', 'a', 'blue', 'jacket']),
+      mc('Which sentence is correct?', ['They was laughing.', 'They were laughing.', 'They laughing.'], 1),
+    ]),
+    lesson({ title: 'When and while', objectives: ['Use when with a short action and while with a long action'], skill: 'grammar', words: ['interrupted', 'while', 'when'] }, [
+      note(
+        'A long action and a short action',
+        `Use the **past continuous** for the longer action in progress and the **past simple** for the shorter action that interrupted it.\n\n- *I was walking home **when** it started to rain.*\n- ***While** I was walking home, it started to rain.*\n\nUse **while** with the long action and **when** with the short one. Two long actions at the same time can be joined with **while**: *I was reading while my brother was playing games.*`,
+      ),
+      cloze('We were having lunch ___ the fire alarm went off.', 'when', ['when', 'while', 'during']),
+      cloze('My brother was playing guitar ___ I was doing my homework.', 'while', ['while', 'when', 'then']),
+      cloze('She was crossing the road ___ she dropped her phone.', 'when', ['while', 'when', 'during']),
+      mc('Choose the correct sentence.', ['I broke my arm while I played football.', 'I broke my arm while I was playing football.', 'I was breaking my arm while I played football.'], 1),
+      mc('Which action was interrupted? "I was reading when the lights went out."', ['reading', 'the lights went out'], 0),
+      es('I was crossing the road when I was seeing a friend.', 8, 'saw', 'The short action that interrupts uses the past simple.'),
+      es('While he cooked, the smoke alarm went off.', 2, 'was cooking', 'The longer action in progress uses the past continuous.'),
+      tt('She did her homework at six.', 'past_simple', 'past_continuous', 'Say what she was in the middle of at six.', ['She was doing her homework at six.']),
+      so(['I', 'was', 'walking', 'home', 'when', 'it', 'started', 'to', 'rain']),
+      so(['While', 'we', 'were', 'eating,', 'the', 'lights', 'went', 'out']),
+      dictation('I was waiting for the bus when my friend called.'),
+    ]),
+    lesson({ title: 'Telling a story in the past', objectives: ['Mix past simple and past continuous in a short story'], skill: 'listening', words: ['suddenly', 'meanwhile'] }, [
+      mc('Choose the best verbs: "I ___ to school when I ___ a bright light in the sky."', ['was walking / saw', 'walked / was seeing', 'was walking / was seeing', 'walk / saw'], 0),
+      mc('Choose the best verbs: "While the teacher ___ , a bird ___ into the room."', ['was talking / flew', 'talked / was flying', 'was talking / was flying', 'talks / flew'], 0),
+      mc('Which sentence is correct?', ['It was raining, so we stayed inside.', 'It rained, so we were staying inside.', 'It was raining, so we were stayed inside.'], 0),
+      cloze('He ___ down the stairs when he slipped.', 'was running', ['ran', 'was running', 'runs']),
+      cloze('We ___ a film when the power went out.', 'were watching', ['watched', 'were watching', 'was watching']),
+      cloze('Everyone was dancing when the DJ ___ the music.', 'stopped', ['was stopping', 'stopped', 'stops']),
+      tt('Dad cooked dinner. The doorbell rang.', 'past_simple', 'past_continuous', 'Say that Dad was in the middle of cooking when the doorbell rang. Start: "Dad ..."', ['Dad was cooking dinner when the doorbell rang.']),
+      listening(
+        [
+          { speaker: 'Teacher', text: 'Zara, what were you doing at four o\'clock yesterday? Your bag was in the classroom, but you were not.' },
+          { speaker: 'Zara', text: 'I was feeding the school rabbit behind the science lab. While I was cleaning its cage, I heard the bell.' },
+          { speaker: 'Teacher', text: 'And why did you leave your bag?' },
+          { speaker: 'Zara', text: 'I was hurrying, so I forgot it. I am sorry, Miss.' },
+        ],
+        [
+          q('What was Zara doing at four o\'clock?', 'Feeding the school rabbit', ['Doing her homework', 'Packing her bag', 'Talking to a teacher'], 0),
+          q('When did Zara hear the bell?', 'While she was cleaning the cage', ['When she was reading', 'After she left school', 'Before she fed the rabbit'], 0),
+          q('Why did she leave her bag?', 'She was hurrying', ['She was angry', 'She lost it', 'She did not need it'], 0),
+        ],
+      ),
+      say('I was walking home when I saw my teacher.'),
+      dictation('While we were waiting, it began to snow.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U3 Future
+const u3 = unit(
+  {
+    title: 'Talking about the future',
+    description: 'Choose between will, going to and the present continuous for plans, promises and predictions.',
+    objectives: ['Use will for decisions, promises and predictions', 'Use going to for plans and evidence-based predictions', 'Use the present continuous for fixed arrangements'],
+    imageId: 'calendar',
+  },
+  [
+    lesson({ title: 'Will: decisions, promises, predictions', objectives: ['Form will and won\'t', 'Use will for quick decisions and promises'], skill: 'grammar', words: ['will', 'promise', 'prediction'] }, [
+      note(
+        'Will',
+        `Use **will + base verb** for:\n\n- a **quick decision**: *It's cold. I'll close the window.*\n- a **promise** or offer: *I'll help you with your homework.*\n- a **prediction** or opinion: *I think our team will win.*\n\n| Positive | Negative | Question |\n|---|---|---|\n| I will (I'll) go | I will not (won't) go | Will you go? |\n\n**Will** is the same for every person and is followed by the **base verb**: *She will call* (not *wills* or *will to call*).`,
+      ),
+      cloze('It is cold in here. I ___ close the window.', 'will', ['will', 'am going', 'do']),
+      cloze('I think our team ___ win the match.', 'will', ['will', 'does', 'is']),
+      cloze('Don\'t worry. I ___ help you with your homework.', 'will', ['will', 'did', 'am']),
+      cloze('I promise I ___ forget your birthday.', 'won\'t', ['will', 'won\'t', 'don\'t']),
+      es('I will calls you tomorrow.', 2, 'call', 'After "will", use the base verb.'),
+      es('She wills pass the test.', 1, 'will', '"Will" never takes an -s.'),
+      tt('I help you.', 'present_simple', 'future_will', 'Make a promise with will.', ['I will help you.', 'I\'ll help you.']),
+      tt('They win the cup.', 'present_simple', 'future_will', 'Make a prediction with will.', ['They will win the cup.', 'They\'ll win the cup.']),
+      so(['I', 'think', 'it', 'will', 'rain', 'tomorrow']),
+      mc('Which sentence is a promise?', ['I will always keep your secret.', 'It might rain later.', 'The bus leaves at nine.'], 0),
+    ]),
+    lesson({ title: 'Going to or present continuous?', objectives: ['Use going to for plans and evidence', 'Use the present continuous for fixed arrangements'], skill: 'grammar', words: ['plan', 'arrangement', 'intend'] }, [
+      note(
+        'Going to and the present continuous',
+        `**going to** = a **plan** or intention, or a prediction when you can see **evidence**.\n- *We are going to build a robot for the science fair.*\n- *Look at those dark clouds! It is going to rain.*\n\n**Present continuous** = a **fixed arrangement** with a time or a person.\n- *I'm meeting my cousin at the cinema at six tonight.*\n\nBoth are often possible for plans. Use will for quick decisions made at the moment of speaking.`,
+      ),
+      cloze('Look at those dark clouds! It is ___ to rain.', 'going', ['going', 'will', 'gonna']),
+      cloze('I ___ meeting my cousin at the cinema at six tonight.', 'am', ['am', 'will', 'do']),
+      cloze('We ___ going to build a robot for the science fair.', 'are', ['are', 'is', 'will']),
+      cloze('She has bought a ticket. She ___ fly to Delhi on Friday.', 'is going to', ['will', 'is going to', 'flies']),
+      es('I going to start guitar lessons.', 1, 'am going', 'You need "am" before "going to".'),
+      es('He is going to meets his friends.', 4, 'meet', 'After "going to", use the base verb.'),
+      tt('We play cricket on Saturday.', 'present_simple', 'future_going_to', 'Say it as a plan with going to.', ['We are going to play cricket on Saturday.', 'We\'re going to play cricket on Saturday.']),
+      tt('I visit my grandparents next week.', 'present_simple', 'present_continuous', 'Say it as an arrangement with the present continuous.', ['I am visiting my grandparents next week.', 'I\'m visiting my grandparents next week.']),
+      mc('Which sentence shows a fixed arrangement?', ['I am seeing the dentist at four tomorrow.', 'I think I will see a dentist.', 'I see the dentist often.'], 0),
+      so(['We', 'are', 'going', 'to', 'visit', 'Kerala', 'this', 'summer']),
+    ]),
+    lesson({ title: 'Plans and predictions', objectives: ['Choose the best future form', 'Read about future plans'], skill: 'reading', words: ['festival', 'schedule'] }, [
+      mc('Choose the best answer: "Oh no, I forgot my lunch! I ___ buy something at the canteen."', ['will', 'am going to', 'am buying'], 0, 'A quick decision at the moment of speaking uses will.'),
+      mc('Choose the best answer: "I have decided. I ___ become a vet."', ['will', 'am going to', 'do'], 1, 'A plan you already decided uses going to.'),
+      mc('Choose the best answer: "We ___ the school band at seven on Saturday. We have bought the tickets."', ['will see', 'are seeing', 'see'], 1, 'A fixed arrangement uses the present continuous.'),
+      cloze('The sky is clear. It ___ be a beautiful day.', 'is going to', ['will', 'is going to', 'is']),
+      cloze('I am not sure, but I think she ___ pass the test.', 'will', ['will', 'is going', 'passes']),
+      es('We are go to the beach on Sunday.', 2, 'going', 'You need "going" in "are going to".'),
+      tt('Priya joins the choir.', 'present_simple', 'future_going_to', 'Say that Priya has decided to join the choir.', ['Priya is going to join the choir.', 'Priya\'s going to join the choir.']),
+      reading('Weekend Plans', 'This Saturday, Ethan is going to help his dad paint the garage. They have already bought the paint, and the weather forecast says it will be dry. In the evening, Ethan is meeting his friends at the bowling alley at seven. On Sunday, he is going to revise for his history test, because it is on Monday. He thinks he will feel tired, but he hopes the weekend will be fun.', [
+        q('What is Ethan going to do on Saturday morning?', 'Help his dad paint the garage', ['Go bowling', 'Revise for a test', 'Visit his friends'], 0),
+        q('Why is Ethan going to revise on Sunday?', 'He has a history test on Monday', ['He has a maths test today', 'His dad asked him to', 'He is bored'], 0),
+        q('When is Ethan meeting his friends?', 'At seven on Saturday evening', ['At seven on Sunday morning', 'At noon on Saturday', 'On Monday after school'], 0),
+      ]),
+      say('Tomorrow I am going to start a new book.'),
+      dictation('I think the school team will win the final.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U4 Prepositions of time
+const u4 = unit(
+  {
+    title: 'Prepositions of time',
+    description: 'Say when things happen with in, on, at, for, since, during, until and by.',
+    objectives: ['Use in, on and at with times, days and dates', 'Use for, since, during, ago, until and by', 'Choose the right time preposition in context'],
+    imageId: 'clock',
+  },
+  [
+    lesson({ title: 'In, on and at for time', objectives: ['Choose in, on or at with a time expression'], skill: 'grammar', words: ['in', 'on', 'at'] }, [
+      note(
+        'In, on and at (time)',
+        `| Preposition | Use | Examples |\n|---|---|---|\n| **at** | clock times; short points in time | at 7 o'clock, at noon, at night, at the weekend |\n| **on** | days and dates | on Monday, on 14 March, on my birthday, on Friday evening |\n| **in** | months, years, seasons, parts of the day | in July, in 2024, in winter, in the morning |\n\nSpecial case: **in the morning / afternoon / evening**, but **at night**.\n\n**Common mistake:** *I'll see you in Monday.* Say *on Monday*.`,
+      ),
+      pc('The concert starts ___ seven o\'clock.', ['in', 'on', 'at'], 'at'),
+      pc('My birthday is ___ August.', ['in', 'on', 'at'], 'in'),
+      pc('We have football practice ___ Tuesdays.', ['in', 'on', 'at'], 'on'),
+      pc('I usually wake up early ___ the morning.', ['in', 'on', 'at'], 'in'),
+      pc('She was born ___ 2010.', ['in', 'on', 'at'], 'in'),
+      pc('There is a maths test ___ 14 March.', ['in', 'on', 'at'], 'on'),
+      pc('I go to bed late ___ night.', ['in', 'on', 'at'], 'at'),
+      pc('We always visit my gran ___ the weekend.', ['in', 'on', 'at'], 'at'),
+      es('I will see you in Monday.', 4, 'on', 'Use "on" with days of the week.'),
+      es('The film starts on 8 o\'clock.', 3, 'at', 'Use "at" with clock times.'),
+      so(['School', 'starts', 'at', 'nine', 'on', 'Monday']),
+    ]),
+    lesson({ title: 'For, since, during, ago, until and by', objectives: ['Use for and since with periods and starting points', 'Use during, until, by and ago'], skill: 'grammar', words: ['for', 'since', 'during', 'until', 'by', 'ago'] }, [
+      note(
+        'Time prepositions',
+        `| Word | Meaning | Example |\n|---|---|---|\n| **for** | how long | I played the piano **for** two hours. |\n| **since** | from a starting point until now | I have lived here **since** 2019. |\n| **during** | at some point inside a period | We stayed in Goa **during** the holidays. |\n| **ago** | back from now | I called you ten minutes **ago**. |\n| **until** | up to that time, then stop | She waited **until** ten o'clock. |\n| **by** | not later than | Finish the report **by** Friday. |\n\nUse **for** with a length of time (two weeks) and **since** with a starting point (Monday, 2020). You will study *have lived* properly in the next level.`,
+      ),
+      pc('I played the guitar ___ two hours yesterday.', ['for', 'since', 'during'], 'for'),
+      pc('We stayed in Goa ___ the holidays.', ['for', 'during', 'ago'], 'during'),
+      pc('I called you ten minutes ___.', ['ago', 'since', 'for'], 'ago'),
+      pc('She waited ___ ten o\'clock, and then she went home.', ['until', 'by', 'since'], 'until'),
+      pc('Please hand in your homework ___ Friday at the latest.', ['by', 'until', 'during'], 'by'),
+      pc('I have lived here ___ 2019.', ['for', 'since', 'during'], 'since'),
+      es('I have lived here from 2018.', 4, 'since', 'Use "since" with a starting point in time.'),
+      es('We talked during two hours.', 2, 'for', 'Use "for" with a length of time.'),
+      mc('Which word means "not later than"?', ['by', 'until', 'since', 'during'], 0),
+      so(['The', 'shop', 'is', 'open', 'until', 'eight', 'o\'clock']),
+      dictation('We waited for an hour before the bus arrived.'),
+    ]),
+    lesson({ title: 'Mixed time prepositions', objectives: ['Choose the right preposition in a short text'], skill: 'listening', words: ['timetable', 'deadline'] }, [
+      pc('The school bus leaves ___ 7.45.', ['at', 'on', 'in'], 'at'),
+      pc('The exam is ___ the last week of May.', ['in', 'on', 'at'], 'in'),
+      pc('We have art ___ Wednesday afternoon.', ['in', 'on', 'at'], 'on'),
+      pc('I have been awake ___ six o\'clock.', ['for', 'since', 'during'], 'since'),
+      pc('He fell asleep ___ the film.', ['during', 'for', 'since'], 'during'),
+      cloze('The project is due ___ the end of the month.', 'by', ['by', 'until', 'for']),
+      cloze('My grandfather started school sixty years ___.', 'ago', ['ago', 'since', 'for']),
+      es('I am free on the evening, so call me.', 3, 'in', 'Use "in" with parts of the day such as the evening.'),
+      listening(
+        [
+          { speaker: 'Mr Sen', text: 'Class, listen carefully. Your science project is due by Friday the twelfth. You have two weeks to finish it.' },
+          { speaker: 'Student', text: 'Can we work on it during lunch?' },
+          { speaker: 'Mr Sen', text: 'Yes, the lab is open until one forty-five, and again after school on Tuesdays and Thursdays. At the end of the project, you will present it in class.' },
+        ],
+        [
+          q('When is the project due?', 'By Friday the twelfth', ['On Tuesday', 'After the holidays', 'At the end of the year'], 0),
+          q('When is the lab open at lunch?', 'Until one forty-five', ['Until noon', 'From two o\'clock', 'Only on Fridays'], 0),
+          q('When will the students present their projects?', 'At the end of the project', ['Before they start', 'During lunch', 'In the lab'], 0),
+        ],
+      ),
+      dictation('The library is open from nine until five.'),
+      say('I have been learning English since last year.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U5 Prepositions of movement
+const u5 = unit(
+  {
+    title: 'Prepositions of movement',
+    description: 'Describe how people and things move: into, out of, through, across, along and more.',
+    objectives: ['Use into, out of, onto, off, through, across and over', 'Use up, down, along, past, towards, around and away from', 'Give simple directions'],
+    imageId: 'house',
+  },
+  [
+    lesson({ title: 'Into, out of, through and across', objectives: ['Describe movement into, out of, through and across a place'], skill: 'grammar', words: ['into', 'out of', 'through', 'across', 'over'] }, [
+      note(
+        'Prepositions of movement',
+        `These words show **direction**, not position.\n\n| Preposition | Meaning |\n|---|---|\n| **into / out of** | going inside / coming outside |\n| **onto / off** | going on to / leaving a surface |\n| **through** | in one side and out of the other (a tunnel, a door) |\n| **across** | from one side of a flat area to the other (a road, a field) |\n| **over** | from one side of something to the other, above it (a fence, a bridge) |\n\nCompare: *The cat is **in** the box* (position). *The cat jumped **into** the box* (movement).`,
+      ),
+      pc('She walked ___ the room and sat down.', ['into', 'out of', 'through'], 'into'),
+      pc('He took his phone ___ his pocket.', ['into', 'out of', 'across'], 'out of'),
+      pc('The cat climbed ___ the roof.', ['onto', 'off', 'through'], 'onto'),
+      pc('The train goes ___ a long tunnel.', ['through', 'onto', 'off'], 'through'),
+      pc('We swam ___ the river and back.', ['across', 'into', 'out of'], 'across'),
+      pc('The ball flew ___ the fence.', ['over', 'into', 'off'], 'over'),
+      pc('He got ___ the bus at the museum.', ['off', 'onto', 'into'], 'off'),
+      es('She fell of the tree.', 2, 'off', 'Use "off" to show leaving a surface; "of" is a different word.'),
+      mc('Which sentence is about movement, not position?', ['The dog ran into the house.', 'The dog is in the house.', 'The dog is at home.'], 0),
+      so(['The', 'children', 'ran', 'across', 'the', 'playground']),
+    ]),
+    lesson({ title: 'Up, down, along, past and towards', objectives: ['Describe a route with up, down, along, past, towards, around and away from'], skill: 'grammar', words: ['along', 'past', 'towards', 'around', 'away from'] }, [
+      note(
+        'More movement prepositions',
+        `| Preposition | Example |\n|---|---|\n| **up / down** | We walked **up** the hill and **down** the stairs. |\n| **along** | They cycled **along** the river. |\n| **past** | Go **past** the bank. |\n| **towards** | She ran **towards** the finish line. |\n| **around** | The Earth moves **around** the sun. |\n| **away from** | Stay **away from** the edge. |\n\n**Past** means "go by without stopping": *We walked past the shop.*`,
+      ),
+      pc('We cycled ___ the river for an hour.', ['along', 'across', 'into'], 'along'),
+      pc('She ran ___ the finish line.', ['towards', 'past', 'off'], 'towards'),
+      pc('Walk ___ the post office and take the next left.', ['past', 'into', 'up'], 'past'),
+      pc('The earth moves ___ the sun.', ['around', 'through', 'along'], 'around'),
+      pc('Please stay ___ the edge of the platform.', ['away from', 'towards', 'into'], 'away from'),
+      pc('He ran ___ the stairs two at a time.', ['up', 'along', 'past'], 'up'),
+      pc('The ball rolled ___ the hill.', ['down', 'across', 'at'], 'down'),
+      es('We walked passed the bank without stopping.', 2, 'past', '"Passed" is a verb. As a preposition, use "past".'),
+      so(['Walk', 'along', 'this', 'road', 'and', 'turn', 'left']),
+      mc('Which phrase means "go by without stopping"?', ['go past', 'go into', 'go up', 'go towards'], 0),
+      dictation('We walked up the hill and then down the other side.'),
+    ]),
+    lesson({ title: 'Giving directions', objectives: ['Follow and give directions with prepositions'], skill: 'reading', words: ['straight on', 'turn left', 'roundabout'] }, [
+      reading('How to Get to the Sports Hall', 'Leave the main building and walk across the playground. Go through the green gate and turn left. Walk along the path, past the library, until you reach a small bridge. Cross over the bridge and go up the steps. The sports hall is on your right, opposite the cafeteria. Do not walk onto the football field, because the grass is wet.', [
+        q('What do you do after you leave the main building?', 'Walk across the playground', ['Turn left at the library', 'Climb the steps', 'Walk onto the field'], 0),
+        q('What do you pass on the path?', 'The library', ['The cafeteria', 'The bridge', 'The gate'], 0),
+        q('Where is the sports hall?', 'On the right, opposite the cafeteria', ['Behind the library', 'Next to the gate', 'Under the bridge'], 0),
+      ]),
+      pc('Go ___ the bridge and you will see the school.', ['over', 'out of', 'off'], 'over'),
+      pc('Turn left and walk ___ the corridor to the lab.', ['along', 'into', 'onto'], 'along'),
+      pc('Walk ___ the park and you will come out near the station.', ['through', 'past', 'off'], 'through'),
+      pc('The bus stop is just ___ the corner.', ['around', 'across', 'along'], 'around'),
+      cloze('Go straight ___ until you see the roundabout.', 'on', ['on', 'in', 'at']),
+      es('Take the first left and go in the tunnel.', 6, 'through', 'We go "through" a tunnel, from one end to the other.'),
+      say('Go straight on and turn left at the library.'),
+      dictation('Walk past the bank and cross the road.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U6 Comparatives & superlatives
+const u6 = unit(
+  {
+    title: 'Comparatives and superlatives',
+    description: 'Compare people, places and things: taller than, the most interesting, as fast as.',
+    objectives: ['Form comparatives with -er and more', 'Form superlatives with -est and most', 'Use as ... as, too and enough'],
+    imageId: 'book',
+  },
+  [
+    lesson({ title: 'Comparatives', objectives: ['Form short and long comparatives', 'Use than'], skill: 'grammar', words: ['taller', 'heavier', 'better', 'worse', 'more interesting'] }, [
+      note(
+        'Comparatives',
+        `Use a **comparative** to compare two things, followed by **than**.\n\n| Adjective type | Rule | Example |\n|---|---|---|\n| one syllable | add **-er** | tall → taller, fast → faster |\n| one syllable, short vowel + consonant | double it, add **-er** | hot → hotter, big → bigger |\n| ends in consonant + y | **-ier** | heavy → heavier, easy → easier |\n| two or more syllables | **more** + adjective | more interesting, more careful |\n| irregular | | good → better, bad → worse, far → further |\n\n**Common mistake:** *more taller*. Use only one: *taller*.`,
+      ),
+      cloze('Tom is ___ than his brother.', 'taller', ['tall', 'taller', 'more tall']),
+      cloze('This book is ___ than the first one.', 'more interesting', ['interestinger', 'more interesting', 'most interesting']),
+      cloze('My new phone is ___ than my old one.', 'better', ['gooder', 'better', 'more good']),
+      cloze('Maths is ___ than science for me.', 'easier', ['easyer', 'easier', 'more easy']),
+      cloze('Today is ___ than yesterday.', 'hotter', ['hoter', 'hotter', 'more hot']),
+      es('My sister is more tall than me.', 4, 'taller', 'Short adjectives like "tall" take -er, not "more".'),
+      es('This film is more good than the last one.', 4, 'better', 'The comparative of "good" is "better".'),
+      es('He runs faster that me.', 3, 'than', 'Use "than" in a comparison.'),
+      so(['Cheetahs', 'are', 'faster', 'than', 'lions']),
+      mc('Which sentence is correct?', ['A laptop is more expensive than a tablet.', 'A laptop is expensiver than a tablet.', 'A laptop is more expensive that a tablet.'], 0),
+    ]),
+    lesson({ title: 'Superlatives', objectives: ['Form the superlative with -est and most', 'Use the with superlatives'], skill: 'grammar', words: ['tallest', 'most popular', 'best', 'worst'] }, [
+      note(
+        'Superlatives',
+        `Use a **superlative** to say that something is at the top (or bottom) of a group of three or more. Always use **the**.\n\n| Adjective | Comparative | Superlative |\n|---|---|---|\n| tall | taller | **the tallest** |\n| big | bigger | **the biggest** |\n| happy | happier | **the happiest** |\n| expensive | more expensive | **the most expensive** |\n| good | better | **the best** |\n| bad | worse | **the worst** |\n\n*Everest is the highest mountain in the world.* Use **in** or **of** to say where: *the best player in the team, the best of all*.`,
+      ),
+      cloze('Mount Everest is ___ mountain in the world.', 'the highest', ['higher', 'the highest', 'most high']),
+      cloze('This is ___ film I have ever seen.', 'the funniest', ['the funniest', 'funnier', 'the most funny']),
+      cloze('She is ___ player in our team.', 'the best', ['the best', 'the goodest', 'better']),
+      cloze('That was ___ day of my life.', 'the worst', ['the worst', 'the baddest', 'worse']),
+      cloze('Which is ___ subject at your school?', 'the most popular', ['more popular', 'the most popular', 'the popularest']),
+      es('Ravi is the more intelligent student in our class.', 3, 'most', 'Use "the most" for the top of a group of three or more.'),
+      es('It was the baddest day of the year.', 3, 'worst', 'The superlative of "bad" is "worst".'),
+      mc('Which sentence is correct?', ['She is the taller girl in the school.', 'She is the tallest girl in the school.', 'She is tallest girl in the school.'], 1),
+      mc('Which is correct?', ['the most big city', 'the biggest city', 'the bigest city'], 1),
+      so(['This', 'is', 'the', 'most', 'exciting', 'game', 'of', 'the', 'season']),
+      dictation('Sara is the youngest player in the team.'),
+    ]),
+    lesson({ title: 'As ... as, too and enough', objectives: ['Say that two things are equal or not equal', 'Use too and enough with adjectives'], skill: 'reading', words: ['as ... as', 'too', 'enough'] }, [
+      note(
+        'As ... as, too and enough',
+        `- **as + adjective + as**: the two things are equal. *My cousin is as tall as my dad.*\n- **not as + adjective + as**: the first is less. *The old phone is not as fast as the new one.*\n- **too + adjective**: more than is good. *The box is too heavy to lift.*\n- **adjective + enough**: as much as you need. *She is old enough to ride alone.*\n\nNotice the position: **too** goes **before** the adjective, **enough** goes **after** it.`,
+      ),
+      cloze('My cousin is ___ tall as my dad.', 'as', ['as', 'than', 'so much']),
+      cloze('The box is ___ heavy to lift.', 'too', ['too', 'enough', 'very much']),
+      cloze('She is old ___ to ride her bike to school.', 'enough', ['enough', 'too', 'much']),
+      cloze('This phone is not ___ expensive as that one.', 'as', ['as', 'more', 'than']),
+      mc('Which sentence is correct?', ['He is enough tall to reach it.', 'He is tall enough to reach it.', 'He is too enough tall to reach it.'], 1),
+      es('She is enough old to ride alone.', 2, 'old enough', 'Enough goes after the adjective: "old enough".'),
+      reading('Which Phone Should I Buy?', 'Dev wants a new phone. The Nova costs 20,000 rupees, and the Zest costs 15,000. The Nova has a better camera, but it is heavier than the Zest. The Zest battery is not as strong as the Nova battery, and it needs charging twice a day. Dev\'s older brother says that the Nova is the most reliable phone in the shop. Dev thinks the Nova is too expensive, so he will wait for a sale. He wants the best phone he can afford.', [
+        q('Which phone has the better camera?', 'The Nova', ['The Zest', 'They are the same', 'Neither has a camera'], 0),
+        q('Why does Dev think the Nova is not for him now?', 'It is too expensive', ['It is too heavy', 'It is too old', 'It is too slow'], 0),
+        q('Which is true about the Zest?', 'Its battery is weaker than the Nova battery', ['It is more expensive than the Nova', 'It is heavier than the Nova', 'Its camera is the best'], 0),
+      ]),
+      say('This phone is not as fast as that one.'),
+      dictation('She is old enough to travel alone.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U7 Conjunctions & linking words
+const u7 = unit(
+  {
+    title: 'Conjunctions and linking words',
+    description: 'Join ideas smoothly with and, but, so, because, although, however and sequencing words.',
+    objectives: ['Join sentences with and, but, or, so and because', 'Show contrast and result with although, however and therefore', 'Order events with first, then, after that and finally'],
+    imageId: 'book',
+  },
+  [
+    lesson({ title: 'And, but, or, so, because', objectives: ['Choose the right joining word', 'Punctuate joined sentences'], skill: 'grammar', words: ['conjunction', 'because', 'so'] }, [
+      note(
+        'Joining words',
+        `A **conjunction** joins two ideas.\n\n| Word | Job | Example |\n|---|---|---|\n| **and** | adds | I like tennis **and** I like cricket. |\n| **but** | contrasts | I like tennis, **but** I am not very good. |\n| **or** | gives a choice | Shall we walk **or** take the bus? |\n| **so** | gives a result | It was raining, **so** we stayed in. |\n| **because** | gives a reason | We stayed in **because** it was raining. |\n\nPut a **comma** before *but* and *so* when they join two full sentences.\n\n**Common mistake:** *Because I was tired. I went to bed.* A *because* part cannot stand alone. Say *I went to bed because I was tired.*`,
+      ),
+      cloze('I like tennis, ___ I am not very good at it.', 'but', ['but', 'so', 'because']),
+      cloze('It was raining, ___ we stayed inside.', 'so', ['so', 'because', 'or']),
+      cloze('We stayed inside ___ it was raining.', 'because', ['so', 'because', 'but']),
+      cloze('Would you like tea ___ coffee?', 'or', ['or', 'and', 'so']),
+      cloze('She plays the piano ___ she sings in the choir.', 'and', ['and', 'but', 'or']),
+      mc('Which sentence is correct?', ['I was tired. Because I stayed up late.', 'I was tired because I stayed up late.', 'I was tired, because. I stayed up late.'], 1),
+      mc('Which sentence joins the ideas best? "He studied hard. He passed the exam."', ['He studied hard, so he passed the exam.', 'He studied hard, but he passed the exam.', 'He studied hard, or he passed the exam.'], 0),
+      es('I wanted to go out but it was too cold.', 4, 'out,', 'Put a comma before "but" when it joins two full sentences.'),
+      so(['I', 'was', 'late', 'because', 'the', 'bus', 'broke', 'down']),
+      so(['It', 'was', 'sunny,', 'so', 'we', 'went', 'to', 'the', 'beach']),
+    ]),
+    lesson({ title: 'Although, while, however, therefore', objectives: ['Show contrast with although and however', 'Show result with therefore'], skill: 'grammar', words: ['although', 'however', 'therefore', 'whereas'] }, [
+      note(
+        'Contrast and result',
+        `| Word | Meaning | Example |\n|---|---|---|\n| **although** | in spite of | **Although** it was cold, we swam. |\n| **while / whereas** | contrast between two things | Ravi loves maths, **whereas** Tia prefers art. |\n| **however** | starts a new sentence, contrast | It was cold. **However**, we swam. |\n| **therefore** | result | The bus was late. **Therefore**, we missed the start. |\n\nNever use **although** and **but** together: *Although it was cold, but we swam* is wrong.\n\nPut a **comma** after *However* and *Therefore* at the start of a sentence.`,
+      ),
+      cloze('___ it was cold, we went for a swim.', 'Although', ['Although', 'Because', 'So']),
+      cloze('Ravi loves maths, ___ Tia prefers art.', 'whereas', ['whereas', 'so', 'because']),
+      cloze('The bus was late. ___, we missed the start of the film.', 'Therefore', ['Therefore', 'Although', 'Or']),
+      cloze('I enjoyed the film. ___, the ending was sad.', 'However', ['However', 'Because', 'And']),
+      es('Although it was late, but we kept playing.', 4, 'remove "but"', 'Do not use "although" and "but" in the same sentence.'),
+      mc('Which sentence is correct?', ['Although I was tired, I finished my homework.', 'Although I was tired, but I finished my homework.', 'Although I was tired so I finished my homework.'], 0),
+      mc('Which linking word shows a result?', ['therefore', 'although', 'whereas', 'however'], 0),
+      so(['Although', 'it', 'rained,', 'we', 'enjoyed', 'the', 'match']),
+      dictation('However, the second half was much better.'),
+      say('Although I was nervous, I enjoyed the presentation.'),
+    ]),
+    lesson({ title: 'Sequencing words', objectives: ['Order events with first, next, after that and finally'], skill: 'listening', words: ['first', 'next', 'after that', 'finally'] }, [
+      cloze('___, mix the flour and the eggs.', 'First', ['First', 'Finally', 'However']),
+      cloze('Mix the flour and eggs. ___, add the milk slowly.', 'Next', ['Next', 'Although', 'Because']),
+      cloze('___, put the pancake on a plate and enjoy it.', 'Finally', ['Finally', 'First', 'But']),
+      cloze('We packed the bags. ___ that, we locked the door.', 'After', ['After', 'Before', 'During']),
+      mc('Which word shows the last step?', ['finally', 'first', 'next', 'meanwhile'], 0),
+      so(['First,', 'we', 'booked', 'the', 'tickets;', 'then,', 'we', 'packed']),
+      es('We went to the cinema. Then, After that we had pizza.', 6, 'remove "After that"', 'Use one sequencing word, not two together.'),
+      listening(
+        [
+          { speaker: 'Nina', text: 'Here is how I make my favourite smoothie. First, I peel a banana and cut it into pieces.' },
+          { speaker: 'Nina', text: 'Next, I put the banana in the blender with a cup of milk and some strawberries.' },
+          { speaker: 'Nina', text: 'After that, I blend everything for one minute. Finally, I pour it into a tall glass and add ice.' },
+        ],
+        [
+          q('What does Nina do first?', 'Peels and cuts a banana', ['Adds ice', 'Blends the milk', 'Washes the glass'], 0),
+          q('What does she add with the milk?', 'Strawberries', ['Chocolate', 'Peanuts', 'Oranges'], 0),
+          q('What is the last step?', 'Pouring it into a glass and adding ice', ['Blending for one minute', 'Peeling the banana', 'Buying fruit'], 0),
+        ],
+      ),
+      dictation('First we revised, then we took the test.'),
+      reading('A Rainy Day', 'On Saturday, Kabir wanted to play cricket, but it was raining. Therefore, he phoned his friends and invited them home. First, they built a fort from blankets. Then they played a board game, and after that they watched a funny film. Although the rain did not stop until evening, nobody felt bored. Finally, Kabir\'s mum made hot chocolate for everyone.', [
+        q('Why did Kabir invite his friends home?', 'It was raining', ['He was ill', 'He lost his bat', 'It was his birthday'], 0),
+        q('What did they do after the board game?', 'They watched a film', ['They built a fort', 'They played cricket', 'They drank hot chocolate'], 0),
+        q('What happened at the end?', 'Kabir\'s mum made hot chocolate', ['The rain stopped', 'The friends went home', 'They played outside'], 0),
+      ]),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U8 Synonyms 2 & antonyms 2
+const u8 = unit(
+  {
+    title: 'Stronger words and more opposites',
+    description: 'Replace said and other plain words with stronger ones, and make opposites with im-, in-, ir- and il-.',
+    objectives: ['Use alternatives to said, good and bad', 'Choose strong adjectives and verbs', 'Make antonyms with im-, in-, ir- and il-'],
+    imageId: 'book',
+  },
+  [
+    lesson({ title: 'Alternatives to "said"', objectives: ['Choose a stronger speech verb'], skill: 'vocabulary', words: ['whispered', 'shouted', 'replied', 'exclaimed', 'murmured', 'explained'] }, [
+      note(
+        'Better speech verbs',
+        `The word **said** is fine, but a stronger verb shows **how** someone spoke.\n\n| Verb | Meaning |\n|---|---|\n| whispered, murmured | spoke very quietly |\n| shouted, yelled | spoke very loudly |\n| replied, answered | spoke in response |\n| exclaimed | said something suddenly with strong feeling |\n| explained | said something to help someone understand |\n| complained | said that something was wrong |\n\nDo not change every *said*. Use stronger verbs where they add meaning.`,
+      ),
+      syn([['said loudly', 'shouted'], ['said quietly', 'whispered'], ['said in answer', 'replied'], ['said suddenly with surprise', 'exclaimed']]),
+      syn([['said clearly to help', 'explained'], ['said unhappily', 'complained'], ['said very softly', 'murmured'], ['asked', 'enquired']]),
+      cloze('"Be quiet, the baby is asleep," the nurse ___.', 'whispered', ['whispered', 'shouted', 'sang']),
+      cloze('"Goal!" the fans ___ as the ball hit the net.', 'shouted', ['murmured', 'shouted', 'whispered']),
+      cloze('"What a lovely surprise!" she ___.', 'exclaimed', ['exclaimed', 'explained', 'complained']),
+      cloze('"It is too cold in here," Ben ___.', 'complained', ['complained', 'replied', 'whispered']),
+      mc('Which verb fits? "I do not understand," said Mia. The teacher ___ the rule again.', ['explained', 'shouted', 'complained', 'whispered'], 0),
+      mc('Which word means "spoke in response"?', ['replied', 'murmured', 'yelled', 'exclaimed'], 0),
+      so(['"Come', 'here,"', 'she', 'whispered']),
+      dictation('"Please sit down," the teacher replied calmly.'),
+    ]),
+    lesson({ title: 'Stronger describing words', objectives: ['Replace good, bad, nice and big with stronger words'], skill: 'vocabulary', words: ['excellent', 'terrible', 'delicious', 'exhausted', 'fascinating', 'terrified'] }, [
+      syn([['good', 'excellent'], ['bad', 'terrible'], ['nice', 'pleasant'], ['tired', 'exhausted']]),
+      syn([['interesting', 'fascinating'], ['scared', 'terrified'], ['tasty', 'delicious'], ['sad', 'miserable'], ['happy', 'delighted']]),
+      syn([['walk', 'stroll'], ['look', 'stare'], ['run', 'sprint'], ['eat', 'devour']]),
+      mc('Which word is stronger than "very big"?', ['enormous', 'large', 'medium', 'tall'], 0),
+      mc('Which word is stronger than "very tired"?', ['exhausted', 'sleepy', 'slow', 'bored'], 0),
+      cloze('The pasta was absolutely ___. I had two bowls!', 'delicious', ['delicious', 'tasteless', 'tiny']),
+      cloze('After the marathon, she was ___.', 'exhausted', ['exhausted', 'fascinating', 'delighted']),
+      cloze('The documentary about space was ___.', 'fascinating', ['fascinating', 'terrified', 'miserable']),
+      es('The weather was very terrible.', 3, 'absolutely', 'Terrible is already strong, so it cannot take "very". Say "absolutely terrible" or just "terrible".'),
+      so(['We', 'had', 'an', 'excellent', 'time', 'at', 'the', 'fair']),
+      say('The view from the mountain was absolutely fantastic.'),
+    ]),
+    lesson({ title: 'Opposites with im-, in-, ir- and il-', objectives: ['Choose the correct negative prefix'], skill: 'vocabulary', words: ['impossible', 'incorrect', 'irregular', 'illegal', 'impatient', 'invisible'] }, [
+      note(
+        'More negative prefixes',
+        `Besides **un-** and **dis-**, English has other prefixes that mean "not".\n\n| Prefix | Use | Examples |\n|---|---|---|\n| **im-** | before m or p | impossible, impolite, immature |\n| **in-** | many adjectives | incorrect, invisible, inactive |\n| **ir-** | before r | irregular, irresponsible, irrelevant |\n| **il-** | before l | illegal, illogical |\n\nThere is no rule for every word, so learn each pair. Use a dictionary when you are not sure.`,
+      ),
+      ant([['possible', 'impossible'], ['polite', 'impolite'], ['patient', 'impatient'], ['perfect', 'imperfect']]),
+      ant([['correct', 'incorrect'], ['visible', 'invisible'], ['active', 'inactive'], ['complete', 'incomplete'], ['formal', 'informal']]),
+      ant([['regular', 'irregular'], ['responsible', 'irresponsible'], ['legal', 'illegal'], ['logical', 'illogical']]),
+      cloze('It is ___ to finish this project in one hour.', 'impossible', ['impossible', 'unpossible', 'inpossible']),
+      cloze('Your answer is ___. Please check it again.', 'incorrect', ['incorrect', 'imcorrect', 'uncorrect']),
+      cloze('It is ___ to ride a bike at night without lights.', 'irresponsible', ['irresponsible', 'unresponsible', 'inresponsible']),
+      mc('Which word is spelled correctly?', ['impolite', 'inpolite', 'unpolite'], 0),
+      mc('What is the opposite of "legal"?', ['illegal', 'unlegal', 'inlegal', 'dislegal'], 0),
+      es('He was very inpatient and kept checking the time.', 3, 'impatient', 'Use im- before the letter p: impatient.'),
+      dictation('It was an irregular verb, so my answer was incorrect.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U9 Commas, apostrophes, speech marks
+const u9 = unit(
+  {
+    title: 'Commas, apostrophes and speech marks',
+    description: 'Use commas in lists and after openers, apostrophes for missing letters and belonging, and speech marks for dialogue.',
+    objectives: ['Use commas in lists, after openers and before joining words', 'Use apostrophes for contractions and possession', 'Punctuate direct speech'],
+    imageId: 'book',
+  },
+  [
+    lesson({ title: 'Commas', objectives: ['Use commas in lists, after openers and when addressing someone'], skill: 'grammar', words: ['comma', 'list'] }, [
+      note(
+        'Commas',
+        `Use a **comma**:\n\n- **in a list**: *I bought apples, bananas and grapes.* (no comma before *and* in a short list)\n- **after an opener**: *In the morning, we went for a run. However, it rained.*\n- **before but, so, or** when they join two full sentences: *I was tired, but I kept going.*\n- **to address someone**: *Thank you, Mia.*\n\n**Common mistake:** joining two sentences with only a comma: *I was tired, I went to bed.* Add a joining word: *I was tired, so I went to bed.*`,
+      ),
+      mc('Which sentence is punctuated correctly?', ['We bought apples, bananas and grapes.', 'We bought, apples bananas and grapes.', 'We bought apples bananas, and, grapes.'], 0),
+      mc('Which sentence is correct?', ['In the morning, we went for a run.', 'In the morning we, went for a run.', 'In, the morning we went for a run.'], 0),
+      mc('Which sentence is correct?', ['I was tired, but I kept going.', 'I was tired but, I kept going.', 'I was, tired but I kept going.'], 0),
+      es('In the evening we watched a film.', 2, 'evening,', 'Put a comma after an opening phrase.'),
+      es('However the match was cancelled.', 0, 'However,', 'Put a comma after a linking word at the start.'),
+      es('Thank you Mia for the lovely gift.', 1, 'you,', 'Put a comma before the name of the person you are speaking to.'),
+      es('I was late, I missed the bus.', 2, 'late, so', 'Two full sentences need a joining word after the comma: "late, so I missed the bus".'),
+      so(['After', 'school,', 'we', 'played', 'cricket', 'and', 'football']),
+      cloze('She packed a towel, a book, ___ a bottle of water.', 'and', ['and', 'but', 'so']),
+      dictation('Meera, Dev and Sam are in the same team.'),
+    ]),
+    lesson({ title: 'Apostrophes', objectives: ['Use apostrophes in contractions and to show belonging', 'Avoid apostrophes in plurals'], skill: 'grammar', words: ['apostrophe', 'contraction', 'possession'] }, [
+      note(
+        'Apostrophes',
+        `An **apostrophe** (') has two jobs.\n\n**1. Missing letters (contractions):** *do not → don't, it is → it's, they are → they're, I will → I'll.*\n\n**2. Belonging (possession):**\n- singular noun: add **'s**: *the girl's bag, James's phone*\n- plural noun ending in s: add **'** only: *the girls' bags*\n- irregular plural: add 's: *the children's toys*\n\n**Never** use an apostrophe to make a plural: *two dogs* (not *dog's*).\n\n**its / it's:** *It's* = it is. *Its* shows belonging and has no apostrophe.`,
+      ),
+      mc('Which is correct?', ['The dog wagged it\'s tail.', 'The dog wagged its tail.', 'The dog wagged its\' tail.'], 1),
+      mc('Which sentence shows that the bags belong to several girls?', ['The girl\'s bags are heavy.', 'The girls\' bags are heavy.', 'The girls bags\' are heavy.'], 1),
+      mc('Which is the contraction of "they are"?', ['they\'re', 'their', 'there\'s', 'theyr\'e'], 0),
+      cloze('The ___ toys are in the box. (the toys of the children)', 'children\'s', ['children\'s', 'childrens\'', 'childrens']),
+      cloze('My ___ phone is new. (the phone of my brother)', 'brother\'s', ['brother\'s', 'brothers', 'brothers\'']),
+      es('We bought two apple\'s at the market.', 3, 'apples', 'Do not use an apostrophe to make a plural.'),
+      es('I dont know the answer.', 1, 'don\'t', 'Use an apostrophe for the missing o.'),
+      es('Its a beautiful day today.', 0, 'It\'s', '"It\'s" is short for "it is".'),
+      so(['My', 'sister\'s', 'bike', 'is', 'in', 'the', 'garage']),
+      dictation('They\'re bringing their friends\' books to the party.'),
+      say('It\'s the teacher\'s birthday today.'),
+    ]),
+    lesson({ title: 'Speech marks', objectives: ['Punctuate direct speech with speech marks and commas'], skill: 'reading', words: ['speech marks', 'dialogue', 'direct speech'] }, [
+      note(
+        'Speech marks',
+        `Use **speech marks** (" ") around the exact words someone says.\n\n- Start the spoken words with a **capital letter**.\n- Put the punctuation **inside** the speech marks.\n- Use a **comma** between the spoken words and *said*.\n\n*Mia said, "I am hungry."*\n*"I am hungry," said Mia.*\n*"Are you coming?" asked Ben.* (the question mark replaces the comma)\n\nStart a **new line** each time a different person speaks.`,
+      ),
+      mc('Which sentence is punctuated correctly?', ['Mia said, "I am hungry."', 'Mia said "I am hungry".', 'Mia said, "i am hungry."'], 0),
+      mc('Which sentence is punctuated correctly?', ['"Are you coming?" asked Ben.', '"Are you coming," asked Ben.', '"Are you coming?", asked Ben.'], 0),
+      mc('Which part goes inside the speech marks?', ['The exact words spoken', 'The name of the speaker', 'The word "said"'], 0),
+      es('"I am tired" said Tom.', 2, 'tired,"', 'Put a comma inside the speech marks before "said".'),
+      es('Ria said, "let us go home."', 2, '"Let', 'Spoken words that start a sentence need a capital letter.'),
+      so(['"Where', 'is', 'my', 'bag?"', 'asked', 'Leo']),
+      cloze('"We won the match!" the captain ___.', 'exclaimed', ['exclaimed', 'whispered', 'asked']),
+      reading('The Lost Bag', 'After school, Leo looked everywhere for his bag. "Where is my bag?" he asked his friend Sam. "I think you left it in the canteen," replied Sam. Leo ran to the canteen and found the bag under a table. "Thank you!" he exclaimed, hugging it tightly. "You are welcome," said Sam, "but please remember it next time."', [
+        q('Where did Leo find his bag?', 'Under a table in the canteen', ['In the library', 'In the classroom', 'At home'], 0),
+        q('What did Sam reply when Leo asked about his bag?', 'He thought Leo left it in the canteen', ['He said he had it', 'He told Leo to buy a new one', 'He did not answer'], 0),
+        q('Which verb shows that Leo was very happy?', 'exclaimed', ['asked', 'replied', 'said'], 1),
+      ]),
+      dictation('"Please close the door," said the teacher.'),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- U10 Writing: narrative & descriptive paragraphs
+const u10 = unit(
+  {
+    title: 'Writing: narrative and descriptive paragraphs',
+    description: 'Tell a short story and describe a place so well that your reader can see it.',
+    objectives: ['Plan a story with a beginning, a problem and an ending', 'Use the senses to describe a place', 'Use past tenses, linking words and strong vocabulary in your writing'],
+    kind: 'writing',
+    imageId: 'book',
+  },
+  [
+    lesson({ title: 'Narrative writing', objectives: ['Understand the structure of a short story', 'Use past tenses and sequencing words'], skill: 'writing', kind: 'learn', words: ['narrative', 'setting', 'character', 'problem', 'ending'] }, [
+      note(
+        'How a short story works',
+        `A **narrative** tells a story. Even a short one has four parts:\n\n1. **Opening**: who, where and when. *One rainy Monday, Aarav was walking to school.*\n2. **Problem**: something goes wrong. *Suddenly, he realised he had lost his bus pass.*\n3. **Action**: what the character does. *He searched his bag, then ran back to the corner shop.*\n4. **Ending**: how it ends. *Finally, the shopkeeper handed it to him with a smile.*\n\nUse the **past simple** for the main events and the **past continuous** for the background. Use sequencing words (*first, then, suddenly, finally*) and add feelings and small details.`,
+      ),
+      mc('Which sentence is a good story opening?', ['One foggy morning, Zoya was cycling to the lake.', 'I like stories.', 'The end.', 'In conclusion, cycling is healthy.'], 0),
+      mc('Which sentence introduces the problem?', ['Suddenly, the lights went out.', 'It was a sunny day.', 'Everyone went home happy.', 'My name is Dev.'], 0),
+      mc('Which word is best for a sudden event?', ['Suddenly', 'Usually', 'Finally', 'Always'], 0),
+      cloze('The wind was blowing hard when the door ___ open.', 'burst', ['burst', 'bursts', 'was bursting']),
+      cloze('___, the shopkeeper handed him the pass with a smile.', 'Finally', ['Finally', 'First', 'Although']),
+      es('Yesterday I am walking to school when I saw a fox.', 2, 'was', 'Use the past continuous "was walking" for the action in progress.'),
+      es('She opened the box and finds a tiny key.', 5, 'found', 'Keep the same tense: the story is in the past simple.'),
+      so(['Suddenly,', 'a', 'loud', 'noise', 'came', 'from', 'the', 'attic']),
+      reading('The Missing Medal', 'On the morning of the school sports day, Arjun could not find his running medal. He searched his room, his bag and the garden. Then he heard barking. His puppy was sitting under the sofa, chewing the ribbon! Arjun laughed and carefully took the medal back. That afternoon, he wore it, a little wet, but proud.', [
+        q('What was the problem in the story?', 'Arjun could not find his medal', ['Arjun lost the race', 'His puppy was ill', 'He forgot his shoes'], 0),
+        q('Where was the medal?', 'Under the sofa with the puppy', ['In the garden', 'In his bag', 'At school'], 0),
+        q('How did Arjun feel at the end?', 'Proud', ['Angry', 'Frightened', 'Bored'], 0),
+      ]),
+    ]),
+    lesson({ title: 'Descriptive writing', objectives: ['Use the five senses and strong adjectives', 'Write a paragraph that describes a place'], skill: 'writing', words: ['sight', 'sound', 'smell', 'vivid', 'atmosphere'] }, [
+      note(
+        'Describing a place',
+        `A **descriptive** paragraph helps the reader see, hear, smell, taste and feel a place.\n\n1. **Topic sentence**: name the place and give an overall feeling. *The night market is the liveliest place in my town.*\n2. **Senses**: *the smell of fried snacks, the sound of music, the bright lights.*\n3. **Strong words**: replace *nice* and *big* with *cosy*, *crowded*, *enormous*, *dazzling*.\n4. **Closing sentence**: say how the place makes you feel.\n\nUse the **present simple** to describe a place as it is now.`,
+      ),
+      mc('Which sentence uses the sense of smell?', ['The air smelled of fresh bread and cinnamon.', 'The bakery was big.', 'I went to the bakery.', 'There were five loaves.'], 0),
+      mc('Which sentence is the most vivid?', ['The beach was dazzling in the afternoon sun.', 'The beach was nice.', 'The beach was good.', 'There was a beach.'], 0),
+      syn([['crowded', 'packed'], ['cosy', 'snug'], ['dazzling', 'brilliant'], ['silent', 'noiseless']]),
+      cloze('The market is full of ___ colours and loud music.', 'vivid', ['vivid', 'vague', 'dull']),
+      cloze('The old library is quiet and ___, with soft chairs and warm lamps.', 'cosy', ['cosy', 'crowded', 'dazzling']),
+      es('The beach is very nice and the sea is very nice.', 4, 'lovely', 'Avoid repeating "very nice". Use stronger, more specific words.'),
+      guidedWriting({
+        prompt: 'Describe a place you know well, such as a park, a market or your bedroom. Use at least two of the five senses and finish with how the place makes you feel.',
+        starters: ['The first thing you notice is ...', 'You can hear ...', 'The air smells of ...', 'It makes me feel ...'],
+        targetWords: ['cosy', 'crowded'],
+        minWords: 50,
+        maxWords: 100,
+        modelAnswer: 'My grandmother\'s kitchen is the cosiest room in our house. The first thing you notice is the smell of warm bread and sweet spices. You can hear the kettle whistling and the radio playing old songs. The walls are painted bright yellow, and the wooden table is covered with colourful cups. On Sundays, the room is crowded with cousins, aunts and uncles, but it never feels too noisy. It makes me feel safe and happy.',
+        checklist: ['I named the place in the first sentence.', 'I used at least two senses.', 'I replaced weak words such as nice and big with stronger ones.', 'I used the present simple.', 'I finished with how the place makes me feel.'],
+      }),
+      dictation('The air smelled of rain and fresh bread.'),
+    ]),
+    lesson({ title: 'Write a story paragraph', objectives: ['Write a narrative paragraph with an opening, a problem and an ending'], skill: 'writing', words: ['suddenly', 'finally', 'realised'] }, [
+      mc('What should a story paragraph have?', ['An opening, a problem and an ending', 'Only a list of facts', 'Only dialogue', 'Only descriptions'], 0),
+      mc('Which tense is best for the main events of a story?', ['past simple', 'present simple', 'future will', 'present perfect'], 0),
+      cloze('We were walking home ___ we heard a strange sound.', 'when', ['when', 'while', 'during']),
+      cloze('I felt ___ when I realised I had left my phone on the bus. (very scared)', 'terrified', ['terrified', 'delighted', 'relaxed']),
+      es('He open the door and see a huge dog.', 1, 'opened', 'Use the past simple for events in a story.'),
+      guidedWriting({
+        prompt: 'Write a short story paragraph about a day when something went wrong, for example losing something or missing a bus. Include an opening, a problem and an ending.',
+        starters: ['One windy morning, ...', 'Suddenly, ...', 'First, I ...', 'In the end, ...'],
+        targetWords: ['suddenly', 'finally'],
+        minWords: 55,
+        maxWords: 110,
+        modelAnswer: 'One windy morning, I was running to the bus stop when I realised that I had forgotten my school bag. I felt terrified because my science project was inside it. Suddenly, I saw my neighbour waving from his window. He was holding my bag! First, I thanked him loudly, and then I raced to the bus stop. Finally, I jumped onto the bus just before the doors closed, and I was out of breath but very relieved.',
+        checklist: ['My story has an opening, a problem and an ending.', 'I used the past simple and the past continuous.', 'I used sequencing words such as suddenly, first and finally.', 'I described how I felt.', 'I checked my punctuation.'],
+      }),
+      cloze('We ran to the station, ___ the train had already left.', 'but', ['but', 'so', 'because']),
+      dictation('Suddenly, I realised that I was not alone.'),
+      essay({
+        genre: 'narrative',
+        register: 'informal',
+        prompt: 'Write a short story about a time you helped someone or someone helped you. Say what happened at the beginning, what the problem was and how the story ended.',
+        minWords: 90,
+        maxWords: 160,
+        paragraphs: [1, 3],
+        targetVocab: ['suddenly', 'finally'],
+        expectedTense: 'past_simple',
+        planTips: ['Decide who is in the story, and where and when it happens.', 'Choose one clear problem.', 'Write three or four events in order.', 'Finish with how everyone felt at the end.'],
+        modelAnswer: 'Last winter, I was waiting for my bus after football practice when I noticed an old lady standing by the road. She was holding two heavy bags, and she looked very tired. I asked her if she needed help, and she smiled gratefully.\n\nFirst, I carried her bags to the bus stop. Then we sat together on the bench and talked about her garden. Suddenly, I realised that my own bus had left without me, so I felt a little worried.\n\nFinally, the old lady\'s grandson arrived in a car and offered me a lift home. He thanked me for helping her, and I was delighted. That evening, I understood that a small act of kindness can make a whole day better.',
+        checklist: ['My story has an opening, a problem and an ending.', 'I used the past simple for the main events.', 'I used linking words such as first, then, suddenly and finally.', 'I described feelings as well as actions.', 'I checked capital letters, full stops and spelling.'],
+      }),
+    ]),
+    lesson({ title: 'Write a description', objectives: ['Write a descriptive paragraph using the senses'], skill: 'writing', words: ['atmosphere', 'crowded', 'breathtaking'] }, [
+      mc('Which is a better detail for a description of a beach?', ['Warm sand slipped between my toes.', 'The beach was good.', 'There was a beach.', 'I went there.'], 0),
+      mc('Which sentence is a good closing sentence for a description?', ['Whenever I am there, I feel completely relaxed.', 'The end.', 'There are trees.', 'It has a name.'], 0),
+      ant([['crowded', 'deserted'], ['noisy', 'peaceful'], ['dazzling', 'dull'], ['cosy', 'chilly']]),
+      cloze('From the top of the hill, the view was ___.', 'breathtaking', ['breathtaking', 'dull', 'invisible']),
+      es('The cafe is very crowd on weekends.', 4, 'crowded', 'The adjective is "crowded".'),
+      essay({
+        genre: 'descriptive',
+        register: 'neutral',
+        prompt: 'Describe your favourite place to relax. Use your senses to help the reader picture it, and explain how it makes you feel.',
+        minWords: 90,
+        maxWords: 160,
+        paragraphs: [1, 3],
+        targetVocab: ['peaceful', 'colourful'],
+        expectedTense: 'present_simple',
+        planTips: ['Choose one place and imagine standing in it.', 'Write down two things you can see, one sound and one smell.', 'Replace weak words like nice and big with stronger ones.', 'End with the feeling the place gives you.'],
+        modelAnswer: 'My favourite place to relax is the rooftop garden at my uncle\'s house. It is the most peaceful corner of our busy city, and I always feel calm when I climb the narrow stairs.\n\nThe first thing you notice is the colourful flowers in old tin pots. Red, yellow and purple petals shine in the evening light, and the air smells of jasmine and damp earth. From the edge of the roof, you can see the rooftops stretching towards the sea. Below, the traffic hums softly, but up here it sounds distant, like a quiet song.\n\nWhen I sit on the wooden bench with a cup of tea, my worries disappear. That is why this garden is my favourite place in the whole world.',
+        checklist: ['I named the place in my first sentence.', 'I used at least three senses.', 'I used strong, specific adjectives.', 'I wrote in the present simple.', 'I finished by explaining how the place makes me feel.'],
+      }),
+      dictation('The beach was almost deserted in the early morning.'),
+      say('From the top of the hill, the view was breathtaking.'),
+      mc('Which sentence is the most vivid?', ['Golden light spilled across the quiet harbour.', 'The harbour was nice.', 'There is a harbour.', 'I like the harbour.'], 0),
+    ]),
+  ],
+);
+
+// ---------------------------------------------------------------- level
+export const level: Level = buildLevel(
+  'en-teen',
+  {
+    code: 'T2',
+    cefr: 'B1',
+    title: 'Builder',
+    description: 'Past tenses, future forms, prepositions of time and movement, comparisons, linking words, punctuation and your first stories and descriptions.',
+    canDo: [
+      'I can tell a story about the past with the past simple and past continuous.',
+      'I can talk about plans and predictions with will, going to and the present continuous.',
+      'I can compare people and things and join ideas with linking words.',
+      'I can punctuate commas, apostrophes and speech marks.',
+      'I can write a short narrative and a descriptive paragraph.',
+    ],
+    status: 'available',
+  },
+  [u1, u2, u3, u4, u5, u6, u7, u8, u9, u10],
+);
+
+const g = (word: string, pos: GlossaryEntry['pos'], meaning: string, example: string, synonyms?: string[], antonyms?: string[]): GlossaryEntry => ({
+  word,
+  pos,
+  meaning,
+  example,
+  ...(synonyms ? { synonyms } : {}),
+  ...(antonyms ? { antonyms } : {}),
 });
 
 /** Glossary entries for words taught in this level. */
-export const glossary: GlossaryEntry[] = [];
+export const glossary: GlossaryEntry[] = [
+  g('whisper', 'verb', 'to speak very quietly', 'She whispered the answer to me.', ['murmur'], ['shout']),
+  g('shout', 'verb', 'to speak very loudly', 'The fans shouted when the team scored.', ['yell'], ['whisper']),
+  g('reply', 'verb', 'to say something in answer', 'He replied that he was busy.', ['answer']),
+  g('exclaim', 'verb', 'to say something suddenly because you are surprised or excited', '"What a surprise!" she exclaimed.'),
+  g('explain', 'verb', 'to make something clear so that someone understands', 'The teacher explained the rule again.', ['clarify']),
+  g('complain', 'verb', 'to say that something is wrong', 'He complained that the room was cold.', ['grumble']),
+  g('excellent', 'adjective', 'extremely good', 'You did an excellent job.', ['outstanding', 'superb'], ['terrible']),
+  g('terrible', 'adjective', 'very bad', 'The weather was terrible.', ['awful', 'dreadful'], ['excellent']),
+  g('exhausted', 'adjective', 'extremely tired', 'After the marathon, she was exhausted.', ['worn out'], ['energetic']),
+  g('fascinating', 'adjective', 'extremely interesting', 'The documentary was fascinating.', ['gripping'], ['boring']),
+  g('terrified', 'adjective', 'extremely afraid', 'I was terrified of the thunder.', ['petrified'], ['calm']),
+  g('delicious', 'adjective', 'tasting very good', 'The pasta was delicious.', ['tasty'], ['disgusting']),
+  g('miserable', 'adjective', 'very unhappy', 'He felt miserable after losing the match.', ['wretched'], ['delighted']),
+  g('delighted', 'adjective', 'very happy', 'I was delighted to win the prize.', ['thrilled'], ['miserable']),
+  g('stroll', 'verb', 'to walk in a slow, relaxed way', 'We strolled along the beach.', ['wander']),
+  g('sprint', 'verb', 'to run very fast for a short distance', 'She sprinted to catch the bus.', ['dash']),
+  g('impossible', 'adjective', 'not able to happen', 'It is impossible to finish in one hour.', undefined, ['possible']),
+  g('impolite', 'adjective', 'not showing good manners', 'It is impolite to interrupt.', ['rude'], ['polite']),
+  g('impatient', 'adjective', 'not willing to wait calmly', 'He was impatient and kept checking the time.', undefined, ['patient']),
+  g('incorrect', 'adjective', 'not right', 'Your answer is incorrect.', ['wrong'], ['correct']),
+  g('invisible', 'adjective', 'impossible to see', 'The stars are invisible in the city.', undefined, ['visible']),
+  g('irregular', 'adjective', 'not following the usual pattern', '"Go" is an irregular verb.', undefined, ['regular']),
+  g('irresponsible', 'adjective', 'not thinking about the effects of your actions', 'It is irresponsible to ride without lights.', undefined, ['responsible']),
+  g('illegal', 'adjective', 'against the law', 'It is illegal to drive without a licence.', undefined, ['legal']),
+  g('crowded', 'adjective', 'full of people', 'The market is crowded on Sundays.', ['packed'], ['deserted']),
+  g('deserted', 'adjective', 'with no people in it', 'The beach was deserted at dawn.', ['empty'], ['crowded']),
+  g('peaceful', 'adjective', 'quiet and calm', 'The garden is peaceful in the morning.', ['calm'], ['noisy']),
+  g('cosy', 'adjective', 'warm, comfortable and safe', 'The cosy room had soft chairs.', ['snug'], ['chilly']),
+  g('dazzling', 'adjective', 'so bright that it is hard to look at', 'The dazzling sun reflected off the sea.', ['brilliant'], ['dull']),
+  g('breathtaking', 'adjective', 'so beautiful that it surprises you', 'The view from the top was breathtaking.', ['stunning']),
+  g('vivid', 'adjective', 'very bright or clear', 'She painted a vivid picture of the market.', ['bright'], ['dull']),
+  g('suddenly', 'adverb', 'quickly and without warning', 'Suddenly, the lights went out.', ['all at once']),
+  g('finally', 'adverb', 'at the end, after a long time', 'Finally, the bus arrived.', ['at last']),
+  g('although', 'conjunction', 'in spite of the fact that', 'Although it was cold, we swam.', ['though']),
+  g('however', 'adverb', 'used to show a contrast with what you just said', 'I like pizza. However, I do not like cheese.', ['nevertheless']),
+  g('therefore', 'adverb', 'as a result', 'The bus was late. Therefore, we missed the start.', ['so', 'consequently']),
+  g('whereas', 'conjunction', 'used to compare two different things', 'Ravi loves maths, whereas Tia prefers art.', ['while']),
+  g('arrangement', 'noun', 'a plan that you have made with other people', 'We have an arrangement to meet at six.', ['plan']),
+  g('narrative', 'noun', 'a story or an account of events', 'Her narrative about the trip was exciting.', ['story']),
+];

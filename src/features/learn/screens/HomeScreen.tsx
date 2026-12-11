@@ -1,0 +1,159 @@
+import React from 'react';
+import { View } from 'react-native';
+import { AppBar, Button, Card, EmptyState, Icon, IconButton, LessonRow, ProgressBar, ProgressRing, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
+import { useActivity, useContinue, useSrs } from '@/state/hooks';
+import { unitCompletion } from '@/core';
+import { t } from '@/i18n/ui.en';
+import { GoalCard, StreakCard } from '../components/GoalCards';
+import { Reveal } from '../components/Reveal';
+import { SkillsStrip } from '../components/SkillsStrip';
+import { HomeSkeleton } from '../components/Skeletons';
+import { copy } from '../copy';
+import { goalRecommendations, weeklyGrammar } from '../logic/recommend';
+import { SKILL_ICON, skillStrip } from '../logic/mastery';
+import { useLearn, useLearnNav } from '../useLearn';
+import { useStartLesson } from '../useStartLesson';
+
+export function HomeScreen() {
+  const theme = useTheme();
+  const { loading, profile, info, progress, streakNow } = useLearn();
+  const nav = useLearnNav();
+  const { start, sheet } = useStartLesson();
+  const act = useActivity();
+  const cont = useContinue();
+  const { cards, getDue } = useSrs();
+
+  const dueCount = getDue(Date.now()).length;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? copy.home.morning : hour < 18 ? copy.home.afternoon : copy.home.evening;
+  const isAdult = profile?.track === 'adult';
+  const recs = React.useMemo(() => (info && isAdult ? goalRecommendations(info.course, progress, profile?.goal, 3) : []), [info, progress, isAdult, profile?.goal]);
+  const grammar = React.useMemo(() => (info && !isAdult ? weeklyGrammar(info.course, progress, 3) : []), [info, progress, isAdult]);
+  const chips = React.useMemo(() => skillStrip(info?.course, act.mastery), [info, act.mastery]);
+
+  const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (
+    <AppBar
+      variant="large"
+      title={profile ? `${greeting}, ${profile.name}` : greeting}
+      subtitle={cont ? `${cont.level.code} · ${cont.level.title}` : undefined}
+      scrollY={scrollY}
+      actions={<IconButton icon="settings" label={t('settings.title')} onPress={nav.settings} />}
+    />
+  );
+
+  if (loading) {
+    return (
+      <Screen appBar={appBar} edges={['top', 'left', 'right']}>
+        <HomeSkeleton />
+      </Screen>
+    );
+  }
+
+  const goalLabel = profile?.goal ? copy.goals[profile.goal] : undefined;
+  let idx = 0;
+
+  return (
+    <Screen appBar={appBar} edges={['top', 'left', 'right']} gap={theme.layout.cardGap}>
+      <Reveal index={idx++}>
+        {cont ? (
+          <Card variant="elevated" tone="primary" padding="lg" style={{ gap: theme.spacing.base }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
+              <ProgressRing value={unitCompletion(cont.unit, progress, cont.level.id)} size={72} label={`${cont.unit.title} progress`}>
+                <Text variant="statSm" color="onPrimaryContainer">{`${Math.round(unitCompletion(cont.unit, progress, cont.level.id) * 100)}%`}</Text>
+              </ProgressRing>
+              <View style={{ flex: 1, gap: theme.spacing.xxs }}>
+                <Text variant="overline" color="onPrimaryContainer">
+                  {cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startOverline : copy.home.continueOverline}
+                </Text>
+                <Text variant="h3" color="onPrimaryContainer" accessibilityRole="header">
+                  {cont.lesson.title}
+                </Text>
+                <Text variant="bodySm" color="onPrimaryContainer">
+                  {`${cont.unit.title} · ${copy.home.lessonOf.replace('{n}', String(cont.lessonNumber)).replace('{total}', String(cont.lessonCount))} · ${cont.lesson.estMinutes} min`}
+                </Text>
+              </View>
+            </View>
+            <Button label={cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startCta : copy.home.continueCta} icon="play" size="lg" fullWidth onPress={() => start(cont.lesson.id)} />
+          </Card>
+        ) : (
+          <Card variant="outlined">
+            <EmptyState icon="trophy" title={copy.home.allDoneTitle} message={copy.home.allDoneBody} actionLabel={copy.home.seeCourse} onAction={nav.course} />
+          </Card>
+        )}
+      </Reveal>
+
+      <Reveal index={idx++} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.layout.cardGap }}>
+        <GoalCard minutes={act.goal.minutes} goal={act.goal.goal} ratio={act.goal.ratio} reached={act.goal.reached} xp={act.today.xp} />
+        <StreakCard days={streakNow} practisedToday={act.today.minutes > 0 || act.today.lessons > 0} />
+      </Reveal>
+
+      {cards.length > 0 ? (
+        <Reveal index={idx++}>
+          <Card
+            onPress={dueCount > 0 ? nav.review : nav.practice}
+            accessibilityLabel={dueCount > 0 ? (dueCount === 1 ? copy.home.reviewOne : copy.home.reviewTitle.replace('{n}', String(dueCount))) : copy.home.reviewNone}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: theme.minTarget + 24 }}
+          >
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: dueCount > 0 ? theme.colors.primaryContainer : theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="cards" size={24} color={dueCount > 0 ? 'onPrimaryContainer' : 'textMuted'} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text variant="title">{dueCount === 0 ? copy.home.reviewNone : dueCount === 1 ? copy.home.reviewOne : copy.home.reviewTitle.replace('{n}', String(dueCount))}</Text>
+              <Text variant="bodySm" color="textMuted">
+                {dueCount > 0 ? copy.home.reviewBody.replace('{m}', String(Math.max(1, Math.round(dueCount * 0.3)))) : copy.home.reviewNoneBody}
+              </Text>
+            </View>
+            <Icon name="chevron" size={22} color="textSubtle" />
+          </Card>
+        </Reveal>
+      ) : null}
+
+      <Reveal index={idx++}>
+        <SectionHeader title={copy.home.skills} subtitle={copy.home.skillsHint} />
+        <SkillsStrip chips={chips} onPress={nav.practice} />
+      </Reveal>
+
+      {isAdult && recs.length > 0 ? (
+        <Reveal index={idx++}>
+          <SectionHeader title={goalLabel ? copy.home.goalPicksFor.replace('{goal}', goalLabel) : copy.home.goalPicks} />
+          <View style={{ gap: theme.spacing.md }}>
+            {recs.map((r) => {
+              const done = r.unit.lessons.filter((l) => progress.completedLessons[l.id]).length;
+              return (
+                <Card
+                  key={r.unit.id}
+                  onPress={() => nav.unit(r.unit.id)}
+                  accessibilityLabel={`${r.unit.title}, level ${r.level.code}. ${r.unlocked ? copy.home.unitProgress.replace('{done}', String(done)).replace('{total}', String(r.unit.lessons.length)) : copy.home.lockedUnit}`}
+                  style={{ gap: theme.spacing.sm }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                    <View style={{ flex: 1 }}>
+                      <Text variant="title">{r.unit.title}</Text>
+                      <Text variant="bodySm" color="textMuted">
+                        {r.unlocked ? copy.home.unitProgress.replace('{done}', String(done)).replace('{total}', String(r.unit.lessons.length)) : copy.home.lockedUnit}
+                      </Text>
+                    </View>
+                    <Chip variant="status" tone={r.goalMatch ? 'primary' : 'neutral'} label={r.level.code} icon={r.unlocked ? undefined : 'lock'} />
+                  </View>
+                  {r.unlocked ? <ProgressBar value={r.completion} height={6} label={`${r.unit.title} progress`} /> : null}
+                </Card>
+              );
+            })}
+          </View>
+        </Reveal>
+      ) : null}
+
+      {!isAdult && grammar.length > 0 ? (
+        <Reveal index={idx++}>
+          <SectionHeader title={copy.home.weekGrammar} subtitle={copy.home.weekGrammarHint} />
+          <View style={{ gap: theme.spacing.sm }}>
+            {grammar.map((g) => (
+              <LessonRow key={g.lesson.id} title={g.lesson.title} skillIcon={SKILL_ICON.grammar} minutes={g.lesson.estMinutes} subtitle={g.unit.title} state="available" onPress={() => start(g.lesson.id)} />
+            ))}
+          </View>
+        </Reveal>
+      ) : null}
+      {sheet}
+    </Screen>
+  );
+}

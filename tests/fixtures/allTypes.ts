@@ -1,0 +1,30 @@
+import type { Exercise } from '../../src/core/content/types';
+
+/** One hand-built exercise of every type (used by the exercise logic tests, independent of the content packs). */
+export const ALL_TYPE_EXERCISES: Exercise[] = [
+  { id: 'x1', type: 'letter_trace', letter: 'T', strokes: ['M 60 60 L 240 60', 'M 150 60 L 150 280'], word: 'tiger', imageId: 'tiger' },
+  { id: 'x2', type: 'picture_match', promptWord: 'cat', audioText: 'cat', options: [{ imageId: 'cat', label: 'cat' }, { imageId: 'dog', label: 'dog' }], answerIndex: 0 },
+  { id: 'x3', type: 'listen_tap', audioText: 'dog', options: [{ imageId: 'cat', label: 'cat' }, { imageId: 'dog', label: 'dog' }], answerIndex: 1 },
+  { id: 'x4', type: 'sound_discrimination', audioText: 'ship', options: ['ship', 'sheep'], answerIndex: 0 },
+  { id: 'x5', type: 'multiple_choice', prompt: 'Which word means the opposite of hot?', options: ['cold', 'warm', 'wet'], answerIndex: 0 },
+  { id: 'x6', type: 'translate_tiles', source: 'I like apples', answer: ['I', 'like', 'apples'], distractors: ['likes'] },
+  { id: 'x7', type: 'cloze', sentenceWithBlank: 'She ___ to school.', answer: 'walks', options: ['walks', 'walk'] },
+  { id: 'x8', type: 'type_answer', prompt: 'Write the plural of child.', acceptedAnswers: ['children'] },
+  { id: 'x9', type: 'conversation_scenario', title: 'At the cafe', turns: [{ speaker: 'npc', text: 'Hello! What would you like?' }, { speaker: 'user', text: '', choices: [{ text: 'A tea, please.', correct: true, feedback: 'Polite and clear.' }, { text: 'Tea.', correct: false, feedback: 'Add please.' }] }] },
+  { id: 'x10', type: 'grammar_note', title: 'Articles', markdown: 'Use **a** before consonant sounds.' },
+  { id: 'x11', type: 'phonics_sound', grapheme: 's', mode: 'pick', options: ['s', 'm', 't'], answerIndex: 0 },
+  { id: 'x12', type: 'speak_word', target: 'moon', acceptAlso: ['m'] },
+  { id: 'x13', type: 'speak_sentence', target: 'I like red apples', audioFirst: true },
+  { id: 'x14', type: 'spell_word', word: 'cat', imageId: 'cat', letters: ['b', 'o'] },
+  { id: 'x15', type: 'synonym_match', pairs: [['big', 'large'], ['quick', 'fast'], ['begin', 'start']], distractors: ['slow'] },
+  { id: 'x16', type: 'antonym_match', pairs: [['hot', 'cold'], ['up', 'down'], ['open', 'close']] },
+  { id: 'x17', type: 'tense_transform', sentence: 'She walks to work.', from: 'present_simple', to: 'past_simple', instruction: 'Rewrite in the past simple.', acceptedAnswers: ['She walked to work.'] },
+  { id: 'x18', type: 'preposition_choice', sentenceWithBlank: 'The book is ___ the table.', options: ['on', 'in', 'at'], answerIndex: 0 },
+  { id: 'x19', type: 'sentence_order', tokens: ['She', 'plays', 'tennis', 'on', 'Sundays'], distractors: ['play'] },
+  { id: 'x20', type: 'error_spotting', tokens: ['He', 'go', 'to', 'school'], errorIndex: 1, correction: 'goes', explanation: 'Use goes with he.' },
+  { id: 'x21', type: 'reading_comprehension', title: 'My day', passage: 'I get up at seven. I eat breakfast.', questions: [{ prompt: 'When does the writer get up?', options: ['At six', 'At seven'], answerIndex: 1 }] },
+  { id: 'x22', type: 'listening_comprehension', script: [{ speaker: 'Ana', text: 'Where is the station?' }, { speaker: 'Tom', text: 'It is next to the bank.' }], questions: [{ prompt: 'Where is the station?', options: ['Next to the bank', 'Behind the shop'], answerIndex: 0 }], transcriptAfter: true },
+  { id: 'x23', type: 'dictation', audioText: 'I have a cat.', acceptedAnswers: ['I have a cat.'] },
+  { id: 'x24', type: 'guided_writing', prompt: 'Write about your day.', starters: ['In the morning I'], minWords: 20, maxWords: 60, modelAnswer: 'In the morning I get up early.', checklist: ['Capital letters'] },
+  { id: 'x25', type: 'essay', genre: 'opinion', register: 'neutral', prompt: 'Should homework be banned?', minWords: 120, maxWords: 200, paragraphs: [3, 5], planTips: ['State your view'], modelAnswer: 'I believe that homework helps.', checklist: ['Clear opinion'] },
+];

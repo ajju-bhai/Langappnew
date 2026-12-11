@@ -1,0 +1,7 @@
+# The dashboard cannot be reached by link without passing the gate first.
+appId: com.wordtrail.app
+---
+- runFlow: kids_onboarding.yaml
+- openLink: wordtrail://kids/parent
+- assertVisible: "For grown-ups"
+- assertNotVisible: "Latest lessons"

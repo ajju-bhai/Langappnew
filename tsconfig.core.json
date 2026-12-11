@@ -27,6 +27,11 @@
     "src/i18n",
     "src/ui/adult/logic",
     "src/ui/kids/traceMath.ts",
+    "src/features/onboarding/logic",
+    "src/features/placement/logic",
+    "src/features/parent/logic",
+    "src/features/kids/stickers.ts",
+    "src/features/kids/logic",
     "tests"
   ]
 }

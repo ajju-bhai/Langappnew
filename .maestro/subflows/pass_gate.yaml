@@ -1,0 +1,22 @@
+# Answers the parent gate that is on screen (reads the question, taps the digits, presses check).
+appId: com.wordtrail.app
+---
+- copyTextFrom:
+    id: "gate-question"
+- runScript: ../scripts/solve_gate.js
+- tapOn:
+    id: "pad-${output.d1}"
+- runFlow:
+    when:
+      true: ${output.d2 !== ''}
+    commands:
+      - tapOn:
+          id: "pad-${output.d2}"
+- runFlow:
+    when:
+      true: ${output.d3 !== ''}
+    commands:
+      - tapOn:
+          id: "pad-${output.d3}"
+- tapOn:
+    id: "pad-submit"

@@ -1,20 +1,25 @@
-# Adult onboarding with a travel goal, then open the first lesson.
+# Adult onboarding with a travel goal. Skips the level quiz and starts from lesson one.
 appId: com.wordtrail.app
 ---
 - clearState
 - launchApp
-- tapOn: "Adult.*"
+- runFlow: subflows/intro_skip.yaml
+- tapOn:
+    id: "who-adult"
 - tapOn: "Continue"
-- tapOn: "English for Adults"
-- tapOn: "Continue"
-- tapOn: "Your name"
+- tapOn:
+    id: "name-input"
 - inputText: "Arjun"
 - hideKeyboard
 - tapOn: "Continue"
-- tapOn: "Travel"
-- tapOn: "Continue"
+- assertVisible: "What do you want English for?"
+- tapOn:
+    id: "goal-travel"
 - tapOn: "15 min"
-- tapOn: "Let's go!"
-- assertVisible: ".*novice.*expert.*"
-- tapOn: "Review"
-- tapOn: "Progress"
+- tapOn: "Continue"
+- assertVisible: "Where do you want to start?"
+- assertVisible: "Find my level"
+- tapOn: "Start from the beginning"
+- extendedWaitUntil:
+    visible: ".*Arjun.*"
+    timeout: 15000

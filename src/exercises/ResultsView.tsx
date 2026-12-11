@@ -1,0 +1,145 @@
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
+import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
+import { AppBar, Banner, Button, Card, Chip, ProgressRing, Screen, Text } from '@/components';
+import { Icon } from '@/icons/Icon';
+import { useTheme } from '@/design/theme';
+import { Confetti } from './Confetti';
+import { useHaptics } from './feedback';
+import { copy } from './copy';
+import { toPercent } from './logic/flow';
+import { PictureById } from './pictures';
+
+export interface ResultAction {
+  label: string;
+  onPress: () => void;
+}
+
+export interface ResultsViewProps {
+  title?: string;
+  /** 0..1 */
+  accuracy: number;
+  stars: number;
+  /** Omit for test-outs. */
+  xp?: number;
+  correct: number;
+  total: number;
+  mistakes: Array<{ id: string; prompt: string; answer: string }>;
+  streak?: number;
+  sticker?: { label: string; imageId: string };
+  /** Pass / fail banner (test-out). */
+  banner?: { tone: 'success' | 'warning'; title: string; message: string };
+  /** Names of units that were marked as done. */
+  unlocked?: string[];
+  celebrate?: boolean;
+  primary: ResultAction;
+  secondary?: ResultAction;
+}
+
+/** Accuracy ring, stars, XP and the mistakes to review. Shared by lessons and test-outs. */
+export function ResultsView({ title, accuracy, stars, xp, correct, total, mistakes, streak, sticker, banner, unlocked, celebrate = true, primary, secondary }: ResultsViewProps) {
+  const theme = useTheme();
+  const kids = theme.isKids;
+  const h = useHaptics();
+  const pct = toPercent(accuracy);
+  useEffect(() => {
+    if (stars > 0 || banner?.tone === 'success') h.success();
+    else h.warning();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <Screen
+      appBar={<AppBar title={title ?? (kids ? copy.results.titleKids : copy.results.title)} />}
+      footer={
+        <View style={{ gap: theme.spacing.sm }}>
+          <Button label={primary.label} onPress={primary.onPress} size={kids ? 'lg' : 'md'} fullWidth />
+          {secondary ? <Button label={secondary.label} onPress={secondary.onPress} variant="ghost" fullWidth /> : null}
+        </View>
+      }
+      gap={theme.spacing.xl}
+    >
+      {celebrate && (stars > 0 || banner?.tone === 'success') ? <Confetti /> : null}
+      {banner ? <Banner tone={banner.tone} title={banner.title} message={banner.message} /> : null}
+
+      <View style={{ alignItems: 'center', gap: theme.spacing.base }}>
+        <ProgressRing value={accuracy} size={kids ? 160 : 144} tone={accuracy >= 0.7 ? 'success' : 'warning'} label={copy.results.accuracy(pct)}>
+          <View style={{ alignItems: 'center' }}>
+            <Text variant="statLg">{`${pct}%`}</Text>
+            <Text variant="caption" color="textMuted">{`${correct}/${total}`}</Text>
+          </View>
+        </ProgressRing>
+        <View style={{ flexDirection: 'row', gap: theme.spacing.xs }} accessible accessibilityLabel={copy.results.stars(stars)}>
+          {[1, 2, 3].map((n) => (
+            <Animated.View key={n} entering={ZoomIn.delay(200 + n * 160).springify()}>
+              <Icon name={n <= stars ? 'star' : 'star-outline'} size={kids ? 64 : 44} color={n <= stars ? 'star' : 'textSubtle'} />
+            </Animated.View>
+          ))}
+        </View>
+        <Animated.View entering={FadeInUp.delay(700)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: theme.spacing.sm }}>
+          {xp !== undefined ? <Chip variant="status" tone="primary" icon="sparkles" label={copy.results.xp(xp)} /> : null}
+          {streak && streak > 0 ? <Chip variant="status" tone="warning" icon="flame" label={`${streak}`} /> : null}
+        </Animated.View>
+        {kids ? (
+          <Text variant="h3" align="center">
+            {copy.results.cheer[Math.max(0, Math.min(3, stars))]}
+          </Text>
+        ) : null}
+      </View>
+
+      {sticker ? (
+        <Animated.View entering={ZoomIn.delay(900).springify()} style={{ alignItems: 'center', gap: theme.spacing.sm }}>
+          <View accessible accessibilityLabel={`${copy.results.newSticker}: ${sticker.label}`} style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 4, borderStyle: 'dashed', borderColor: theme.colors.secondary, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+            <PictureById id={sticker.imageId} size={104} />
+          </View>
+          <Text variant="h3" color="secondary">
+            {sticker.label}
+          </Text>
+        </Animated.View>
+      ) : null}
+
+      {unlocked && unlocked.length > 0 ? (
+        <Card variant="filled" tone="success" style={{ gap: theme.spacing.sm }}>
+          <Text variant="overline" color="onSuccessContainer">
+            {copy.testout.unlocked}
+          </Text>
+          {unlocked.map((u) => (
+            <View key={u} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="check-circle" size={20} color="onSuccessContainer" />
+              <Text variant="body" color="onSuccessContainer" style={{ flex: 1 }}>
+                {u}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
+      <View style={{ gap: theme.spacing.md }}>
+        <Text variant="h3" accessibilityRole="header">
+          {copy.results.mistakes}
+        </Text>
+        {mistakes.length === 0 ? (
+          <Text variant="body" color="textMuted">
+            {copy.results.noMistakes}
+          </Text>
+        ) : (
+          mistakes.map((m) => (
+            <Card key={m.id} variant="outlined" style={{ gap: 4 }}>
+              <Text variant="bodySm" color="textMuted">
+                {m.prompt}
+              </Text>
+              {m.answer ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name="check-circle" size={18} color="success" />
+                  <Text variant="title" style={{ flex: 1 }}>
+                    {m.answer}
+                  </Text>
+                </View>
+              ) : null}
+            </Card>
+          ))
+        )}
+      </View>
+    </Screen>
+  );
+}

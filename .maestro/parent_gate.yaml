@@ -1,11 +1,22 @@
-# Parent gate: a wrong answer must not open the grown-ups panel.
+# Parent gate: a wrong answer must not open the grown-up area and must ask a new question. A right answer opens it.
 appId: com.wordtrail.app
 ---
 - runFlow: kids_onboarding.yaml
-- tapOn:
-    label: "Grown-ups.*"
+- openLink: wordtrail://kids/parent/gate
+- assertVisible: "For grown-ups"
 - assertVisible: "What is.*"
-- tapOn: "0"
-- tapOn: "0"
-- tapOn: "0"
+# 0 is never the answer.
+- tapOn:
+    id: "pad-0"
+- tapOn:
+    id: "pad-submit"
+- assertVisible: "That is not right.*"
+- assertVisible: "What is.*"
 - assertNotVisible: "Reset progress"
+- assertNotVisible: "Latest lessons"
+# Now answer properly.
+- runFlow: subflows/pass_gate.yaml
+- assertVisible: "Grown-up area"
+- assertVisible: "Latest lessons"
+- tapOn: "Settings"
+- assertVisible: "Reset progress"
