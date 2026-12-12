@@ -7,7 +7,7 @@ import { localDay } from '@/core';
 import { Button, Screen, Text } from '@/components';
 import { Illustration } from '@/ui/illustrations';
 import { useTheme } from '@/design/theme';
-import { useActiveProfile, useProgress, tzOffsetMinutesEast } from '@/state/hooks';
+import { useActiveProfile, useProgress, useTesterMode, tzOffsetMinutesEast } from '@/state/hooks';
 import { dailyLimit } from '@/state/selectors';
 import { ParentGate } from './ParentGate';
 import { ParentTheme } from './ParentTheme';
@@ -35,6 +35,7 @@ export interface DailyLimitState {
 export function useDailyLimit(): DailyLimitState {
   const profile = useActiveProfile();
   const { progress } = useProgress();
+  const { testerMode } = useTesterMode();
   const [now, setNow] = useState(() => Date.now());
   const [ext, setExt] = useState<LimitExtension | null>(null);
 
@@ -56,8 +57,8 @@ export function useDailyLimit(): DailyLimitState {
   const state = useMemo(() => {
     const kids = profile?.track === 'kids';
     const r = dailyLimit(progress, kids ? withExtension(profile?.parental, extra) : undefined, now, tz);
-    return { limit: r.limit, used: r.used, remaining: r.remaining, reached: kids && r.reached };
-  }, [profile, progress, extra, now, tz]);
+    return { limit: r.limit, used: r.used, remaining: r.remaining, reached: kids && r.reached && !testerMode };
+  }, [profile, progress, extra, now, tz, testerMode]);
 
   const extend = useCallback(
     (minutes: number) => {

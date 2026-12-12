@@ -4,7 +4,9 @@ import { useRouter } from 'expo-router';
 import { AppBar, Button, Card, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text } from '@/components';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
-import { useActiveProfile, usePrefs, useProgress } from '@/state/hooks';
+import { useActiveProfile, usePrefs, useProgress, useTesterMode } from '@/state/hooks';
+import { TesterSwitch } from '@/features/tester/TesterSwitch';
+import { testerCopy } from '@/features/tester/copy';
 import { revokeParentAccess } from './parentSession';
 import { useRequireParent } from './useParentAccess';
 
@@ -21,7 +23,8 @@ export function SettingsScreen() {
   const profile = useActiveProfile();
   const { prefs, updatePrefs } = usePrefs();
   const { resetProgress } = useProgress();
-    const [confirm, setConfirm] = useState(false);
+  const { testerMode } = useTesterMode();
+  const [confirm, setConfirm] = useState(false);
   if (!allowed || !profile) return null;
 
   return (
@@ -78,6 +81,14 @@ export function SettingsScreen() {
             }}
             testID="parent-add-learner"
           />
+        </Card>
+      </View>
+
+      <View style={{ gap: theme.spacing.sm }}>
+        <SectionHeader title={testerCopy.section} />
+        <Card padding="none">
+          <TesterSwitch />
+          {testerMode ? <ListItem title={testerCopy.openPanel} subtitle={testerCopy.openPanelDesc} leadingIcon="list" chevron onPress={() => router.push('/tester')} testID="parent-open-tester-panel" /> : null}
         </Card>
       </View>
 

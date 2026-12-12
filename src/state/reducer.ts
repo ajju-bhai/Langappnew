@@ -32,6 +32,8 @@ export interface AppState {
   /** profileId -> cardId -> card. */
   srs: Record<string, Record<string, SrsCard>>;
   outbox: OutboxItem[];
+  /** Device-wide tester mode: opens every level and lesson for checking content. Not per profile. */
+  testerMode: boolean;
 }
 
 /** The persisted subset (no `hydrated`). */
@@ -45,6 +47,7 @@ export const initialState: AppState = {
   progress: {},
   srs: {},
   outbox: [],
+  testerMode: false,
 };
 
 export type AppAction =
@@ -76,6 +79,7 @@ export type AppAction =
   | { type: 'srsAddCards'; profileId: string; cardIds: string[]; now: number }
   | { type: 'srsReview'; profileId: string; cardId: string; grade: Grade; now: number }
   | { type: 'ackOutbox'; ids: string[] }
+  | { type: 'setTesterMode'; enabled: boolean }
   | { type: 'resetAll' };
 
 export function appReducer(state: AppState, action: AppAction): AppState {
@@ -83,7 +87,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'hydrate': {
       const s = migrateState(action.state);
       if (!s) return { ...state, hydrated: true };
-      return { ...state, hydrated: true, version: s.version, profiles: s.profiles, activeProfileId: s.activeProfileId, progress: s.progress, srs: s.srs, outbox: s.outbox };
+      return { ...state, hydrated: true, version: s.version, profiles: s.profiles, activeProfileId: s.activeProfileId, progress: s.progress, srs: s.srs, outbox: s.outbox, testerMode: s.testerMode };
     }
     case 'addProfile': {
       if (state.profiles.some((p) => p.id === action.profile.id)) return state;
@@ -255,8 +259,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const ok = new Set(action.ids);
       return { ...state, outbox: state.outbox.filter((i) => !ok.has(i.id)) };
     }
+    case 'setTesterMode':
+      return state.testerMode === action.enabled ? state : { ...state, testerMode: action.enabled };
     case 'resetAll':
-      return { ...initialState, hydrated: true };
+      return { ...initialState, hydrated: true, testerMode: state.testerMode };
   }
 }
 

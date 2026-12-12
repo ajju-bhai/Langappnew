@@ -142,8 +142,8 @@ export function scoreTestOut(plan: TestOutPlan, summary: Pick<SessionSummary, 'a
 }
 
 /** Can the learner start (or retry) this test now? A failed attempt locks the scope for 10 minutes. */
-export function testOutAvailability(record: TestOutRecord | undefined, now: number): { allowed: boolean; retryAt?: number; remainingMs: number } {
-  if (!record || record.passed) return { allowed: true, remainingMs: 0 };
+export function testOutAvailability(record: TestOutRecord | undefined, now: number, opts: { testerMode?: boolean } = {}): { allowed: boolean; retryAt?: number; remainingMs: number } {
+  if (opts.testerMode || !record || record.passed) return { allowed: true, remainingMs: 0 };
   const retryAt = record.at + TESTOUT_COOLDOWN_MS;
   return now >= retryAt ? { allowed: true, remainingMs: 0 } : { allowed: false, retryAt, remainingMs: retryAt - now };
 }

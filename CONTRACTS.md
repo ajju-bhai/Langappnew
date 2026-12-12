@@ -104,3 +104,7 @@ Test-out: `buildTestOut({ kind:'unit'|'level', id }, course, seed)` -> plan; `te
 
 ## Testing
 `npm run test:core` compiles `tsconfig.core.json` and runs `node --test`. Test helpers: `tests/helpers.ts` (`correctAnswer(ex)`, `wrongAnswer(ex)` for every type), `tests/fixtures/*`. `src/state/AppStore.tsx` and `hooks.ts` need RN/React and are checked by the app's own tsc, not by test:core.
+
+## Tester mode
+Device-wide `AppState.testerMode` (persisted, default false, not per profile); action `{ type: 'setTesterMode', enabled }`; hook `useTesterMode()` -> `{ testerMode, setTesterMode, unlockOptions }`.
+Core helpers take `opts: { testerMode?: boolean }` as a last argument (`unlockedFlags`, `isUnitUnlockedInCourse`, `lessonAccess`, `lessonAccessInfo`, `testOutAvailability`): every playable unit and lesson is open on every track (parental limits and test-out cooldowns ignored); coming_soon content stays closed. Tester panel is `/tester`.

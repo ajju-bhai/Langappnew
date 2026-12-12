@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast } from '../components/ui';
-import { usePrefs, useProfiles, useProgress } from '@/state/hooks';
+import { usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
+import { TesterSwitch } from '@/features/tester/TesterSwitch';
+import { testerCopy } from '@/features/tester/copy';
+import { useRouter } from 'expo-router';
 import { t } from '@/i18n/ui.en';
 import { ListSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
@@ -16,6 +19,8 @@ export function SettingsScreen() {
   const theme = useTheme();
   const { loading, profile } = useLearn();
   const nav = useLearnNav();
+  const router = useRouter();
+  const { testerMode } = useTesterMode();
   const toast = useToast();
   const { prefs, updatePrefs } = usePrefs();
   const { updateProfile } = useProfiles();
@@ -160,6 +165,16 @@ export function SettingsScreen() {
               </Text>
               <Button label={copy.settings.reset} variant="danger" icon="trash" onPress={() => setConfirmReset(true)} />
             </View>
+          </>,
+        )}
+      </View>
+
+      <View>
+        <SectionHeader title={testerCopy.section} />
+        {section(
+          <>
+            <TesterSwitch />
+            {testerMode ? <ListItem leadingIcon="list" title={testerCopy.openPanel} subtitle={testerCopy.openPanelDesc} onPress={() => router.push('/tester')} testID="settings-open-tester-panel" /> : null}
           </>,
         )}
       </View>

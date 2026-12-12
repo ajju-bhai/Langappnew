@@ -8,7 +8,10 @@ import { BottomSheet, Button, Chip, PressableScale, ProgressBar, Screen, StreakF
 import { useTheme } from '../../design/theme';
 import { Icon } from '../../icons/Icon';
 import { Illustration } from '../../ui/illustrations';
-import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useTestOuts } from '../../state/hooks';
+import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useTestOuts, useTesterMode } from '../../state/hooks';
+import { TesterChip } from '../tester/TesterChip';
+import { testerCopy } from '../tester/copy';
+import { levelPickerOptions } from '../tester/logic/panel';
 import { kidsCopy as copy } from './copy';
 import { KidsPicture } from './KidsPicture';
 import { nodeState, nodeX, trailPath, type NodeState } from './logic';
@@ -101,11 +104,15 @@ export function MapScreen() {
   const { parental } = useParental();
   const accessFor = useLessonAccess();
   const { availability } = useTestOuts();
+  const { testerMode } = useTesterMode();
   const [pending, setPending] = useState<Pending | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  /** Tester mode only: show a single level on the map (null = every level). */
+  const [onlyLevelId, setOnlyLevelId] = useState<string | null>(null);
 
   const usable = width - theme.layout.gutter * 2;
   const name = profile?.name?.trim() || copy.friend;
-  const allowSkip = parental?.allowSkip === true;
+  const allowSkip = parental?.allowSkip === true && !testerMode;
 
   const levels = useMemo(() => {
     if (!path) return [];
@@ -187,6 +194,9 @@ export function MapScreen() {
   };
 
   const counter = { n: 0 };
+  const pickerLevels = levelPickerOptions(path.course);
+  const shownLevels = testerMode && onlyLevelId ? levels.filter((l) => l.level.id === onlyLevelId) : levels;
+  const pickedCode = testerMode && onlyLevelId ? path.course.levels.find((l) => l.id === onlyLevelId)?.code : undefined;
   return (
     <Screen
       edges={['top', 'left', 'right']}
@@ -207,7 +217,21 @@ export function MapScreen() {
         </View>
       }
     >
-      {levels.map(({ level, units }) => {
+      {testerMode ? (
+        <View style={{ gap: theme.spacing.sm }}>
+          <TesterChip />
+          <Button
+            label={pickedCode ? `${testerCopy.levelPicker}: ${pickedCode}` : `${testerCopy.levelPicker}: All`}
+            variant="tonal"
+            icon="map"
+            fullWidth
+            onPress={() => setPickerOpen(true)}
+            accessibilityLabel={testerCopy.levelPicker}
+            testID="kids-level-picker"
+          />
+        </View>
+      ) : null}
+      {shownLevels.map(({ level, units }) => {
         const playable = level.status === 'available';
         const firstOpen = units.some((u) => u.open);
         return (
@@ -233,6 +257,32 @@ export function MapScreen() {
           </View>
         );
       })}
+      <BottomSheet visible={pickerOpen} onClose={() => setPickerOpen(false)} title={testerCopy.levelPickerTitle}>
+        <View style={{ gap: theme.spacing.sm }}>
+          <Button
+            label="All levels"
+            variant={onlyLevelId === null ? 'primary' : 'tonal'}
+            fullWidth
+            onPress={() => {
+              setOnlyLevelId(null);
+              setPickerOpen(false);
+            }}
+          />
+          {pickerLevels.map((l) => (
+            <Button
+              key={l.id}
+              label={`${l.code}  ${l.title}${l.comingSoon ? `  (${testerCopy.comingSoon})` : ''}`}
+              variant={onlyLevelId === l.id ? 'primary' : 'tonal'}
+              fullWidth
+              onPress={() => {
+                setOnlyLevelId(l.id);
+                setPickerOpen(false);
+              }}
+              testID={`kids-level-${l.code}`}
+            />
+          ))}
+        </View>
+      </BottomSheet>
       <BottomSheet
         visible={pending !== null}
         onClose={() => setPending(null)}

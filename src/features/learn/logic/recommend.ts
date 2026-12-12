@@ -1,7 +1,7 @@
 /** Home screen recommendations. Pure TS. */
 import type { Course, GoalTag, Lesson, Level, Unit } from '../../../core/content/types';
 import { isPlayableUnit } from '../../../core/content/query';
-import { isUnitCompleted, unitCompletion, unlockedFlags, type Progress } from '../../../core/engine';
+import { isUnitCompleted, unitCompletion, unlockedFlags, type Progress, type UnlockOptions } from '../../../core/engine';
 
 export interface UnitRecommendation {
   unit: Unit;
@@ -18,8 +18,8 @@ export interface UnitRecommendation {
  * Units to suggest to an adult learner. Goal units that match the profile goal come first (unlocked ones before locked),
  * then other goal units. Completed units are left out.
  */
-export function goalRecommendations(course: Course, progress: Progress, goal: GoalTag | undefined, limit = 3): UnitRecommendation[] {
-  const flags = unlockedFlags(course, progress);
+export function goalRecommendations(course: Course, progress: Progress, goal: GoalTag | undefined, limit = 3, opts: UnlockOptions = {}): UnitRecommendation[] {
+  const flags = unlockedFlags(course, progress, opts);
   const out: UnitRecommendation[] = [];
   let flat = 0;
   for (const level of course.levels) {
@@ -51,8 +51,8 @@ export interface GrammarPick {
 }
 
 /** "This week's grammar" for teens: the next unfinished grammar lessons in unlocked units, in course order. */
-export function weeklyGrammar(course: Course, progress: Progress, limit = 3): GrammarPick[] {
-  const flags = unlockedFlags(course, progress);
+export function weeklyGrammar(course: Course, progress: Progress, limit = 3, opts: UnlockOptions = {}): GrammarPick[] {
+  const flags = unlockedFlags(course, progress, opts);
   const out: GrammarPick[] = [];
   let flat = 0;
   for (const level of course.levels) {

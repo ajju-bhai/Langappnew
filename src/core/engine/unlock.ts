@@ -7,6 +7,11 @@ export const UNLOCK_THRESHOLD = 0.8;
 export type UnitState = 'tested_out' | 'complete' | 'in_progress' | 'not_started';
 export type LessonAccess = 'open' | 'soft_locked' | 'blocked';
 
+/** Options shared by the unlock helpers. Tester mode opens every playable unit and lesson (coming_soon content stays closed). */
+export interface UnlockOptions {
+  testerMode?: boolean;
+}
+
 /** True when the unit (or its whole level) was passed through a test-out. */
 export function isTestedOut(unit: Unit, progress: Progress, levelId?: string): boolean {
   return progress.testOuts[unit.id]?.passed === true || (levelId !== undefined && progress.testOuts[levelId]?.passed === true);
@@ -88,13 +93,14 @@ function metasForCourse(course: Course): Meta[] {
  * (or its average accuracy is >= 80%) and itself open, OR it sits below the placed level, OR it is the first unit of the placed level.
  * coming_soon units are never open.
  */
-export function unlockedFlags(course: Course, progress: Progress): boolean[] {
+export function unlockedFlags(course: Course, progress: Progress, opts: UnlockOptions = {}): boolean[] {
+  if (opts.testerMode) return metasForCourse(course).map((m) => (m.level ? isPlayableUnit(m.level, m.unit) : m.unit.status === 'available' && m.unit.lessons.length > 0));
   return unlockFlags(metasForCourse(course), progress, placementLevelIndex(course, progress));
 }
 
-export function isUnitUnlockedInCourse(course: Course, unitId: string, progress: Progress): boolean {
+export function isUnitUnlockedInCourse(course: Course, unitId: string, progress: Progress, opts: UnlockOptions = {}): boolean {
   const i = flattenUnits(course).findIndex((u) => u.id === unitId);
-  return i >= 0 && unlockedFlags(course, progress)[i] === true;
+  return i >= 0 && unlockedFlags(course, progress, opts)[i] === true;
 }
 
 /** Plain-array form (no levels, no placement). Kept for callers that only have a unit list. */
@@ -112,17 +118,18 @@ export const unlocked = isUnitUnlocked;
  *                Show "This lesson builds on <prerequisiteUnit>".
  *  blocked     : kids without permission, coming_soon content, or unknown lesson
  */
-export function lessonAccess(course: Course, lessonId: string, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>): LessonAccess {
+export function lessonAccess(course: Course, lessonId: string, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>, opts: UnlockOptions = {}): LessonAccess {
   const loc = locateLesson(course, lessonId);
   if (!loc || !isPlayableUnit(loc.level, loc.unit)) return 'blocked';
+  if (opts.testerMode) return 'open';
   if (unlockedFlags(course, progress)[loc.unitIndex]) return 'open';
   if (profile.track === 'kids' && !profile.parental?.allowFreeBrowse) return 'blocked';
   return 'soft_locked';
 }
 
 /** Access plus the unit it builds on (for the soft-lock sheet). */
-export function lessonAccessInfo(course: Course, lessonId: string, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>): { access: LessonAccess; buildsOn?: Unit } {
-  const access = lessonAccess(course, lessonId, progress, profile);
+export function lessonAccessInfo(course: Course, lessonId: string, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>, opts: UnlockOptions = {}): { access: LessonAccess; buildsOn?: Unit } {
+  const access = lessonAccess(course, lessonId, progress, profile, opts);
   const loc = locateLesson(course, lessonId);
   return access === 'soft_locked' && loc ? { access, buildsOn: prerequisiteUnit(course, loc.unit.id) } : { access };
 }

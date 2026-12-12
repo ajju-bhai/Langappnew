@@ -1,7 +1,7 @@
 /** Practice hub lists: speaking, listening, writing tasks and the review card view. Pure TS. */
 import type { Course, GlossaryEntry, Lesson, Level, Unit } from '../../../core/content/types';
 import { glossaryEntry, isPlayableUnit } from '../../../core/content/query';
-import { unlockedFlags, type Progress } from '../../../core/engine';
+import { unlockedFlags, type Progress, type UnlockOptions } from '../../../core/engine';
 
 export type PracticeKind = 'speaking' | 'listening';
 
@@ -19,8 +19,8 @@ const isSpeaking = (l: Lesson): boolean => l.skill === 'speaking' || l.kind === 
 const isListening = (l: Lesson): boolean => l.skill === 'listening' || l.kind === 'listen' || l.exercises.some((e) => e.type === 'listening_comprehension' || e.type === 'dictation');
 
 /** Lessons of one practice kind. Open and unfinished first, then finished, then ones that build on earlier units. Course order within each group. */
-export function practiceLessons(course: Course, progress: Progress, kind: PracticeKind): PracticeItem[] {
-  const flags = unlockedFlags(course, progress);
+export function practiceLessons(course: Course, progress: Progress, kind: PracticeKind, opts: UnlockOptions = {}): PracticeItem[] {
+  const flags = unlockedFlags(course, progress, opts);
   const match = kind === 'speaking' ? isSpeaking : isListening;
   const items: PracticeItem[] = [];
   let flat = 0;
@@ -60,8 +60,8 @@ export interface WritingTaskItem {
 }
 
 /** Writing tasks across the course. Tasks with a saved draft come first, then new ones, then finished ones. */
-export function writingTasks(course: Course, progress: Progress): WritingTaskItem[] {
-  const flags = unlockedFlags(course, progress);
+export function writingTasks(course: Course, progress: Progress, opts: UnlockOptions = {}): WritingTaskItem[] {
+  const flags = unlockedFlags(course, progress, opts);
   const out: WritingTaskItem[] = [];
   let flat = 0;
   for (const level of course.levels) {

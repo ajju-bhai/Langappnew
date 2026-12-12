@@ -61,5 +61,6 @@ export function migrateState(raw: unknown): PersistedState | null {
     progress,
     srs,
     outbox: Array.isArray(raw.outbox) ? (raw.outbox as PersistedState['outbox']) : [],
+    testerMode: raw.testerMode === true,
   };
 }

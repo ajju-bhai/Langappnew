@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { AppBar, Banner, Button, Card, Chip, EmptyState, Icon, IconButton, LessonRow, Screen, Tabs, Text, useTheme } from '../components/ui';
-import { usePrefs, useSrs } from '@/state/hooks';
+import { usePrefs, useSrs, useTesterMode } from '@/state/hooks';
 import { t } from '@/i18n/ui.en';
 import { ListSkeleton } from '../components/Skeletons';
 import { Reveal } from '../components/Reveal';
@@ -47,14 +47,15 @@ export function PracticeScreen() {
   const nav = useLearnNav();
   const { start, sheet } = useStartLesson();
   const { prefs } = usePrefs();
+  const { unlockOptions } = useTesterMode();
   const { cards, getDue } = useSrs();
   const [tab, setTab] = useState<PracticeTab>('speak');
   const [expanded, setExpanded] = useState(false);
 
   const course = info?.course;
-  const speaking = useMemo(() => (course ? practiceLessons(course, progress, 'speaking') : []), [course, progress]);
-  const listening = useMemo(() => (course ? practiceLessons(course, progress, 'listening') : []), [course, progress]);
-  const writing = useMemo(() => (course ? writingTasks(course, progress) : []), [course, progress]);
+  const speaking = useMemo(() => (course ? practiceLessons(course, progress, 'speaking', unlockOptions) : []), [course, progress, unlockOptions]);
+  const listening = useMemo(() => (course ? practiceLessons(course, progress, 'listening', unlockOptions) : []), [course, progress, unlockOptions]);
+  const writing = useMemo(() => (course ? writingTasks(course, progress, unlockOptions) : []), [course, progress, unlockOptions]);
   const due = getDue(Date.now()).length;
 
   const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (

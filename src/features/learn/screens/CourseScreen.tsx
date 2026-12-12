@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { AppBar, Banner, BottomSheet, Button, Card, EmptyState, IconButton, LevelHeader, Screen, Text, useTheme } from '../components/ui';
-import { useTestOuts } from '@/state/hooks';
+import { useTestOuts, useTesterMode } from '@/state/hooks';
 import { LevelTabs } from '../components/LevelTabs';
 import { ListSkeleton } from '../components/Skeletons';
 import { Reveal } from '../components/Reveal';
@@ -17,6 +17,7 @@ export function CourseScreen() {
   const { loading, info, progress } = useLearn();
   const nav = useLearnNav();
   const { availability } = useTestOuts();
+  const { unlockOptions } = useTesterMode();
   const [levelId, setLevelId] = useState<string | undefined>(undefined);
   const [skipOpen, setSkipOpen] = useState(false);
 
@@ -27,7 +28,7 @@ export function CourseScreen() {
   }, [course, levelId, progress]);
 
   const level = course?.levels.find((l) => l.id === levelId);
-  const cards = useMemo(() => (course && level ? buildUnitCards(course, level, progress, Date.now()) : []), [course, level, progress]);
+  const cards = useMemo(() => (course && level ? buildUnitCards(course, level, progress, Date.now(), unlockOptions) : []), [course, level, progress, unlockOptions]);
 
   const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (
     <AppBar variant="large" title={copy.course.title} subtitle={course?.title} scrollY={scrollY} actions={<IconButton icon="settings" label={t('settings.title')} onPress={nav.settings} />} />

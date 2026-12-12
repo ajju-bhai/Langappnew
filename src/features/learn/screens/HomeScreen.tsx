@@ -1,7 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { AppBar, Button, Card, EmptyState, Icon, IconButton, LessonRow, ProgressBar, ProgressRing, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
-import { useActivity, useContinue, useSrs } from '@/state/hooks';
+import { useActivity, useContinue, useSrs, useTesterMode } from '@/state/hooks';
+import { TesterChip } from '@/features/tester/TesterChip';
+import { useRouter } from 'expo-router';
 import { unitCompletion } from '@/core';
 import { t } from '@/i18n/ui.en';
 import { GoalCard, StreakCard } from '../components/GoalCards';
@@ -23,13 +25,15 @@ export function HomeScreen() {
   const act = useActivity();
   const cont = useContinue();
   const { cards, getDue } = useSrs();
+  const { unlockOptions } = useTesterMode();
+  const router = useRouter();
 
   const dueCount = getDue(Date.now()).length;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? copy.home.morning : hour < 18 ? copy.home.afternoon : copy.home.evening;
   const isAdult = profile?.track === 'adult';
-  const recs = React.useMemo(() => (info && isAdult ? goalRecommendations(info.course, progress, profile?.goal, 3) : []), [info, progress, isAdult, profile?.goal]);
-  const grammar = React.useMemo(() => (info && !isAdult ? weeklyGrammar(info.course, progress, 3) : []), [info, progress, isAdult]);
+  const recs = React.useMemo(() => (info && isAdult ? goalRecommendations(info.course, progress, profile?.goal, 3, unlockOptions) : []), [info, progress, isAdult, profile?.goal, unlockOptions]);
+  const grammar = React.useMemo(() => (info && !isAdult ? weeklyGrammar(info.course, progress, 3, unlockOptions) : []), [info, progress, isAdult, unlockOptions]);
   const chips = React.useMemo(() => skillStrip(info?.course, act.mastery), [info, act.mastery]);
 
   const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (
@@ -60,6 +64,7 @@ export function HomeScreen() {
 
   return (
     <Screen appBar={appBar} edges={['top', 'left', 'right']} gap={theme.layout.cardGap}>
+      <TesterChip onPress={() => router.push('/tester')} />
       <Reveal index={idx++}>
         {cont ? (
           <Card variant="elevated" tone="primary" padding="lg" style={{ gap: theme.spacing.base }}>

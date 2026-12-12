@@ -19,6 +19,7 @@ import {
   unlockedFlags,
   type LessonAccess,
   type Parental,
+  type UnlockOptions,
   type PlacementRecord,
   type Prefs,
   type Progress,
@@ -53,6 +54,15 @@ export function newId(prefix = 'p'): string {
 
 /** Input for `addProfile`: prefs / parental are optional (defaults are filled in). */
 export type NewProfile = Omit<UserProfile, 'id' | 'createdAt' | 'prefs'> & { prefs?: Prefs };
+
+/** Device-wide tester mode (opens every level and lesson, ignores cooldowns and parental skip/browse limits). Persisted, not per profile. */
+export function useTesterMode(): { testerMode: boolean; setTesterMode: (enabled: boolean) => void; unlockOptions: UnlockOptions } {
+  const { state, dispatch } = useAppStore();
+  const testerMode = state.testerMode === true;
+  const setTesterMode = useCallback((enabled: boolean) => dispatch({ type: 'setTesterMode', enabled }), [dispatch]);
+  const unlockOptions = useMemo<UnlockOptions>(() => ({ testerMode }), [testerMode]);
+  return { testerMode, setTesterMode, unlockOptions };
+}
 
 /** App readiness + profile list management. */
 export function useProfiles() {
@@ -166,14 +176,15 @@ export function useGradeContext(): GradeContext {
 export function useCoursePath() {
   const info = useCourse();
   const { progress } = useProgress();
+  const { testerMode } = useTesterMode();
   return useMemo(() => {
     if (!info) return null;
     return {
       ...info,
-      unlockedFlags: unlockedFlags(info.course, progress),
+      unlockedFlags: unlockedFlags(info.course, progress, { testerMode }),
       next: continueLesson(info.course, progress),
     };
-  }, [info, progress]);
+  }, [info, progress, testerMode]);
 }
 
 /** What the "Continue" button opens (level, unit, lesson + position), or undefined. */
@@ -188,9 +199,10 @@ export function useLessonAccess(): (lessonId: string) => { access: LessonAccess;
   const info = useCourse();
   const profile = useActiveProfile();
   const { progress } = useProgress();
+  const { testerMode } = useTesterMode();
   return useCallback(
-    (lessonId: string) => (info && profile ? lessonAccessInfo(info.course, lessonId, progress, profile) : { access: 'blocked' as LessonAccess }),
-    [info, profile, progress],
+    (lessonId: string) => (info && profile ? lessonAccessInfo(info.course, lessonId, progress, profile, { testerMode }) : { access: 'blocked' as LessonAccess }),
+    [info, profile, progress, testerMode],
   );
 }
 
@@ -226,6 +238,7 @@ export function useTestOuts(): {
   const { dispatch } = useAppStore();
   const profile = useActiveProfile();
   const { progress } = useProgress();
+  const { testerMode } = useTesterMode();
   const profileId = profile?.id ?? null;
   const recordTestOut = useCallback(
     (scopeId: string, score: number, passed: boolean, coversUnitIds?: string[]) => {
@@ -233,7 +246,7 @@ export function useTestOuts(): {
     },
     [dispatch, profileId],
   );
-  const availability = useCallback((scopeId: string, now: number = Date.now()) => testOutAvailability(progress.testOuts[scopeId], now), [progress.testOuts]);
+  const availability = useCallback((scopeId: string, now: number = Date.now()) => testOutAvailability(progress.testOuts[scopeId], now, { testerMode }), [progress.testOuts, testerMode]);
   return { testOuts: progress.testOuts, recordTestOut, availability };
 }
 

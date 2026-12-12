@@ -12,6 +12,7 @@ import {
   unlockedFlags,
   type LessonAccess,
   type Progress,
+  type UnlockOptions,
   type UserProfile,
 } from '../../../core/engine';
 
@@ -58,8 +59,8 @@ export interface UnitCard {
 }
 
 /** Cards for the units of one level (coming_soon units included, greyed by the screen). */
-export function buildUnitCards(course: Course, level: Level, progress: Progress, now: number): UnitCard[] {
-  const flags = unlockedFlags(course, progress);
+export function buildUnitCards(course: Course, level: Level, progress: Progress, now: number, opts: UnlockOptions = {}): UnitCard[] {
+  const flags = unlockedFlags(course, progress, opts);
   const all = flattenUnits(course);
   return level.units.map((unit) => {
     const flatIndex = all.findIndex((u) => u.id === unit.id);
@@ -74,7 +75,7 @@ export function buildUnitCards(course: Course, level: Level, progress: Progress,
     else if (completed) state = 'complete';
     else if (!unlocked) state = 'locked';
     else state = done > 0 ? 'in_progress' : 'not_started';
-    const avail = playable ? testOutAvailability(progress.testOuts[unit.id], now) : { allowed: true, remainingMs: 0 };
+    const avail = playable ? testOutAvailability(progress.testOuts[unit.id], now, opts) : { allowed: true, remainingMs: 0 };
     return {
       unit,
       level,
@@ -86,7 +87,7 @@ export function buildUnitCards(course: Course, level: Level, progress: Progress,
       totalLessons: unit.lessons.length,
       minutes: unit.lessons.reduce((s, l) => s + l.estMinutes, 0),
       accuracy: unitAccuracy(unit, progress),
-      canTestOut: playable && !unlocked && !completed,
+      canTestOut: playable && (!unlocked || opts.testerMode === true) && !completed,
       cooldownMs: avail.allowed ? 0 : avail.remainingMs,
       testedOut,
     };
@@ -120,13 +121,13 @@ export interface LessonView {
 }
 
 /** Lesson rows for the unit detail screen. */
-export function buildLessonViews(course: Course, unit: Unit, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>): LessonView[] {
+export function buildLessonViews(course: Course, unit: Unit, progress: Progress, profile: Pick<UserProfile, 'track' | 'parental'>, opts: UnlockOptions = {}): LessonView[] {
   const point = continueLesson(course, progress);
   const level = course.levels.find((l) => l.units.some((u) => u.id === unit.id));
   const testedOut = level ? isTestedOut(unit, progress, level.id) : false;
   return unit.lessons.map((lesson, i) => {
     const rec = progress.completedLessons[lesson.id];
-    const info = lessonAccessInfo(course, lesson.id, progress, profile);
+    const info = lessonAccessInfo(course, lesson.id, progress, profile, opts);
     let state: LessonRowState;
     if (rec || testedOut) state = 'done';
     else if (info.access === 'blocked') state = 'locked';

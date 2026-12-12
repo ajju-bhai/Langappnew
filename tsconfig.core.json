@@ -31,6 +31,7 @@
     "src/features/kids/stickers.ts",
     "src/features/kids/logic",
     "src/features/profiles/logic",
+    "src/features/tester/logic",
     "src/icons/names.ts",
     "tests"
   ]

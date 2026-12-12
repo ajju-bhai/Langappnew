@@ -6,7 +6,8 @@ import { AppBar, Avatar, Button, BottomSheet, Card, Chip, Dialog, Screen, Text, 
 import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { useAppStore } from '@/state/AppStore';
-import { useProfiles } from '@/state/hooks';
+import { useProfiles, useTesterMode } from '@/state/hooks';
+import { testerCopy } from '@/features/tester/copy';
 import { cleanName } from '@/features/onboarding/logic/options';
 import { ParentGateModal } from '@/features/parent/ParentGateModal';
 import { revokeParentAccess } from '@/features/parent/parentSession';
@@ -19,6 +20,7 @@ export function ProfilesScreen() {
   const router = useRouter();
   const { state } = useAppStore();
   const { ready, profiles, activeProfileId, setActiveProfile, updateProfile, removeProfile } = useProfiles();
+  const { testerMode } = useTesterMode();
   const [manage, setManage] = useState(false);
   const [renaming, setRenaming] = useState<LearnerSummary | null>(null);
   const [draftName, setDraftName] = useState('');
@@ -130,6 +132,10 @@ export function ProfilesScreen() {
           </View>
         </View>
       </Card>
+
+      {testerMode ? (
+        <Button label={testerCopy.openPanel} variant="tonal" icon="list" fullWidth onPress={() => router.push('/tester')} testID="profiles-open-tester-panel" />
+      ) : null}
 
       <BottomSheet
         visible={!!renaming}

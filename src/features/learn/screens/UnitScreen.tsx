@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { AppBar, Banner, Button, Card, Chip, EmptyState, Icon, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme } from '../components/ui';
 import { findUnit, levelOfUnit } from '@/core';
-import { useTestOuts } from '@/state/hooks';
+import { useTestOuts, useTesterMode } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
 import { Reveal } from '../components/Reveal';
 import { copy } from '../copy';
@@ -17,11 +17,12 @@ export function UnitScreen({ unitId }: { unitId: string }) {
   const nav = useLearnNav();
   const { start, sheet } = useStartLesson();
   const { availability } = useTestOuts();
+  const { unlockOptions } = useTesterMode();
 
   const unit = info ? findUnit(info.course, unitId) : undefined;
   const level = info && unit ? levelOfUnit(info.course, unit.id) : undefined;
-  const views = useMemo(() => (info && unit && profile ? buildLessonViews(info.course, unit, progress, profile) : []), [info, unit, profile, progress]);
-  const card = useMemo(() => (info && unit && level ? buildUnitCards(info.course, level, progress, Date.now()).find((c) => c.unit.id === unit.id) : undefined), [info, unit, level, progress]);
+  const views = useMemo(() => (info && unit && profile ? buildLessonViews(info.course, unit, progress, profile, unlockOptions) : []), [info, unit, profile, progress, unlockOptions]);
+  const card = useMemo(() => (info && unit && level ? buildUnitCards(info.course, level, progress, Date.now(), unlockOptions).find((c) => c.unit.id === unit.id) : undefined), [info, unit, level, progress, unlockOptions]);
 
   const bar = <AppBar title={unit?.title ?? copy.course.title} subtitle={level ? `${level.code} · ${level.title}` : undefined} onBack={nav.back} />;
 
