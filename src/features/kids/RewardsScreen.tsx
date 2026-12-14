@@ -1,54 +1,129 @@
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import { Card, Screen, StatTile, StreakFlame, Text } from '../../components';
+import { HeroSurface, ProgressBar, Screen, Text } from '../../components';
 import { useTheme } from '../../design/theme';
-import { Icon } from '../../icons/Icon';
+import { candyAt } from '../../design/tokens';
+import { Icon, type IconName } from '../../icons/Icon';
 import { useProgress } from '../../state/hooks';
 import { kidsCopy as copy } from './copy';
 import { KidsPicture } from './KidsPicture';
+import { CandyBubble } from './parts';
 import { KIDS_STICKERS } from './stickers';
 
 const COLUMNS = 3;
 const GAP = 12;
+
+/** One count on the rewards header (stars, streak, stickers). */
+function HeroStat({ icon, iconColor, value, label }: { icon: IconName; iconColor: string; value: string; label: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${value} ${label}`}
+      style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: theme.spacing.md, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder }}
+    >
+      <Icon name={icon} size={30} color={iconColor} />
+      <Text variant="stat" color={theme.hero.on}>
+        {value}
+      </Text>
+      <Text variant="caption" color={theme.hero.onMuted} align="center" numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 
 export function RewardsScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const { progress, streakNow } = useProgress();
   const owned = KIDS_STICKERS.filter((s) => progress.stickers.includes(s.id)).length;
-  const cell = Math.floor((width - theme.layout.gutter * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
-  const pic = Math.min(88, cell - 16);
+  const usable = Math.min(width, theme.layout.maxContentWidth) - theme.layout.gutter * 2;
+  const cell = Math.floor((usable - GAP * (COLUMNS - 1)) / COLUMNS);
+  const pic = Math.min(88, cell - 24);
+  const berry = theme.candy.berry;
 
   return (
-    <Screen edges={['top', 'left', 'right']} gap={theme.spacing.base} appBar={<View style={{ paddingHorizontal: theme.layout.gutter, paddingVertical: theme.spacing.sm }}><Text variant="h1">{copy.rewardsTitle}</Text></View>}>
-      <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
-        <StatTile label={copy.stars} value={progress.stars} icon="star" tone="warning" style={{ flex: 1 }} />
-        <Card variant="outlined" padding="sm" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${streakNow} ${copy.streak}`}>
-          <StreakFlame days={streakNow} lit={streakNow > 0} size="md" />
-          <Text variant="caption" color="textMuted" align="center">
-            {copy.streak}
+    <Screen edges={['top', 'left', 'right']} gap={theme.spacing.base}>
+      <HeroSurface sparkles padding={theme.spacing.lg} style={{ marginTop: theme.spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, marginBottom: theme.spacing.base }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="h1" color={theme.hero.on} accessibilityRole="header">
+              {copy.rewardsTitle}
+            </Text>
+            <Text variant="body" color={theme.hero.onMuted}>
+              {copy.rewardsHint}
+            </Text>
+          </View>
+          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="trophy" size={40} color={theme.colors.star} />
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+          <HeroStat icon="star" iconColor={theme.colors.star} value={`${progress.stars}`} label={copy.stars} />
+          <HeroStat icon="flame" iconColor={streakNow > 0 ? theme.colors.streak : theme.hero.onMuted} value={`${streakNow}`} label={copy.streak} />
+          <HeroStat icon="sticker" iconColor={theme.hero.on} value={`${owned}`} label={copy.stickers} />
+        </View>
+      </HeroSurface>
+
+      <View style={{ gap: theme.spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+          <CandyBubble candy={berry} size={40}>
+            <Icon name="sticker" size={22} color={berry.onContainer} />
+          </CandyBubble>
+          <Text variant="h3" style={{ flex: 1 }} accessibilityLabel={copy.stickerCount(owned, KIDS_STICKERS.length)}>
+            {copy.stickers}
           </Text>
-        </Card>
+          <Text variant="label" color={berry.onContainer}>{`${owned} / ${KIDS_STICKERS.length}`}</Text>
+        </View>
+        <ProgressBar value={KIDS_STICKERS.length ? owned / KIDS_STICKERS.length : 0} height={14} color={berry.fill} trackColor={berry.container} label={copy.stickers} />
       </View>
-      <Text variant="h3" accessibilityLabel={copy.stickerCount(owned, KIDS_STICKERS.length)}>
-        {copy.stickers}: {owned} / {KIDS_STICKERS.length}
-      </Text>
+
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
-        {KIDS_STICKERS.map((s) => {
+        {KIDS_STICKERS.map((s, i) => {
           const has = progress.stickers.includes(s.id);
+          const candy = candyAt(i, theme.scheme);
           return (
             <View
               key={s.id}
               accessible
               accessibilityLabel={has ? s.label : `${s.label}. ${copy.stickerLocked}`}
-              style={{ width: cell, alignItems: 'center', gap: 4, padding: 8, borderRadius: theme.radius.lg, borderWidth: 2, borderColor: has ? theme.colors.primary : theme.colors.border, backgroundColor: has ? theme.colors.surface : theme.colors.surfaceAlt }}
+              style={{
+                width: cell,
+                alignItems: 'center',
+                gap: 6,
+                padding: 10,
+                borderRadius: theme.radius.lg,
+                borderWidth: 2,
+                borderStyle: has ? 'solid' : 'dashed',
+                borderBottomWidth: has ? 6 : 2,
+                borderColor: has ? candy.edge : theme.colors.borderStrong,
+                backgroundColor: has ? candy.container : theme.colors.surfaceAlt,
+              }}
             >
               <View style={{ width: pic, height: pic, alignItems: 'center', justifyContent: 'center' }}>
-                {has ? <KidsPicture id={s.imageId} size={pic} /> : <Icon name="lock" size={36} color="textSubtle" />}
+                {has ? (
+                  <KidsPicture id={s.imageId} size={pic} />
+                ) : (
+                  <View style={{ width: pic - 16, height: pic - 16, borderRadius: (pic - 16) / 2, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text variant="h1" color="textMuted">
+                      ?
+                    </Text>
+                  </View>
+                )}
               </View>
-              <Text variant="caption" align="center" color={has ? 'text' : 'textMuted'} numberOfLines={2}>
-                {has ? s.label : '?'}
-              </Text>
+              {has ? (
+                <Text variant="caption" align="center" color={candy.onContainer} numberOfLines={2}>
+                  {s.label}
+                </Text>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                  <Icon name="lock" size={16} color="textMuted" />
+                  <Text variant="caption" color="textMuted">
+                    {copy.stickerLockedShort}
+                  </Text>
+                </View>
+              )}
             </View>
           );
         })}

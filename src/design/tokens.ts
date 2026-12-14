@@ -151,12 +151,88 @@ export const heroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
     light: { stops: ['#042F2E', '#115E59', '#0F766E'], on: neutral[0], onMuted: '#D3F1EE', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
     dark: { stops: ['#03211F', '#0D4A46', '#155E75'], on: neutral[0], onMuted: '#CBEDEA', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.18)' },
   },
-  // Kids keep their own look; this entry only exists so every track has a value.
+  // Kids: a warm sunset (orange, pink, purple) for the map greeting, Sounds and Rewards headers.
   kids: {
-    light: { stops: [kidsPalette.sunPressed, kidsPalette.sunPressed, kidsPalette.sunPressed], on: neutral[0], onMuted: neutral[0], glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
-    dark: { stops: [kidsPalette.sunPressed, kidsPalette.sunPressed, kidsPalette.sunPressed], on: neutral[0], onMuted: neutral[0], glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    light: { stops: [kidsPalette.sunPressed, '#BE185D', kidsPalette.berry700], on: neutral[0], onMuted: '#FFF1E6', glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' },
+    dark: { stops: [kidsPalette.sunPressed, '#BE185D', kidsPalette.berry700], on: neutral[0], onMuted: '#FFF1E6', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
   },
 };
+
+/* ------------------------------------------------------------------ kids accents */
+
+/** Bright colour families for the kids track. Units, letter tiles and stickers cycle through them so the screens feel playful. */
+export type CandyKey = 'sun' | 'berry' | 'sky' | 'grass' | 'rose' | 'teal';
+
+export interface CandyColor {
+  /** Bold fill for map nodes and badges. */
+  fill: string;
+  /** Ink on `fill` (>= 4.5:1). */
+  onFill: string;
+  /** The 3D lip under a tile, and its outline (>= 3:1 on surface). */
+  edge: string;
+  /** Soft tile background. */
+  container: string;
+  /** Ink on `container`, and on surface/bg (>= 4.5:1). */
+  onContainer: string;
+}
+
+const ink = neutral[900];
+export const candyPalette: Record<CandyKey, Record<Scheme, CandyColor>> = {
+  sun: {
+    light: { fill: kidsPalette.sun, onFill: ink, edge: kidsPalette.sunPressed, container: kidsPalette.sunContainer, onContainer: '#9A3412' },
+    dark: { fill: '#FB923C', onFill: ink, edge: '#EA580C', container: kidsPalette.sunContainerDark, onContainer: kidsPalette.sunOnContainerDark },
+  },
+  berry: {
+    light: { fill: '#9333EA', onFill: neutral[0], edge: '#6B21A8', container: '#F3E8FF', onContainer: '#6B21A8' },
+    dark: { fill: kidsPalette.berry400, onFill: ink, edge: '#A855F7', container: '#2E1A47', onContainer: '#E9D5FF' },
+  },
+  sky: {
+    light: { fill: '#0369A1', onFill: neutral[0], edge: '#075985', container: '#E0F2FE', onContainer: '#075985' },
+    dark: { fill: kidsPalette.sky, onFill: ink, edge: '#0284C7', container: '#0C2A3D', onContainer: '#BAE6FD' },
+  },
+  grass: {
+    light: { fill: '#15803D', onFill: neutral[0], edge: '#166534', container: '#DCFCE7', onContainer: '#166534' },
+    dark: { fill: '#4ADE80', onFill: ink, edge: '#16A34A', container: '#0F2E1B', onContainer: '#BBF7D0' },
+  },
+  rose: {
+    light: { fill: '#E11D48', onFill: neutral[0], edge: '#9F1239', container: '#FFE4E6', onContainer: '#9F1239' },
+    dark: { fill: '#FB7185', onFill: ink, edge: '#F43F5E', container: '#3B1420', onContainer: '#FECDD3' },
+  },
+  teal: {
+    light: { fill: teal[700], onFill: neutral[0], edge: '#115E59', container: teal[100], onContainer: '#115E59' },
+    dark: { fill: teal[400], onFill: ink, edge: '#0D9488', container: '#0F2E2C', onContainer: '#99F6E4' },
+  },
+};
+
+/** Order the kids screens cycle through (by unit, letter or sticker index). */
+export const CANDY_ORDER: readonly CandyKey[] = ['sun', 'berry', 'sky', 'grass', 'rose', 'teal'];
+
+export function candyFor(scheme: Scheme): Record<CandyKey, CandyColor> {
+  const out = {} as Record<CandyKey, CandyColor>;
+  (Object.keys(candyPalette) as CandyKey[]).forEach((k) => (out[k] = candyPalette[k][scheme]));
+  return out;
+}
+
+/** The n-th candy colour (wraps around). */
+export function candyAt(index: number, scheme: Scheme): CandyColor {
+  const i = ((Math.floor(index) % CANDY_ORDER.length) + CANDY_ORDER.length) % CANDY_ORDER.length;
+  return candyPalette[CANDY_ORDER[i]!][scheme];
+}
+
+/** One banner gradient per kids level (K1 purple, K2 blue, K3 green, K4 orange). White ink is >= 4.5:1 on every stop. */
+const levelGlass = { on: neutral[0], glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' };
+export const kidsLevelHeroes: readonly HeroGradient[] = [
+  { stops: ['#5B21B6', '#7E22CE', '#A21CAF'], onMuted: '#F3E8FF', ...levelGlass },
+  { stops: ['#1E40AF', '#1D4ED8', '#0369A1'], onMuted: '#E0F2FE', ...levelGlass },
+  { stops: ['#166534', '#15803D', '#0F766E'], onMuted: '#DCFCE7', ...levelGlass },
+  { stops: ['#9A3412', '#C2410C', '#B45309'], onMuted: '#FFF1E6', ...levelGlass },
+];
+
+/** Banner gradient for the n-th kids level (wraps around). */
+export function kidsLevelHero(index: number): HeroGradient {
+  const n = kidsLevelHeroes.length;
+  return kidsLevelHeroes[((Math.floor(index) % n) + n) % n]!;
+}
 
 /* ------------------------------------------------------------------ semantic roles */
 
@@ -586,6 +662,8 @@ export interface Theme {
   hero: HeroGradient;
   /** Per-skill colour families for this scheme. */
   skills: Record<SkillKey, SkillColor>;
+  /** Kids colour families for this scheme (used by the kids screens). */
+  candy: Record<CandyKey, CandyColor>;
 }
 
 export interface BuildThemeInput {
@@ -630,6 +708,7 @@ export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): T
     minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
     hero: heroGradients[track][scheme],
     skills: skillsFor(scheme),
+    candy: candyFor(scheme),
   };
 }
 

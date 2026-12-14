@@ -75,6 +75,15 @@ All exported from `@/components`.
 - Used on Home (continue hero), Course (`LevelHeader`), Unit, Practice (review), Profile (header) and the placement intro. Outlined cards, stat tiles, skill tiles and lesson rows carry a soft `e1` shadow; the tab bar shows the active tab on a pill.
 - Every change is gated on `!theme.isKids`: the kids track keeps its own look.
 
+## Kids polish
+- `theme.candy` holds six bright colour families (sun, berry, sky, grass, rose, teal), each with `fill`/`onFill`, `edge` (3D lip and outline), `container`/`onContainer`. `candyAt(i, scheme)` cycles them. All pairs are contrast-tested in `tests/tokens.test.ts`.
+- The kids hero (`theme.hero` on the kids track) is a sunset gradient (orange, pink, purple); `kidsLevelHero(i)` gives each level its own banner gradient (K1 purple, K2 blue, K3 green, K4 orange). `HeroSurface` takes `stops` and `sparkles` for these.
+- Map: "Next adventure" hero with a big Let's go button, gradient level banners with lesson counts, unit cards and trail in the unit's colour (sun is kept for the current lesson), white "open" nodes, coloured "done" nodes with a star pill, and sparkle/cloud doodles beside the path.
+- Sounds: hero with how many sounds are learned; letter tiles cycle colours, learned ones are filled and carry a star badge.
+- Rewards: hero with stars, streak and sticker counts; owned stickers sit on coloured tiles, locked ones are dashed mystery tiles.
+- Tab bar: the active tab sits on a sunny pill. Lesson results show sun rays behind the score ring.
+- Shared kids pieces live in `src/features/kids/parts.tsx` (`KidsStatPill`, `CandyBubble`, `CornerBadge`, `Doodle`).
+
 ## Icons
 `<Icon name="flame" size={24} color="primaryText" />`. Names are semantic (see `ICONS` in `src/icons/Icon.tsx`); add new ones there only. `accessibilityLabel` makes an icon non-decorative.
 

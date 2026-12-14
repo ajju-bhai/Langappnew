@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { AppBar, Banner, Button, Card, Chip, ProgressRing, Screen, Text } from '@/components';
 import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
@@ -36,6 +37,23 @@ export interface ResultsViewProps {
   secondary?: ResultAction;
 }
 
+/** Sun rays behind the results ring (kids). */
+export function Sunburst({ size, color }: { size: number; color: string }) {
+  const c = size / 2;
+  const rays = 14;
+  const d = Array.from({ length: rays }, (_, i) => {
+    const a0 = (i / rays) * Math.PI * 2;
+    const a1 = a0 + (Math.PI * 2) / rays / 2;
+    const p = (a: number, r: number) => `${(c + Math.cos(a) * r).toFixed(1)} ${(c + Math.sin(a) * r).toFixed(1)}`;
+    return `M ${c} ${c} L ${p(a0, c)} L ${p(a1, c)} Z`;
+  }).join(' ');
+  return (
+    <Svg width={size} height={size} pointerEvents="none" style={{ position: 'absolute' }}>
+      <Path d={d} fill={color} />
+    </Svg>
+  );
+}
+
 /** Accuracy ring, stars, XP and the mistakes to review. Shared by lessons and test-outs. */
 export function ResultsView({ title, accuracy, stars, xp, correct, total, mistakes, streak, sticker, banner, unlocked, celebrate = true, primary, secondary }: ResultsViewProps) {
   const theme = useTheme();
@@ -63,12 +81,17 @@ export function ResultsView({ title, accuracy, stars, xp, correct, total, mistak
       {banner ? <Banner tone={banner.tone} title={banner.title} message={banner.message} /> : null}
 
       <View style={{ alignItems: 'center', gap: theme.spacing.base }}>
-        <ProgressRing value={accuracy} size={kids ? 160 : 144} tone={accuracy >= 0.7 ? 'success' : 'warning'} label={copy.results.accuracy(pct)}>
-          <View style={{ alignItems: 'center' }}>
-            <Text variant="statLg">{`${pct}%`}</Text>
-            <Text variant="caption" color="textMuted">{`${correct}/${total}`}</Text>
+        <View style={{ alignItems: 'center', justifyContent: 'center', width: kids ? 260 : undefined, height: kids ? 220 : undefined }}>
+          {kids && stars > 0 ? <Sunburst size={260} color={theme.colors.primaryContainer} /> : null}
+          <View style={kids ? { backgroundColor: theme.colors.surface, borderRadius: 100, padding: 10 } : undefined}>
+            <ProgressRing value={accuracy} size={kids ? 160 : 144} tone={accuracy >= 0.7 ? 'success' : 'warning'} label={copy.results.accuracy(pct)}>
+              <View style={{ alignItems: 'center' }}>
+                <Text variant="statLg">{`${pct}%`}</Text>
+                <Text variant="caption" color="textMuted">{`${correct}/${total}`}</Text>
+              </View>
+            </ProgressRing>
           </View>
-        </ProgressRing>
+        </View>
         <View style={{ flexDirection: 'row', gap: theme.spacing.xs }} accessible accessibilityLabel={copy.results.stars(stars)}>
           {[1, 2, 3].map((n) => (
             <Animated.View key={n} entering={ZoomIn.delay(200 + n * 160).springify()}>

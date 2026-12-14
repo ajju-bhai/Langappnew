@@ -18,6 +18,11 @@ import {
   blend,
   heroGradients,
   skillPalette,
+  candyPalette,
+  candyAt,
+  CANDY_ORDER,
+  kidsLevelHero,
+  kidsLevelHeroes,
   type ColorRoles,
   type Scheme,
   type Track,
@@ -248,4 +253,42 @@ test('hero gradient: ink and muted ink >= 4.5:1 on every stop for teen and adult
       }
       assert.deepEqual(buildTheme({ track: t, scheme: s }).hero, h);
     }
+});
+
+test('kids hero gradient: ink and muted ink >= 4.5:1 on every stop', () => {
+  for (const s of SCHEMES) {
+    const h = heroGradients.kids[s];
+    for (const stop of h.stops) {
+      check('kids hero ink', h.on, stop, 4.5, `kids/${s}`);
+      check('kids hero muted ink', h.onMuted, stop, 4.5, `kids/${s}`);
+    }
+    assert.deepEqual(buildTheme({ track: 'kids', scheme: s }).hero, h);
+  }
+});
+
+test('kids level banners: ink and muted ink >= 4.5:1 on every stop, and the index wraps', () => {
+  for (const h of kidsLevelHeroes)
+    for (const stop of h.stops) {
+      check('level ink', h.on, stop, 4.5, 'kids level');
+      check('level muted ink', h.onMuted, stop, 4.5, 'kids level');
+    }
+  assert.equal(kidsLevelHero(kidsLevelHeroes.length), kidsLevelHeroes[0]);
+  assert.equal(kidsLevelHero(-1), kidsLevelHeroes[kidsLevelHeroes.length - 1]);
+});
+
+test('kids candy colours: ink pairs >= 4.5:1, edges >= 3:1 on surface, and container ink readable on bg and surface', () => {
+  for (const s of SCHEMES) {
+    const c = buildTheme({ track: 'kids', scheme: s }).colors;
+    for (const [k, v] of Object.entries(candyPalette)) {
+      const x = v[s];
+      check(`candy ${k} onFill`, x.onFill, x.fill, 4.5, s);
+      check(`candy ${k} onContainer`, x.onContainer, x.container, 4.5, s);
+      check(`candy ${k} onContainer on surface`, x.onContainer, c.surface, 4.5, s);
+      check(`candy ${k} onContainer on bg`, x.onContainer, c.bg, 4.5, s);
+      check(`candy ${k} edge on surface`, x.edge, c.surface, 3, s);
+    }
+    assert.deepEqual(buildTheme({ track: 'kids', scheme: s }).candy.sun, candyPalette.sun[s]);
+  }
+  assert.equal(candyAt(CANDY_ORDER.length, 'light'), candyPalette[CANDY_ORDER[0]!].light);
+  assert.equal(candyAt(-1, 'dark'), candyPalette[CANDY_ORDER[CANDY_ORDER.length - 1]!].dark);
 });

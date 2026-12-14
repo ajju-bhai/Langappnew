@@ -32,4 +32,11 @@ export const kidsCopy = {
   stickerCount: (n: number, total: number) => `${n} of ${total} stickers`,
   stickerLocked: 'Keep playing to win this one!',
   daysLabel: 'days',
+  nextUp: 'Next adventure',
+  letsGo: "Let's go!",
+  lessonsDone: (n: number, total: number) => `${n} of ${total} lessons`,
+  lettersLearned: (n: number, total: number) => `${n} of ${total} sounds learned`,
+  rewardsHint: 'Look at everything you won!',
+  stickerLockedShort: 'Locked',
+  allDone: 'All done!',
 } as const;
