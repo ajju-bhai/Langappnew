@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trackLabel, sortLearners, avatarEmoji, levelText, streakText, summarizeLearner, homeFor, showPickerAtLaunch } from '../src/features/profiles/logic/learners';
+import { trackLabel, sortLearners, avatarEmoji, levelText, levelProgress, lessonsText, streakText, summarizeLearner, homeFor, showPickerAtLaunch } from '../src/features/profiles/logic/learners';
 import { getCourse, emptyProgress, defaultPrefs, type UserProfile } from '../src/core';
 
 const mk = (id: string, name: string, track: UserProfile['track'], createdAt: number, avatar = 'initial'): UserProfile => ({
@@ -46,6 +46,27 @@ test('summarizeLearner', () => {
   const adult = summarizeLearner(mk('a', 'Raj', 'adult', 2), getCourse('en-adult'), emptyProgress(), 'k', Date.now(), 0);
   assert.equal(adult.removeNeedsGate, false);
   assert.equal(adult.active, false);
+  assert.equal(adult.lessonsDone, 0);
+  assert.equal(adult.lessonsLabel, 'No lessons yet');
+  assert.equal(adult.levelDone, 0);
+  assert.ok(adult.levelTotal > 0);
+});
+
+test('levelProgress and lessonsText', () => {
+  const course = getCourse('en-kids')!;
+  const first = course.levels.find((l) => l.status === 'available')!;
+  const firstTotal = first.units.reduce((n, u) => n + u.lessons.length, 0);
+  assert.deepEqual(levelProgress(course, emptyProgress()), { done: 0, total: firstTotal });
+  assert.deepEqual(levelProgress(undefined, emptyProgress()), { done: 0, total: 0 });
+  const p = emptyProgress();
+  const two = first.units[0]!.lessons.slice(0, 2);
+  for (const l of two) p.completedLessons[l.id] = { bestAccuracy: 1, stars: 3, completedAt: 1, attempts: 1 } as never;
+  const lp = levelProgress(course, p);
+  assert.equal(lp.total, firstTotal);
+  assert.equal(lp.done, two.length);
+  assert.equal(lessonsText(0), 'No lessons yet');
+  assert.equal(lessonsText(1), '1 lesson done');
+  assert.equal(lessonsText(7), '7 lessons done');
 });
 
 test('routes and launch picker', () => {

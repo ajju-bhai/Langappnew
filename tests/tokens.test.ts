@@ -23,6 +23,8 @@ import {
   CANDY_ORDER,
   kidsLevelHero,
   kidsLevelHeroes,
+  familyHero,
+  learnerColors,
   type ColorRoles,
   type Scheme,
   type Track,
@@ -291,4 +293,26 @@ test('kids candy colours: ink pairs >= 4.5:1, edges >= 3:1 on surface, and conta
   }
   assert.equal(candyAt(CANDY_ORDER.length, 'light'), candyPalette[CANDY_ORDER[0]!].light);
   assert.equal(candyAt(-1, 'dark'), candyPalette[CANDY_ORDER[CANDY_ORDER.length - 1]!].dark);
+});
+
+test('learner picker: family hero ink >= 4.5:1, track accents readable on every track surface and on their own tint', () => {
+  for (const sc of SCHEMES) {
+    const h = familyHero[sc];
+    for (const stop of h.stops) {
+      check('family hero on', h.on, stop, 4.5, sc);
+      check('family hero onMuted', h.onMuted, stop, 4.5, sc);
+    }
+    for (const t of TRACKS) {
+      const a = learnerColors[t][sc];
+      check(`${t} accent on its container`, a.accent, a.container, 4.5, sc);
+      // The picker is drawn in the active learner's theme, so every track's accent must read on every track's surface.
+      each((tt, ss, c) => {
+        if (ss !== sc) return;
+        check(`${t} accent on ${tt} surface`, a.accent, c.surface, 4.5, sc);
+        check(`${t} accent on ${tt} bg`, a.accent, c.bg, 4.5, sc);
+      });
+      // Learner cards put white text on the track's own hero gradient.
+      for (const stop of heroGradients[t][sc].stops) check(`${t} card header ink`, heroGradients[t][sc].on, stop, 4.5, sc);
+    }
+  }
 });

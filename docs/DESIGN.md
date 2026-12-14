@@ -92,3 +92,11 @@ All exported from `@/components`.
 
 ## Tests
 `tests/tokens.test.ts` asserts WCAG contrast for every text/surface and fill/on-fill pair for 3 tracks x 2 schemes, text-scale math and spacing/radius invariants. Run with `npm run test:core` once `src/design/tokens.ts` is in `tsconfig.core.json` (until then: `npx tsc -p tsconfig.tokens.json && node --test dist-tokens/tests/tokens.test.js`, then delete `dist-tokens`).
+
+## Learner picker polish
+
+The two "Who is learning?" screens are shared by every track, so they use colours that no single track owns.
+
+- **Learners (`/profiles`)**: a `familyHero` gradient header (indigo, violet, berry) with the title, a line under it, the learners' faces and a count. Each learner is a card whose header uses their own track's hero gradient (kids sunset, teen teal, adult violet) with a white-ringed avatar, track pill and a "Current" pill or chevron. The card body shows the current level, a level progress bar (`levelProgress`: lessons done of the level's total, tested-out units count in full), the streak and the lessons done. The current learner gets a 3px outline in their `learnerColors` accent. Manage mode adds Rename and Remove in the card body. "Add learner" is a dashed card with a gradient plus and the three tracks' pictures.
+- **Onboarding "Who is learning?"**: each track is a card with its picture on the track's hero gradient, an age pill and the blurb. The picked card takes the track's tint, a 3px accent outline and a filled check.
+- `learnerColors[track][scheme]` gives each track an accent and a soft tint. Tests check that every accent reads at 4.5:1 on every track's surface and background (the picker is drawn in the active learner's theme), and that the family hero and card headers keep white ink at 4.5:1.

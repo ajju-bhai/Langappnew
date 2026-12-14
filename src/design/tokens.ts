@@ -234,6 +234,26 @@ export function kidsLevelHero(index: number): HeroGradient {
   return kidsLevelHeroes[((Math.floor(index) % n) + n) % n]!;
 }
 
+/* ------------------------------------------------------------------ learner picker */
+
+/** Shared header for the "Who's learning?" screens: indigo to violet to berry, so no single track owns it. */
+export const familyHero: Record<Scheme, HeroGradient> = {
+  light: { stops: ['#312E81', violet[700], '#BE185D'], on: neutral[0], onMuted: '#F3E8FF', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.30)' },
+  dark: { stops: ['#1E1B4B', violet[800], '#9D174D'], on: neutral[0], onMuted: '#EDE4FB', glass: 'rgba(255,255,255,0.14)', glassBorder: 'rgba(255,255,255,0.26)' },
+};
+
+/** Each track's colour on a plain surface: card outline, progress fill and ink (>= 4.5:1 on any track's surface), plus a soft tint. */
+export interface LearnerColor {
+  accent: string;
+  container: string;
+}
+
+export const learnerColors: Record<Track, Record<Scheme, LearnerColor>> = {
+  kids: { light: { accent: '#C2410C', container: '#FFEDD5' }, dark: { accent: '#FDBA74', container: '#3A2412' } },
+  teen: { light: { accent: teal[700], container: teal[100] }, dark: { accent: teal[300], container: '#0F2E2C' } },
+  adult: { light: { accent: violet[700], container: violet[100] }, dark: { accent: violet[300], container: '#2A1F4D' } },
+};
+
 /* ------------------------------------------------------------------ semantic roles */
 
 export interface ColorRoles {

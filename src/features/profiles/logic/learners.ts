@@ -1,6 +1,6 @@
 /** Pure helpers for the "Who's learning?" screen (no React). */
 import type { AgeTrack, Course } from '../../../core/content/types';
-import { currentStreak, type Progress, type UserProfile } from '../../../core/engine';
+import { currentStreak, isTestedOut, type Progress, type UserProfile } from '../../../core/engine';
 import { continueInfo } from '../../../state/selectors';
 
 export const TRACK_LABELS: Readonly<Record<AgeTrack, string>> = { kids: 'Kids', teen: 'Young learner', adult: 'Adult' };
@@ -29,6 +29,31 @@ export function levelText(course: Course | undefined, progress: Progress | undef
   return last ? `${last.code} ${last.title}` : 'Not started';
 }
 
+/** Lessons finished in the level the learner is on (a tested-out unit counts all its lessons), and how many it has. */
+export function levelProgress(course: Course | undefined, progress: Progress | undefined): { done: number; total: number } {
+  if (!course) return { done: 0, total: 0 };
+  const cont = progress ? continueInfo(course, progress) : undefined;
+  const available = course.levels.filter((l) => l.status === 'available');
+  const level = cont?.level ?? (progress && Object.keys(progress.completedLessons).length ? available[available.length - 1] : available[0]);
+  if (!level) return { done: 0, total: 0 };
+  let done = 0;
+  let total = 0;
+  for (const unit of level.units) {
+    const testedOut = !!progress && isTestedOut(unit, progress, level.id);
+    for (const lesson of unit.lessons) {
+      total += 1;
+      if (testedOut || progress?.completedLessons[lesson.id]) done += 1;
+    }
+  }
+  return { done, total };
+}
+
+/** "5 lessons done" style text. */
+export function lessonsText(n: number): string {
+  if (n <= 0) return 'No lessons yet';
+  return n === 1 ? '1 lesson done' : `${n} lessons done`;
+}
+
 export function streakText(days: number): string {
   if (days <= 0) return 'No streak yet';
   return days === 1 ? '1 day streak' : `${days} day streak`;
@@ -42,6 +67,12 @@ export interface LearnerSummary {
   level: string;
   streak: number;
   streakLabel: string;
+  /** Lessons finished in the whole course. */
+  lessonsDone: number;
+  lessonsLabel: string;
+  /** Lessons done and total in the current level, for the card's progress bar. */
+  levelDone: number;
+  levelTotal: number;
   emoji: string | undefined;
   active: boolean;
   /** Removing a kids profile needs the parent gate. */
@@ -55,6 +86,8 @@ export function summarizeLearner(profile: UserProfile, course: Course | undefine
   const level = levelText(course, progress);
   const label = trackLabel(profile.track);
   const streakLabel = streakText(streak);
+  const lessonsDone = progress ? Object.keys(progress.completedLessons).length : 0;
+  const lp = levelProgress(course, progress);
   return {
     id: profile.id,
     name: profile.name,
@@ -63,6 +96,10 @@ export function summarizeLearner(profile: UserProfile, course: Course | undefine
     level,
     streak,
     streakLabel,
+    lessonsDone,
+    lessonsLabel: lessonsText(lessonsDone),
+    levelDone: lp.done,
+    levelTotal: lp.total,
     emoji: avatarEmoji(profile.avatar),
     active: profile.id === activeId,
     removeNeedsGate: profile.track === 'kids',

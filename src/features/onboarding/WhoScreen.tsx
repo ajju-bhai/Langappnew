@@ -2,12 +2,75 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import { Button, Picture, Screen, Text } from '@/components';
+import { Button, PressableScale, Screen, Text } from '@/components';
+import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
-import { ChoiceCard } from './ChoiceCard';
+import { heroGradients, learnerColors } from '@/design/tokens';
+import { GradientPanel } from '@/features/profiles/parts';
 import { useOnboarding } from './OnboardingContext';
 import { StepHeader } from './StepHeader';
-import { WHO_OPTIONS } from './logic/options';
+import { WHO_OPTIONS, type WhoOption } from './logic/options';
+
+/** One track as a card: a picture on the track's own gradient, the name, an age pill and what it offers. */
+function TrackChoiceCard({ option: o, selected, onPress }: { option: WhoOption; selected: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const hero = heroGradients[o.track][theme.scheme];
+  const lc = learnerColors[o.track][theme.scheme];
+  const title = `${o.title}, ${o.range.toLowerCase()}`;
+  return (
+    <PressableScale
+      onPress={onPress}
+      testID={`who-${o.track}`}
+      accessibilityRole="radio"
+      accessibilityLabel={`${title}. ${o.blurb}`}
+      accessibilityState={{ selected, checked: selected }}
+      style={{
+        flexDirection: 'row',
+        minHeight: 120,
+        borderRadius: theme.radius.xl,
+        borderWidth: selected ? 3 : 1.5,
+        borderColor: selected ? lc.accent : colors.borderStrong,
+        backgroundColor: selected ? lc.container : colors.surface,
+        overflow: 'hidden',
+        ...(selected ? theme.elevation.e2 : null),
+      }}
+    >
+      <GradientPanel stops={hero.stops} style={{ width: 100 }}>
+        <Text allowFontScaling={false} style={{ fontSize: 46, lineHeight: 58 }}>
+          {o.glyph}
+        </Text>
+      </GradientPanel>
+      <View style={{ flex: 1, padding: theme.spacing.base, gap: 6, justifyContent: 'center' }}>
+        <Text variant="title">{o.title}</Text>
+        <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, minHeight: 24, justifyContent: 'center', borderRadius: 999, backgroundColor: selected ? colors.surface : lc.container }}>
+          <Text variant="caption" style={{ color: lc.accent, fontWeight: '700' }}>
+            {o.range}
+          </Text>
+        </View>
+        <Text variant="bodySm" color={selected ? 'text' : 'textMuted'}>
+          {o.blurb}
+        </Text>
+      </View>
+      <View style={{ justifyContent: 'center', paddingRight: theme.spacing.base }}>
+        <View
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            borderWidth: 2,
+            borderColor: selected ? lc.accent : colors.borderStrong,
+            backgroundColor: selected ? lc.accent : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {selected ? <Icon name="check" size={18} color={colors.surface} /> : null}
+        </View>
+      </View>
+    </PressableScale>
+  );
+}
 
 export function WhoScreen() {
   const theme = useTheme();
@@ -32,15 +95,7 @@ export function WhoScreen() {
       <View accessibilityRole="radiogroup" style={{ gap: theme.spacing.base }}>
         {WHO_OPTIONS.map((o, i) => (
           <Animated.View key={o.track} entering={reduce ? undefined : FadeInDown.delay(80 * i).duration(260)}>
-            <ChoiceCard
-              title={`${o.title}, ${o.range.toLowerCase()}`}
-              subtitle={o.blurb}
-              leading={<Picture source={{ kind: 'emoji', glyph: o.glyph, tint: o.track === 'kids' ? 'sun' : o.track === 'teen' ? 'teal' : 'violet' }} size={64} />}
-              selected={draft.track === o.track}
-              onPress={() => set({ track: o.track })}
-              testID={`who-${o.track}`}
-              style={{ minHeight: 104 }}
-            />
+            <TrackChoiceCard option={o} selected={draft.track === o.track} onPress={() => set({ track: o.track })} />
           </Animated.View>
         ))}
       </View>

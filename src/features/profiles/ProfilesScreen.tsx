@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { getCourse } from '@/core';
-import { AppBar, Avatar, Button, BottomSheet, Card, Chip, Dialog, Screen, Text, TextField } from '@/components';
-import { Icon } from '@/icons/Icon';
+import { AppBar, Button, BottomSheet, Dialog, Screen, TextField } from '@/components';
 import { useTheme } from '@/design/theme';
 import { useAppStore } from '@/state/AppStore';
 import { useProfiles, useTesterMode } from '@/state/hooks';
 import { testerCopy } from '@/features/tester/copy';
-import { cleanName } from '@/features/onboarding/logic/options';
+import { cleanName, WHO_OPTIONS } from '@/features/onboarding/logic/options';
 import { ParentGateModal } from '@/features/parent/ParentGateModal';
 import { revokeParentAccess } from '@/features/parent/parentSession';
 import { markPickerHandled } from './launch';
+import { AddLearnerCard, FamilyHeader, LearnerCard } from './parts';
 import { homeFor, sortLearners, summarizeLearner, type LearnerSummary } from './logic/learners';
 
 /** "Who's learning?": every learner on this phone as a big card. Tap to switch, Manage to rename or remove. */
@@ -71,67 +70,20 @@ export function ProfilesScreen() {
     <Screen
       appBar={
         <AppBar
-          title="Who's learning?"
-          subtitle={manage ? 'Rename or remove a learner' : 'Tap a name to switch'}
+          title="Learners"
           onBack={back}
           actions={<Button label={manage ? 'Done' : 'Manage'} variant="ghost" size="sm" icon={manage ? 'check' : 'edit'} onPress={() => setManage((m) => !m)} testID="profiles-manage" />}
         />
       }
       gap={theme.layout.cardGap}
     >
+      <FamilyHeader title="Who's learning?" subtitle={manage ? 'Rename or remove a learner' : 'Tap a card to jump back in'} learners={learners} />
+
       {learners.map((l) => (
-        <Card
-          key={l.id}
-          variant={l.active ? 'elevated' : 'outlined'}
-          tone={l.active ? 'primary' : 'default'}
-          padding="md"
-          onPress={manage ? undefined : () => choose(l)}
-          accessibilityLabel={manage ? undefined : l.spoken}
-          accessibilityHint={manage ? undefined : 'Switch to this learner'}
-          testID={`profile-card-${l.name}`}
-          style={{ gap: theme.spacing.md, minHeight: 96 }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-            <Avatar name={l.name} emoji={l.emoji} size={64} />
-            <View style={{ flex: 1, gap: theme.spacing.xxs }}>
-              <Text variant="h3" color={l.active ? 'onPrimaryContainer' : 'text'} numberOfLines={2}>
-                {l.name}
-              </Text>
-              <Text variant="bodySm" color={l.active ? 'onPrimaryContainer' : 'textMuted'}>
-                {`${l.trackLabel} · ${l.level}`}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexWrap: 'wrap' }}>
-                <Icon name="flame" size={16} color={l.active ? 'onPrimaryContainer' : 'streak'} />
-                <Text variant="caption" color={l.active ? 'onPrimaryContainer' : 'textMuted'}>
-                  {l.streakLabel}
-                </Text>
-                {l.active ? <Chip label="Current" variant="status" tone="primary" /> : null}
-              </View>
-            </View>
-            {manage ? null : <Icon name="chevron" size={24} color={l.active ? 'onPrimaryContainer' : 'textSubtle'} />}
-          </View>
-          {manage ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              <Button label="Rename" variant="tonal" size="sm" icon="edit" onPress={() => startRename(l)} testID={`rename-${l.name}`} />
-              <Button label="Remove" variant="danger" size="sm" icon="trash" onPress={() => askRemove(l)} testID={`remove-${l.name}`} />
-            </View>
-          ) : null}
-        </Card>
+        <LearnerCard key={l.id} learner={l} manage={manage} onChoose={() => choose(l)} onRename={() => startRename(l)} onRemove={() => askRemove(l)} />
       ))}
 
-      <Card variant="outlined" padding="md" onPress={addLearner} accessibilityLabel="Add learner" testID="profiles-add" style={{ minHeight: 88, justifyContent: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryContainer }}>
-            <Icon name="plus" size={28} color="onPrimaryContainer" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text variant="h3">Add learner</Text>
-            <Text variant="bodySm" color="textMuted">
-              Kids, young learner or adult
-            </Text>
-          </View>
-        </View>
-      </Card>
+      <AddLearnerCard onPress={addLearner} glyphs={WHO_OPTIONS} />
 
       {testerMode ? (
         <Button label={testerCopy.openPanel} variant="tonal" icon="list" fullWidth onPress={() => router.push('/tester')} testID="profiles-open-tester-panel" />
