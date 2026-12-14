@@ -32,3 +32,5 @@ export * from './Picture';
 export * from './AudioButton';
 export * from './MicButton';
 export * from './FeedbackSheet';
+export * from './HeroSurface';
+export * from './IconBadge';

@@ -36,6 +36,12 @@ export const copy = {
     seeCourse: 'See the full course',
     lockedUnit: 'Opens after the earlier units',
     unitProgress: '{done} of {total} lessons',
+    unitPct: '{n}% of this unit',
+    statStreak: '{n} day streak',
+    statStreakOne: '1 day streak',
+    statXp: '{n} XP',
+    statWords: '{n} words',
+    today: 'Today',
   },
   goals: { travel: 'travel', work: 'work', exam: 'exams', everyday: 'everyday life' },
   course: {

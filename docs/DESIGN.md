@@ -68,6 +68,13 @@ All exported from `@/components`.
 | `MicButton` | `listening`, `unavailable`, `onPress`, `size` | Visual only. Pulse ring while listening (static ring under reduce-motion). 56dp pro, 72dp kids. |
 | `FeedbackSheet` | `kind` correct \| incorrect \| near, `answer`, `explanation`, `title`, `onContinue`, `continueLabel`, `children` | Not a modal: render it at the bottom of the player (absolute or as a sibling after the body). Announces itself to screen readers. Kids copy is always encouraging. |
 
+## Teen and adult polish (pro variant)
+- `theme.hero` is the track's hero gradient (`stops`, `on`, `onMuted`, `glass`, `glassBorder`); `theme.skills` gives one colour family per skill (`fg` on `container`). Both are contrast-tested in `tests/tokens.test.ts`.
+- `HeroSurface` draws the gradient with react-native-svg (no native module). Text on it uses `theme.hero.on` / `onMuted`; buttons use the `onHero` (solid white) or `glass` variants. `HeroPill` is a small glass stat pill.
+- `IconBadge` is an icon on a tinted rounded tile; `tone` takes a status role or a skill key. `skillToneForIcon()` maps a lesson skill icon to its colour.
+- Used on Home (continue hero), Course (`LevelHeader`), Unit, Practice (review), Profile (header) and the placement intro. Outlined cards, stat tiles, skill tiles and lesson rows carry a soft `e1` shadow; the tab bar shows the active tab on a pill.
+- Every change is gated on `!theme.isKids`: the kids track keeps its own look.
+
 ## Icons
 `<Icon name="flame" size={24} color="primaryText" />`. Names are semantic (see `ICONS` in `src/icons/Icon.tsx`); add new ones there only. `accessibilityLabel` makes an icon non-decorative.
 

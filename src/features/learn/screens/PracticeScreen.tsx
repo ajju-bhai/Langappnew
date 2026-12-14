@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AppBar, Banner, Button, Card, Chip, EmptyState, Icon, IconButton, LessonRow, Screen, Tabs, Text, useTheme } from '../components/ui';
+import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, LessonRow, Screen, Tabs, Text, useTheme } from '../components/ui';
 import { usePrefs, useSrs, useTesterMode } from '@/state/hooks';
 import { t } from '@/i18n/ui.en';
 import { ListSkeleton } from '../components/Skeletons';
@@ -20,9 +20,7 @@ function WritingCard({ task, onPress }: { task: WritingTaskItem; onPress: () => 
   return (
     <Card onPress={onPress} accessibilityLabel={`${task.title}. ${task.prompt}. ${status}`} style={{ gap: theme.spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={task.kind === 'essay' ? 'essay' : 'writing'} size={22} color="onPrimaryContainer" />
-        </View>
+        <IconBadge icon={task.kind === 'essay' ? 'essay' : 'writing'} tone="writing" size={44} />
         <View style={{ flex: 1 }}>
           <Text variant="title">{task.title}</Text>
           <Text variant="caption" color="textMuted">
@@ -77,20 +75,24 @@ export function PracticeScreen() {
   return (
     <Screen appBar={appBar} edges={['top', 'left', 'right']} gap={theme.layout.cardGap}>
       <Reveal>
-        <Card variant="elevated" tone={due > 0 ? 'primary' : 'default'} padding="lg" style={{ gap: theme.spacing.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-            <Icon name="cards" size={32} color={due > 0 ? 'onPrimaryContainer' : 'primaryText'} />
-            <View style={{ flex: 1 }}>
-              <Text variant="h3" color={due > 0 ? 'onPrimaryContainer' : 'text'}>
+        <HeroSurface padding={theme.spacing.lg}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
+            <View style={{ width: 52, height: 52, borderRadius: theme.radius.lg, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="cards" size={28} color={theme.hero.on} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="h3" color={theme.hero.on}>
                 {copy.practice.reviewTitle}
               </Text>
-              <Text variant="bodySm" color={due > 0 ? 'onPrimaryContainer' : 'textMuted'}>
+              <Text variant="bodySm" color={theme.hero.onMuted}>
                 {due > 0 ? (due === 1 ? copy.practice.reviewDueOne : copy.practice.reviewDue.replace('{n}', String(due))) : cards.length === 0 ? copy.practice.reviewNone : copy.practice.reviewCaughtUp}
               </Text>
             </View>
           </View>
-          <Button label={copy.practice.reviewCta} icon="play" fullWidth onPress={nav.review} disabled={cards.length === 0} variant={due > 0 ? 'primary' : 'tonal'} />
-        </Card>
+          {cards.length > 0 ? (
+            <Button label={copy.practice.reviewCta} icon="play" fullWidth onPress={nav.review} variant={due > 0 ? 'onHero' : 'glass'} style={{ marginTop: theme.spacing.base }} />
+          ) : null}
+        </HeroSurface>
       </Reveal>
 
       <Tabs

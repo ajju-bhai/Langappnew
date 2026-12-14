@@ -6,7 +6,8 @@ import { Icon, type IconName } from '../icons/Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger';
+/** `onHero` and `glass` are for buttons that sit on a HeroSurface gradient (teen and adult only). */
+export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'onHero' | 'glass';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -31,7 +32,7 @@ const KIDS_HEIGHT: Record<ButtonSize, number> = { sm: 64, md: 64, lg: 76 };
 const EDGE = 6;
 
 function useButtonColors(variant: ButtonVariant, disabled: boolean) {
-  const { colors } = useTheme();
+  const { colors, hero } = useTheme();
   if (disabled) return { bg: colors.disabledBg, fg: colors.disabledText, border: colors.border, edge: colors.border };
   switch (variant) {
     case 'primary':
@@ -40,6 +41,10 @@ function useButtonColors(variant: ButtonVariant, disabled: boolean) {
       return { bg: colors.danger, fg: colors.onDanger, border: 'transparent', edge: colors.onDangerContainer };
     case 'tonal':
       return { bg: colors.primaryContainer, fg: colors.onPrimaryContainer, border: 'transparent', edge: colors.primary };
+    case 'onHero':
+      return { bg: hero.on, fg: hero.stops[1], border: 'transparent', edge: hero.stops[0] };
+    case 'glass':
+      return { bg: hero.glass, fg: hero.on, border: hero.glassBorder, edge: hero.glassBorder };
     case 'ghost':
       return { bg: 'transparent', fg: colors.primaryText, border: 'transparent', edge: 'transparent' };
     case 'secondary':
@@ -144,7 +149,7 @@ export function Button({
           justifyContent: 'center',
           borderRadius: theme.radius.md,
           backgroundColor: c.bg,
-          borderWidth: variant === 'secondary' || disabled ? 1.5 : 0,
+          borderWidth: variant === 'secondary' || variant === 'glass' || disabled ? 1.5 : 0,
           borderColor: c.border,
         },
         style,

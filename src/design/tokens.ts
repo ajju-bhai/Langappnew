@@ -110,6 +110,54 @@ export const pictureTints = {
 } as const;
 export type PictureTint = keyof typeof pictureTints;
 
+/* ------------------------------------------------------------------ pro (teen + adult) accents */
+
+export type SkillKey = 'phonics' | 'vocabulary' | 'grammar' | 'listening' | 'speaking' | 'reading' | 'writing';
+
+/** One colour family per skill so tiles, icons and bars read at a glance. `fg` is >= 4.5:1 on `container` and >= 3:1 on surface. */
+export interface SkillColor {
+  fg: string;
+  container: string;
+}
+
+export const skillPalette: Record<SkillKey, Record<Scheme, SkillColor>> = {
+  vocabulary: { light: { fg: '#1D4ED8', container: '#DBEAFE' }, dark: { fg: '#93C5FD', container: '#14233F' } },
+  grammar: { light: { fg: violet[700], container: violet[100] }, dark: { fg: violet[300], container: '#2A1F4D' } },
+  listening: { light: { fg: teal[700], container: teal[100] }, dark: { fg: teal[300], container: '#0F2E2C' } },
+  speaking: { light: { fg: '#C2410C', container: '#FFEDD5' }, dark: { fg: '#FDBA74', container: '#3A2412' } },
+  reading: { light: { fg: '#15803D', container: '#DCFCE7' }, dark: { fg: '#86EFAC', container: '#0F2E1B' } },
+  writing: { light: { fg: '#BE185D', container: '#FCE7F3' }, dark: { fg: '#F9A8D4', container: '#3B1430' } },
+  phonics: { light: { fg: '#B45309', container: '#FEF3C7' }, dark: { fg: '#FCD34D', container: '#33260A' } },
+};
+
+/** Hero banner gradient (top-left to bottom-right) and the ink that sits on it. White text is >= 4.5:1 on every stop. */
+export interface HeroGradient {
+  stops: readonly [string, string, string];
+  /** Main text and icons on the hero. */
+  on: string;
+  /** Secondary text on the hero (already blended so it is a solid colour). */
+  onMuted: string;
+  /** Translucent panel laid over the hero (glass card, pills). */
+  glass: string;
+  glassBorder: string;
+}
+
+export const heroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  adult: {
+    light: { stops: ['#1E1B4B', '#4C1D95', '#6D28D9'], on: neutral[0], onMuted: '#E4DCFB', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+    dark: { stops: ['#15123A', '#3B1677', '#6D28D9'], on: neutral[0], onMuted: '#DCD3F7', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.18)' },
+  },
+  teen: {
+    light: { stops: ['#042F2E', '#115E59', '#0F766E'], on: neutral[0], onMuted: '#D3F1EE', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+    dark: { stops: ['#03211F', '#0D4A46', '#155E75'], on: neutral[0], onMuted: '#CBEDEA', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.18)' },
+  },
+  // Kids keep their own look; this entry only exists so every track has a value.
+  kids: {
+    light: { stops: [kidsPalette.sunPressed, kidsPalette.sunPressed, kidsPalette.sunPressed], on: neutral[0], onMuted: neutral[0], glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: [kidsPalette.sunPressed, kidsPalette.sunPressed, kidsPalette.sunPressed], on: neutral[0], onMuted: neutral[0], glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+  },
+};
+
 /* ------------------------------------------------------------------ semantic roles */
 
 export interface ColorRoles {
@@ -534,6 +582,10 @@ export interface Theme {
   a11y: typeof a11y;
   /** Minimum interactive target in dp for this variant. */
   minTarget: number;
+  /** Hero banner gradient for this track and scheme. */
+  hero: HeroGradient;
+  /** Per-skill colour families for this scheme. */
+  skills: Record<SkillKey, SkillColor>;
 }
 
 export interface BuildThemeInput {
@@ -544,6 +596,12 @@ export interface BuildThemeInput {
 
 export function variantForTrack(track: Track): Variant {
   return track === 'kids' ? 'kids' : 'pro';
+}
+
+export function skillsFor(scheme: Scheme): Record<SkillKey, SkillColor> {
+  const out = {} as Record<SkillKey, SkillColor>;
+  (Object.keys(skillPalette) as SkillKey[]).forEach((k) => (out[k] = skillPalette[k][scheme]));
+  return out;
 }
 
 export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): Theme {
@@ -570,6 +628,8 @@ export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): T
     motion,
     a11y,
     minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
+    hero: heroGradients[track][scheme],
+    skills: skillsFor(scheme),
   };
 }
 

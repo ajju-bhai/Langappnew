@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { AppBar, Button, Card, EmptyState, Icon, IconButton, LessonRow, ProgressBar, ProgressRing, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
+import { AppBar, Button, Card, EmptyState, HeroPill, HeroSurface, Icon, IconBadge, IconButton, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
 import { useActivity, useContinue, useSrs, useTesterMode } from '@/state/hooks';
 import { TesterChip } from '@/features/tester/TesterChip';
 import { useRouter } from 'expo-router';
@@ -38,7 +38,7 @@ export function HomeScreen() {
 
   const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (
     <AppBar
-      variant="large"
+      variant="small"
       title={profile ? `${greeting}, ${profile.name}` : greeting}
       subtitle={cont ? `${cont.level.code} · ${cont.level.title}` : undefined}
       scrollY={scrollY}
@@ -67,25 +67,52 @@ export function HomeScreen() {
       <TesterChip onPress={() => router.push('/tester')} />
       <Reveal index={idx++}>
         {cont ? (
-          <Card variant="elevated" tone="primary" padding="lg" style={{ gap: theme.spacing.base }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-              <ProgressRing value={unitCompletion(cont.unit, progress, cont.level.id)} size={72} label={`${cont.unit.title} progress`}>
-                <Text variant="statSm" color="onPrimaryContainer">{`${Math.round(unitCompletion(cont.unit, progress, cont.level.id) * 100)}%`}</Text>
-              </ProgressRing>
-              <View style={{ flex: 1, gap: theme.spacing.xxs }}>
-                <Text variant="overline" color="onPrimaryContainer">
-                  {cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startOverline : copy.home.continueOverline}
+          <HeroSurface padding={theme.spacing.lg} testID="home-hero">
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: theme.spacing.lg }}>
+              <HeroPill>
+                <Icon name="flame" size={14} color={theme.colors.streak} />
+                <Text variant="label" color={theme.hero.on}>
+                  {streakNow === 1 ? copy.home.statStreakOne : copy.home.statStreak.replace('{n}', String(streakNow))}
                 </Text>
-                <Text variant="h3" color="onPrimaryContainer" accessibilityRole="header">
-                  {cont.lesson.title}
+              </HeroPill>
+              <HeroPill>
+                <Icon name="star" size={14} color={theme.colors.star} />
+                <Text variant="label" color={theme.hero.on}>
+                  {copy.home.statXp.replace('{n}', String(progress.xp))}
                 </Text>
-                <Text variant="bodySm" color="onPrimaryContainer">
-                  {`${cont.unit.title} · ${copy.home.lessonOf.replace('{n}', String(cont.lessonNumber)).replace('{total}', String(cont.lessonCount))} · ${cont.lesson.estMinutes} min`}
+              </HeroPill>
+              <HeroPill>
+                <Icon name="vocabulary" size={14} color={theme.hero.on} />
+                <Text variant="label" color={theme.hero.on}>
+                  {copy.home.statWords.replace('{n}', String(progress.wordsKnown.length))}
                 </Text>
-              </View>
+              </HeroPill>
             </View>
-            <Button label={cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startCta : copy.home.continueCta} icon="play" size="lg" fullWidth onPress={() => start(cont.lesson.id)} />
-          </Card>
+            <Text variant="overline" color={theme.hero.onMuted}>
+              {cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startOverline : copy.home.continueOverline}
+            </Text>
+            <Text variant="h1" color={theme.hero.on} accessibilityRole="header" style={{ marginTop: theme.spacing.xs }}>
+              {cont.lesson.title}
+            </Text>
+            <Text variant="bodySm" color={theme.hero.onMuted} style={{ marginTop: theme.spacing.xs }}>
+              {`${cont.unit.title} · ${copy.home.lessonOf.replace('{n}', String(cont.lessonNumber)).replace('{total}', String(cont.lessonCount))} · ${cont.lesson.estMinutes} min`}
+            </Text>
+            <View style={{ marginTop: theme.spacing.lg, gap: theme.spacing.xs }}>
+              <ProgressBar value={unitCompletion(cont.unit, progress, cont.level.id)} height={6} color={theme.hero.on} trackColor={theme.hero.glass} label={`${cont.unit.title} progress`} />
+              <Text variant="caption" color={theme.hero.onMuted}>
+                {copy.home.unitPct.replace('{n}', String(Math.round(unitCompletion(cont.unit, progress, cont.level.id) * 100)))}
+              </Text>
+            </View>
+            <Button
+              label={cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startCta : copy.home.continueCta}
+              icon="play"
+              variant="onHero"
+              size="lg"
+              fullWidth
+              onPress={() => start(cont.lesson.id)}
+              style={{ marginTop: theme.spacing.lg }}
+            />
+          </HeroSurface>
         ) : (
           <Card variant="outlined">
             <EmptyState icon="trophy" title={copy.home.allDoneTitle} message={copy.home.allDoneBody} actionLabel={copy.home.seeCourse} onAction={nav.course} />
@@ -105,9 +132,7 @@ export function HomeScreen() {
             accessibilityLabel={dueCount > 0 ? (dueCount === 1 ? copy.home.reviewOne : copy.home.reviewTitle.replace('{n}', String(dueCount))) : copy.home.reviewNone}
             style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: theme.minTarget + 24 }}
           >
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: dueCount > 0 ? theme.colors.primaryContainer : theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="cards" size={24} color={dueCount > 0 ? 'onPrimaryContainer' : 'textMuted'} />
-            </View>
+            <IconBadge icon="cards" tone={dueCount > 0 ? 'secondary' : 'neutral'} size={44} />
             <View style={{ flex: 1 }}>
               <Text variant="title">{dueCount === 0 ? copy.home.reviewNone : dueCount === 1 ? copy.home.reviewOne : copy.home.reviewTitle.replace('{n}', String(dueCount))}</Text>
               <Text variant="bodySm" color="textMuted">
@@ -135,16 +160,17 @@ export function HomeScreen() {
                   key={r.unit.id}
                   onPress={() => nav.unit(r.unit.id)}
                   accessibilityLabel={`${r.unit.title}, level ${r.level.code}. ${r.unlocked ? copy.home.unitProgress.replace('{done}', String(done)).replace('{total}', String(r.unit.lessons.length)) : copy.home.lockedUnit}`}
-                  style={{ gap: theme.spacing.sm }}
+                  style={{ gap: theme.spacing.md }}
                 >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+                    <IconBadge icon={r.unlocked ? 'book' : 'lock'} tone={r.unlocked ? 'primary' : 'neutral'} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text variant="title">{r.unit.title}</Text>
                       <Text variant="bodySm" color="textMuted">
                         {r.unlocked ? copy.home.unitProgress.replace('{done}', String(done)).replace('{total}', String(r.unit.lessons.length)) : copy.home.lockedUnit}
                       </Text>
                     </View>
-                    <Chip variant="status" tone={r.goalMatch ? 'primary' : 'neutral'} label={r.level.code} icon={r.unlocked ? undefined : 'lock'} />
+                    <Chip variant="status" tone={r.goalMatch ? 'primary' : 'neutral'} label={r.level.code} />
                   </View>
                   {r.unlocked ? <ProgressBar value={r.completion} height={6} label={`${r.unit.title} progress`} /> : null}
                 </Card>

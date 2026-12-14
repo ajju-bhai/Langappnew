@@ -24,9 +24,17 @@ export function UnitCardView({ card, index, onOpen, onTestOut }: { card: UnitCar
       style={[{ gap: theme.spacing.md }, soon ? { opacity: 0.7, backgroundColor: theme.colors.surfaceAlt } : null]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.md }}>
-        <View style={{ width: 40, height: 40, borderRadius: theme.radius.md, backgroundColor: soon || locked ? theme.colors.disabledBg : theme.colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-          {soon || locked ? <Icon name="lock" size={20} color="disabledText" /> : state === 'complete' || state === 'tested_out' ? <Icon name="check" size={22} color="onPrimaryContainer" /> : <Text variant="statSm" color="onPrimaryContainer">{String(index + 1)}</Text>}
-        </View>
+        {(() => {
+          const done = state === 'complete' || state === 'tested_out';
+          const active = state === 'in_progress';
+          const bg = soon || locked ? theme.colors.disabledBg : done ? theme.colors.successContainer : active ? theme.colors.primary : theme.colors.primaryContainer;
+          const fg = soon || locked ? 'disabledText' : done ? 'onSuccessContainer' : active ? 'onPrimary' : 'onPrimaryContainer';
+          return (
+            <View style={{ width: 44, height: 44, borderRadius: theme.isKids ? theme.radius.md : 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+              {soon || locked ? <Icon name="lock" size={20} color={fg} /> : done ? <Icon name="check" size={22} color={fg} /> : <Text variant="statSm" color={fg}>{String(index + 1)}</Text>}
+            </View>
+          );
+        })()}
         <View style={{ flex: 1, gap: theme.spacing.xxs }}>
           <Text variant="title" color={soon ? 'disabledText' : 'text'}>
             {unit.title}

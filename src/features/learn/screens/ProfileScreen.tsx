@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, Icon, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
+import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
 import { useActivity, useContinue } from '@/state/hooks';
 import { t } from '@/i18n/ui.en';
 import { ActivityChart } from '../components/ActivityChart';
@@ -51,17 +51,37 @@ export function ProfileScreen() {
   return (
     <Screen appBar={appBar} edges={['top', 'left', 'right']} gap={theme.layout.cardGap}>
       <Reveal>
-        <Card variant="filled" tone="primary" padding="lg" style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-          <Avatar name={profile.name} emoji={emoji} size={64} />
-          <View style={{ flex: 1, gap: theme.spacing.xxs }}>
-            <Text variant="h2" color="onPrimaryContainer">
-              {profile.name}
-            </Text>
-            <Text variant="bodySm" color="onPrimaryContainer">
-              {[profile.goal ? copy.profile.goal.replace('{goal}', copy.goals[profile.goal]) : null, profile.dailyMinutes ? copy.profile.daily.replace('{n}', String(profile.dailyMinutes)) : null].filter(Boolean).join('  ·  ')}
-            </Text>
+        <HeroSurface padding={theme.spacing.lg}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
+            <View style={{ padding: 3, borderRadius: 40, borderWidth: 2, borderColor: theme.hero.glassBorder, backgroundColor: theme.hero.glass }}>
+              <Avatar name={profile.name} emoji={emoji} size={64} />
+            </View>
+            <View style={{ flex: 1, gap: theme.spacing.xxs }}>
+              <Text variant="h2" color={theme.hero.on}>
+                {profile.name}
+              </Text>
+              <Text variant="bodySm" color={theme.hero.onMuted}>
+                {[profile.goal ? copy.profile.goal.replace('{goal}', copy.goals[profile.goal]) : null, profile.dailyMinutes ? copy.profile.daily.replace('{n}', String(profile.dailyMinutes)) : null].filter(Boolean).join('  ·  ')}
+              </Text>
+            </View>
           </View>
-        </Card>
+          <View style={{ flexDirection: 'row', marginTop: theme.spacing.lg, borderRadius: theme.radius.lg, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, paddingVertical: theme.spacing.md }}>
+            {[
+              { v: String(streakNow), l: copy.profile.streak },
+              { v: String(progress.xp), l: copy.profile.xp },
+              { v: level ? level.code : '-', l: copy.profile.level },
+            ].map((s, i) => (
+              <View key={s.l} accessible accessibilityLabel={`${s.l}: ${s.v}`} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i === 0 ? 0 : 1, borderLeftColor: theme.hero.glassBorder }}>
+                <Text variant="stat" color={theme.hero.on}>
+                  {s.v}
+                </Text>
+                <Text variant="caption" color={theme.hero.onMuted} numberOfLines={1}>
+                  {s.l}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </HeroSurface>
       </Reveal>
 
       <Reveal index={1}>
@@ -75,10 +95,10 @@ export function ProfileScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
           <StatTile label={copy.profile.streak} value={streakNow} unit={streakNow === 1 ? 'day' : 'days'} icon="flame" tone="streak" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.xp} value={progress.xp} unit="XP" icon="star" tone="warning" style={{ flexBasis: 140 }} />
-          <StatTile label={copy.profile.words} value={progress.wordsKnown.length} icon="vocabulary" style={{ flexBasis: 140 }} />
+          <StatTile label={copy.profile.words} value={progress.wordsKnown.length} icon="vocabulary" tone="vocabulary" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.lessons} value={lessonsDone} icon="check-circle" tone="success" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.accuracy} value={lessonsDone === 0 ? '-' : `${accuracy}%`} icon="target" tone="info" style={{ flexBasis: 140 }} />
-          <StatTile label={copy.profile.minutes} value={act.week.minutes} unit="min" icon="clock" style={{ flexBasis: 140 }} />
+          <StatTile label={copy.profile.minutes} value={act.week.minutes} unit="min" icon="clock" tone="secondary" style={{ flexBasis: 140 }} />
         </View>
       </Reveal>
 
@@ -141,9 +161,7 @@ export function ProfileScreen() {
           <View style={{ gap: theme.spacing.md }}>
             {certs.map((c) => (
               <Card key={c.level.id} variant="elevated" accessibilityLabel={`${copy.profile.certTitle.replace('{code}', c.level.code)}. ${c.level.title}. ${dateLabel(c.completedAt, tz)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-                <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: theme.colors.warningContainer, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="medal" size={28} color="onWarningContainer" />
-                </View>
+                <IconBadge icon="medal" tone="warning" size={52} />
                 <View style={{ flex: 1, gap: theme.spacing.xxs }}>
                   <Text variant="title">{copy.profile.certTitle.replace('{code}', c.level.code)}</Text>
                   <Text variant="bodySm" color="textMuted">

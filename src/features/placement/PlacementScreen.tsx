@@ -3,7 +3,8 @@ import { BackHandler, View } from 'react-native';
 import Animated, { FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { gradeAnswer, gradeContext, getCourse, placement, placementBankFor, ttsLocaleFor, type Answer, type Course, type PlacementBank } from '@/core';
-import { Button, Dialog, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { Button, Card, Dialog, HeroSurface, IconBadge, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { Icon } from '@/icons/Icon';
 import { Illustration } from '@/ui/illustrations';
 import { ExerciseView } from '@/exercises';
 import { useTheme } from '@/design/theme';
@@ -105,16 +106,44 @@ function PlacementRun({ course, bank, from }: { course: Course; bank: PlacementB
         }
       >
         <View style={{ alignItems: 'center', gap: theme.spacing.base }}>
-          {kids ? <Illustration id="owl" size={120} /> : null}
+          {kids ? (
+            <Illustration id="owl" size={120} />
+          ) : (
+            <HeroSurface radius={36} padding={0} style={{ width: 112, height: 112, marginBottom: theme.spacing.sm }}>
+              <View style={{ width: 112, height: 112, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="target" size={56} color={theme.hero.on} />
+              </View>
+            </HeroSurface>
+          )}
           <Text variant="h1" align="center" accessibilityRole="header">
             {kids ? 'Grown-up level check' : t('placement.title')}
           </Text>
           <Text variant="body" color="textMuted" align="center">
             {kids ? 'Sit with your child for this one. They tap their answers, and it gets harder as they go.' : t('placement.intro')}
           </Text>
-          <Text variant="body" color="textMuted" align="center">
-            It takes about 5 to 10 minutes. There is no score to worry about.
-          </Text>
+          {kids ? (
+            <Text variant="body" color="textMuted" align="center">
+              It takes about 5 to 10 minutes. There is no score to worry about.
+            </Text>
+          ) : (
+            <Card style={{ alignSelf: 'stretch', gap: theme.spacing.base, marginTop: theme.spacing.sm }}>
+              {[
+                { icon: 'clock' as const, tone: 'secondary' as const, title: 'About 5 to 10 minutes', body: 'Up to 30 short questions.' },
+                { icon: 'chart' as const, tone: 'primary' as const, title: 'Adapts as you go', body: 'Questions get harder or easier with your answers.' },
+                { icon: 'shield' as const, tone: 'success' as const, title: 'No score to worry about', body: 'It only picks your starting level. You can change it later.' },
+              ].map((r) => (
+                <View key={r.title} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>
+                  <IconBadge icon={r.icon} tone={r.tone} size={40} />
+                  <View style={{ flex: 1 }}>
+                    <Text variant="title">{r.title}</Text>
+                    <Text variant="bodySm" color="textMuted">
+                      {r.body}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </Card>
+          )}
         </View>
       </Screen>
     );

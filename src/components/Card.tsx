@@ -35,6 +35,8 @@ export function Card({ variant = 'outlined', padding = 'md', tone = 'default', o
     borderWidth: variant === 'outlined' ? 1 : 0,
     borderColor: colors.border,
     ...(variant === 'elevated' ? theme.elevation.e2 : null),
+    // Teen and adult: outlined cards get a soft shadow too, so the page reads in layers rather than flat boxes.
+    ...(variant === 'outlined' && !theme.isKids && !toneBg ? theme.elevation.e1 : null),
   };
   if (onPress) {
     return (

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../design/theme';
 import { Icon, type IconName } from '../icons/Icon';
+import { IconBadge, skillToneForIcon } from './IconBadge';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -59,7 +60,8 @@ export function LessonRow({ title, skillIcon = 'book', minutes, state = 'availab
           alignItems: 'center',
           gap: theme.spacing.md,
           padding: theme.spacing.md,
-          borderRadius: theme.radius.md,
+          borderRadius: theme.isKids ? theme.radius.md : theme.radius.lg,
+          ...(theme.isKids || state === 'current' ? null : theme.elevation.e1),
           backgroundColor: state === 'current' ? colors.primaryContainer : colors.surface,
           borderWidth: 1,
           borderColor: state === 'current' ? colors.primary : colors.border,
@@ -67,9 +69,13 @@ export function LessonRow({ title, skillIcon = 'book', minutes, state = 'availab
         style,
       ]}
     >
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: badge.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={badge.icon} size={22} color={badge.fg} />
-      </View>
+      {!theme.isKids && state === 'available' ? (
+        <IconBadge icon={skillIcon} tone={skillToneForIcon(skillIcon) ?? 'primary'} size={44} />
+      ) : (
+        <View style={{ width: 44, height: 44, borderRadius: theme.isKids ? 22 : 14, backgroundColor: badge.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={badge.icon} size={22} color={badge.fg} />
+        </View>
+      )}
       <View style={{ flex: 1 }}>
         <Text variant="title" color={locked ? 'disabledText' : 'text'}>
           {title}

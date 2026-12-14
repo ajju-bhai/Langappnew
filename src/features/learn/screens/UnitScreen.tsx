@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { AppBar, Banner, Button, Card, Chip, EmptyState, Icon, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme } from '../components/ui';
+import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme } from '../components/ui';
 import { findUnit, levelOfUnit } from '@/core';
 import { useTestOuts, useTesterMode } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
@@ -53,6 +53,28 @@ export function UnitScreen({ unitId }: { unitId: string }) {
   return (
     <Screen appBar={bar} footer={footer} gap={theme.layout.cardGap}>
       <Reveal>
+        {!theme.isKids ? (
+          <HeroSurface padding={theme.spacing.lg}>
+            <Text variant="overline" color={theme.hero.onMuted}>{`${level.code} · ${level.title}`}</Text>
+            <Text variant="h2" color={theme.hero.on} accessibilityRole="header" style={{ marginTop: theme.spacing.xs }}>
+              {unit.title}
+            </Text>
+            <Text variant="bodySm" color={theme.hero.onMuted} style={{ marginTop: theme.spacing.sm }}>
+              {unit.description}
+            </Text>
+            <View style={{ marginTop: theme.spacing.lg, gap: theme.spacing.xs }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm }}>
+                <Text variant="label" color={theme.hero.on}>
+                  {copy.home.unitProgress.replace('{done}', String(card.doneLessons)).replace('{total}', String(card.totalLessons))}
+                </Text>
+                <Text variant="label" color={theme.hero.onMuted}>
+                  {copy.course.minutes.replace('{n}', String(card.minutes))}
+                </Text>
+              </View>
+              <ProgressBar value={card.completion} height={8} color={theme.hero.on} trackColor={theme.hero.glass} label={`${unit.title} progress`} />
+            </View>
+          </HeroSurface>
+        ) : (
         <Card variant="filled" tone="primary" padding="lg" style={{ gap: theme.spacing.md }}>
           <Text variant="body" color="onPrimaryContainer">
             {unit.description}
@@ -70,6 +92,7 @@ export function UnitScreen({ unitId }: { unitId: string }) {
           </View>
           {card.testedOut ? <Chip variant="status" tone="success" icon="check" label={copy.course.testedOut} /> : null}
         </Card>
+        )}
       </Reveal>
 
       {card.testedOut ? <Banner tone="success" message={copy.unit.testedOutBanner} /> : null}
@@ -85,18 +108,22 @@ export function UnitScreen({ unitId }: { unitId: string }) {
       {unit.objectives.length > 0 ? (
         <Reveal index={1}>
           <SectionHeader title={copy.unit.objectives} />
-          <View style={{ gap: theme.spacing.sm }}>
+          <Card style={{ gap: theme.spacing.md }}>
             {unit.objectives.map((o) => (
-              <View key={o} style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}>
-                <View style={{ marginTop: 2 }}>
-                  <Icon name="check-circle" size={20} color="primaryText" />
-                </View>
+              <View key={o} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' }}>
+                {theme.isKids ? (
+                  <View style={{ marginTop: 2 }}>
+                    <Icon name="check-circle" size={20} color="primaryText" />
+                  </View>
+                ) : (
+                  <IconBadge icon="check" tone="primary" size={26} shape="circle" />
+                )}
                 <Text variant="body" style={{ flex: 1 }}>
                   {o}
                 </Text>
               </View>
             ))}
-          </View>
+          </Card>
         </Reveal>
       ) : null}
 

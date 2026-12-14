@@ -16,6 +16,8 @@ import {
   resolveScheme,
   spacing,
   blend,
+  heroGradients,
+  skillPalette,
   type ColorRoles,
   type Scheme,
   type Track,
@@ -223,4 +225,27 @@ test('resolveScheme and normaliseTextScale', () => {
   assert.equal(normaliseTextScale(1.3), 1.3);
   assert.equal(normaliseTextScale(2), 1);
   assert.equal(normaliseTextScale(undefined), 1);
+});
+
+test('pro skill colours: icon ink >= 4.5:1 on its container and >= 3:1 on surface and bg', () => {
+  for (const s of SCHEMES) {
+    const c = buildTheme({ track: 'adult', scheme: s }).colors;
+    for (const [k, v] of Object.entries(skillPalette)) {
+      check(`skill ${k}`, v[s].fg, v[s].container, 4.5, s);
+      check(`skill ${k} on surface`, v[s].fg, c.surface, 3, s);
+      check(`skill ${k} on bg`, v[s].fg, c.bg, 3, s);
+    }
+  }
+});
+
+test('hero gradient: ink and muted ink >= 4.5:1 on every stop for teen and adult', () => {
+  for (const t of ['adult', 'teen'] as const)
+    for (const s of SCHEMES) {
+      const h = heroGradients[t][s];
+      for (const stop of h.stops) {
+        check('hero ink', h.on, stop, 4.5, `${t}/${s}`);
+        check('hero muted ink', h.onMuted, stop, 4.5, `${t}/${s}`);
+      }
+      assert.deepEqual(buildTheme({ track: t, scheme: s }).hero, h);
+    }
 });

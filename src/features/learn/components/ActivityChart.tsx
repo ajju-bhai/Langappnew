@@ -22,7 +22,7 @@ function Bar({ bar, index }: { bar: ChartBar; index: number }) {
       </Text>
       <Animated.View
         style={[
-          { width: '62%', maxWidth: 28, borderTopLeftRadius: theme.radius.sm, borderTopRightRadius: theme.radius.sm, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: bar.isToday ? theme.colors.primary : theme.colors.borderStrong },
+          { width: '62%', maxWidth: 28, borderTopLeftRadius: theme.radius.sm, borderTopRightRadius: theme.radius.sm, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: bar.isToday || !theme.isKids ? theme.colors.primary : theme.colors.borderStrong, opacity: bar.isToday || theme.isKids ? 1 : 0.38 },
           style,
         ]}
       />
