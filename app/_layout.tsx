@@ -12,6 +12,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } f
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { AppStoreProvider, useAppStore } from '@/state/AppStore';
 import { useActiveProfile } from '@/state/hooks';
+import { getCourse } from '@/core';
 import { ThemeProvider, useTheme } from '@/design/theme';
 import type { SchemePreference } from '@/design/theme';
 import type { Track } from '@/design/tokens';
@@ -24,6 +25,7 @@ registerKidsIllustrations();
 /** Profile fields the theme cares about. Read defensively: the state shape may gain or lose optional fields. */
 interface ThemeProfileShape {
   track?: Track;
+  courseId?: string;
   prefs?: { theme?: SchemePreference; textScale?: number };
 }
 
@@ -48,8 +50,9 @@ function Shell() {
 function ThemedApp() {
   const profile = useActiveProfile() as unknown as ThemeProfileShape | null;
   const track: Track = profile?.track ?? 'adult';
+  const lang = (profile?.courseId ? getCourse(profile.courseId)?.targetLang : undefined) ?? 'en';
   return (
-    <ThemeProvider track={track} schemePref={profile?.prefs?.theme ?? 'system'} textScale={profile?.prefs?.textScale ?? 1}>
+    <ThemeProvider track={track} lang={lang} schemePref={profile?.prefs?.theme ?? 'system'} textScale={profile?.prefs?.textScale ?? 1}>
       <ToastProvider>
         <Shell />
       </ToastProvider>

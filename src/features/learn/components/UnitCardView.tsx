@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Badge, Card, Chip, Icon, ProgressBar, Text, useTheme } from './ui';
 import { copy } from '../copy';
 import { cooldownLabel, type UnitCard } from '../logic/course';
+import { candyAt } from '@/design/tokens';
 
 /** One unit in the course browser. */
 export function UnitCardView({ card, index, onOpen, onTestOut }: { card: UnitCard; index: number; onOpen: () => void; onTestOut: () => void }) {
@@ -21,14 +22,20 @@ export function UnitCardView({ card, index, onOpen, onTestOut }: { card: UnitCar
       disabled={soon}
       accessibilityLabel={a11y}
       accessibilityRole={soon ? 'none' : 'button'}
-      style={[{ gap: theme.spacing.md }, soon ? { opacity: 0.7, backgroundColor: theme.colors.surfaceAlt } : null]}
+      style={[
+        { gap: theme.spacing.md },
+        theme.colourful && !soon && !locked ? { borderLeftWidth: 6, borderLeftColor: candyAt(index, theme.scheme).edge } : null,
+        soon ? { opacity: 0.7, backgroundColor: theme.colors.surfaceAlt } : null,
+      ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.md }}>
         {(() => {
           const done = state === 'complete' || state === 'tested_out';
           const active = state === 'in_progress';
-          const bg = soon || locked ? theme.colors.disabledBg : done ? theme.colors.successContainer : active ? theme.colors.primary : theme.colors.primaryContainer;
-          const fg = soon || locked ? 'disabledText' : done ? 'onSuccessContainer' : active ? 'onPrimary' : 'onPrimaryContainer';
+          // French and kids: each unit gets its own bright colour instead of the track accent.
+          const candy = theme.colourful ? candyAt(index, theme.scheme) : null;
+          const bg = soon || locked ? theme.colors.disabledBg : done ? theme.colors.successContainer : candy ? (active ? candy.fill : candy.container) : active ? theme.colors.primary : theme.colors.primaryContainer;
+          const fg = soon || locked ? 'disabledText' : done ? 'onSuccessContainer' : candy ? (active ? candy.onFill : candy.onContainer) : active ? 'onPrimary' : 'onPrimaryContainer';
           return (
             <View style={{ width: 44, height: 44, borderRadius: theme.isKids ? theme.radius.md : 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
               {soon || locked ? <Icon name="lock" size={20} color={fg} /> : done ? <Icon name="check" size={22} color={fg} /> : <Text variant="statSm" color={fg}>{String(index + 1)}</Text>}

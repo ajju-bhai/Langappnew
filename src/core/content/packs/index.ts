@@ -1,10 +1,12 @@
 import type { ContentPack, Course, Language, PlacementBank } from '../types';
 import { englishPack } from './en';
+import { frenchPack } from './fr';
 
 export { englishPack, englishKidsCourse, englishTeenCourse, englishAdultCourse, mergeGlossary, LEGACY_LESSON_IDS, LEGACY_COURSE_IDS } from './en';
+export { frenchPack, frenchKidsCourse, frenchTeenCourse, frenchAdultCourse } from './fr';
 
 /** Every pack bundled with the app. Add a language by adding its pack here (plus its core/lang data). */
-export const ALL_PACKS: readonly ContentPack[] = [englishPack];
+export const ALL_PACKS: readonly ContentPack[] = [englishPack, frenchPack];
 
 export function allCourses(packs: readonly ContentPack[] = ALL_PACKS): Course[] {
   return packs.flatMap((p) => p.courses);
@@ -27,9 +29,20 @@ export function ttsLocaleFor(course: Course, packs: readonly ContentPack[] = ALL
   return getLanguage(course.targetLang, packs)?.ttsLocale ?? course.targetLang;
 }
 
-/** Courses for a learning track: kids -> kids, teen -> teen, adult -> adult. */
+/** Courses for a learning track: kids -> kids, teen -> teen, adult -> adult. English comes first. */
 export function coursesForTrack(track: 'kids' | 'teen' | 'adult', packs: readonly ContentPack[] = ALL_PACKS): Course[] {
   return allCourses(packs).filter((c) => c.track === track);
+}
+
+/** The course for a track in a language ('en', 'fr'), falling back to the track's first course. */
+export function courseFor(track: 'kids' | 'teen' | 'adult', lang: string, packs: readonly ContentPack[] = ALL_PACKS): Course | undefined {
+  const list = coursesForTrack(track, packs);
+  return list.find((c) => c.targetLang === lang) ?? list[0];
+}
+
+/** Languages that have at least one course, in pack order. */
+export function learnableLanguages(packs: readonly ContentPack[] = ALL_PACKS): Language[] {
+  return packs.flatMap((p) => p.languages.filter((l) => p.courses.some((c) => c.targetLang === l.code)));
 }
 
 export function getPlacementBank(bankId: string, packs: readonly ContentPack[] = ALL_PACKS): PlacementBank | undefined {

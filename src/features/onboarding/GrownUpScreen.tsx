@@ -59,7 +59,7 @@ function Inner({
 
   if (stage === 'gate') {
     return (
-      <Screen appBar={<StepHeader step={3} total={4} onBack={() => setStage('note')} />} contentContainerStyle={{ justifyContent: 'center' }}>
+      <Screen appBar={<StepHeader step={4} total={5} onBack={() => setStage('note')} />} contentContainerStyle={{ justifyContent: 'center' }}>
         <ParentGate
           reason="This step is for a parent or carer."
           cancelLabel="Back"
@@ -76,7 +76,7 @@ function Inner({
   if (stage === 'settings') {
     return (
       <Screen
-        appBar={<StepHeader step={3} total={4} onBack={() => setStage('note')} />}
+        appBar={<StepHeader step={4} total={5} onBack={() => setStage('note')} />}
         gap={theme.spacing.xl}
         footer={<Button label="Continue" size="lg" fullWidth onPress={onFinish} testID="grownup-continue" />}
       >
@@ -103,7 +103,7 @@ function Inner({
 
   return (
     <Screen
-      appBar={<StepHeader step={3} total={4} onBack={onBack} />}
+      appBar={<StepHeader step={4} total={5} onBack={onBack} />}
       gap={theme.spacing.xl}
       footer={<Button label="I am the grown-up" size="lg" fullWidth onPress={() => setStage('gate')} testID="grownup-start" />}
     >

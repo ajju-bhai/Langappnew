@@ -17,6 +17,8 @@ import {
   spacing,
   blend,
   heroGradients,
+  frenchHeroGradients,
+  heroFor,
   skillPalette,
   candyPalette,
   candyAt,
@@ -315,4 +317,23 @@ test('learner picker: family hero ink >= 4.5:1, track accents readable on every 
       for (const stop of heroGradients[t][sc].stops) check(`${t} card header ink`, heroGradients[t][sc].on, stop, 4.5, sc);
     }
   }
+});
+
+test('French heroes: ink and muted ink >= 4.5:1 on every stop, used only when learning French', () => {
+  for (const t of ['kids', 'teen', 'adult'] as const)
+    for (const s of SCHEMES) {
+      const h = frenchHeroGradients[t][s];
+      for (const stop of h.stops) {
+        check('French hero ink', h.on, stop, 4.5, `fr/${t}/${s}`);
+        check('French hero muted ink', h.onMuted, stop, 4.5, `fr/${t}/${s}`);
+      }
+      assert.deepEqual(heroFor(t, s, 'fr'), h);
+      assert.deepEqual(heroFor(t, s, 'en'), heroGradients[t][s]);
+      const fr = buildTheme({ track: t, scheme: s, lang: 'fr' });
+      assert.deepEqual(fr.hero, h);
+      assert.equal(fr.lang, 'fr');
+      assert.equal(fr.colourful, true);
+      assert.equal(buildTheme({ track: t, scheme: s }).colourful, t === 'kids', 'English teen and adult keep their calm look');
+      assert.ok(candyAt(0, s).fill);
+    }
 });

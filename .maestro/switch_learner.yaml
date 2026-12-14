@@ -14,6 +14,10 @@ appId: com.wordtrail.app
     id: "who-adult"
 - tapOn: "Continue"
 - tapOn:
+    id: "lang-en"
+- tapOn:
+    id: "lang-continue"
+- tapOn:
     id: "name-input"
 - inputText: "Meera"
 - hideKeyboard

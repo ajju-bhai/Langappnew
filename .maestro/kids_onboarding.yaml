@@ -8,6 +8,10 @@ appId: com.wordtrail.app
     id: "who-kids"
 - tapOn: "Continue"
 - tapOn:
+    id: "lang-en"
+- tapOn:
+    id: "lang-continue"
+- tapOn:
     id: "name-input"
 - inputText: "Mia"
 - hideKeyboard

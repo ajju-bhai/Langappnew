@@ -149,4 +149,11 @@ export const COMMON_PICTURES: Record<string, PictureEntry> = {
   office: { kind: 'emoji', glyph: '🏢', tint: 'neutral' },
   email: { kind: 'emoji', glyph: '📧', tint: 'sky' },
   calendar: { kind: 'emoji', glyph: '📅', tint: 'sky' },
+  // Added for the French course (letter anchors and first words).
+  koala: { kind: 'emoji', glyph: '🐨', tint: 'neutral' },
+  taxi: { kind: 'emoji', glyph: '🚕', tint: 'sun' },
+  snail: { kind: 'emoji', glyph: '🐌', tint: 'grass' },
+  croissant: { kind: 'emoji', glyph: '🥐', tint: 'amber' },
+  baguette: { kind: 'emoji', glyph: '🥖', tint: 'amber' },
+  mushroom: { kind: 'emoji', glyph: '🍄', tint: 'rose' },
 };

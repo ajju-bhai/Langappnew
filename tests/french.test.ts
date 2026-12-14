@@ -14,7 +14,7 @@ test('French pack validates with 0 errors and 0 warnings and is found through th
   assert.equal(getCourse('fr-adult', [frenchPack])!.targetLang, 'fr');
   assert.equal(getLanguage('fr', [frenchPack])!.ttsLocale, 'fr-FR');
   assert.equal(ttsLocaleFor(course, [frenchPack]), 'fr-FR');
-  assert.equal(getCourse('fr-adult'), undefined, 'not part of the shipped packs');
+  assert.equal(getCourse('fr-adult')!.levels[0]!.code, 'F1', 'the shipped French course, not this test fixture');
 });
 
 test('French lesson plays to 3 stars: only core/lang/fr.ts is language specific', () => {

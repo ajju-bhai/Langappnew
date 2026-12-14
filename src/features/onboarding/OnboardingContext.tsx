@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { coursesForTrack, type AgeTrack, type GoalTag, type Parental, type UserProfile } from '@/core';
+import { courseFor, type AgeTrack, type GoalTag, type Parental, type UserProfile } from '@/core';
 import { ThemeProvider } from '@/design/theme';
 import { useProfiles } from '@/state/hooks';
-import { avatarChoices, cleanName, DEFAULT_MINUTES, onboardingParentalDefaults, WHO_OPTIONS } from './logic/options';
+import { avatarChoices, cleanName, DEFAULT_MINUTES, onboardingParentalDefaults, WHO_OPTIONS, type LearnLang } from './logic/options';
 
 export interface OnboardingDraft {
   track: AgeTrack | null;
+  /** Language to learn. */
+  lang: LearnLang;
   name: string;
   avatar: string;
   goal: GoalTag;
@@ -30,7 +32,7 @@ export function useOnboarding(): OnboardingValue {
   return v;
 }
 
-const INITIAL: OnboardingDraft = { track: null, name: '', avatar: '', goal: 'everyday', minutes: DEFAULT_MINUTES, parental: onboardingParentalDefaults() };
+const INITIAL: OnboardingDraft = { track: null, lang: 'en', name: '', avatar: '', goal: 'everyday', minutes: DEFAULT_MINUTES, parental: onboardingParentalDefaults() };
 
 /** Holds the answers of the onboarding screens and themes them with the chosen learner's track. */
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
@@ -50,7 +52,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const commit = useCallback((): UserProfile | null => {
     if (!draft.track) return null;
     const option = WHO_OPTIONS.find((o) => o.track === draft.track)!;
-    const course = coursesForTrack(draft.track)[0];
+    const course = courseFor(draft.track, draft.lang);
     if (!course) return null;
     const kids = draft.track === 'kids';
     const fields = {
@@ -75,7 +77,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const value = useMemo(() => ({ draft, set, profileId, commit }), [draft, set, profileId, commit]);
   return (
     <Ctx.Provider value={value}>
-      <ThemeProvider track={draft.track ?? 'adult'}>{children}</ThemeProvider>
+      <ThemeProvider track={draft.track ?? 'adult'} lang={draft.lang}>{children}</ThemeProvider>
     </Ctx.Provider>
   );
 }

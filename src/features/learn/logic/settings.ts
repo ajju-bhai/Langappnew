@@ -31,4 +31,4 @@ export function nearestSpeed(rate: number): number {
 }
 
 export const ON_DEVICE_NOTE =
-  'When this is on, speech is recognised on your phone only, which needs the offline English voice model. When it is off, Android may send what you say to Google speech recognition, which is free and needs no account. WordTrail keeps your scores, never your recordings.';
+  'When this is on, speech is recognised on your phone only, which needs the offline voice model for the language you are learning. When it is off, Android may send what you say to Google speech recognition, which is free and needs no account. WordTrail keeps your scores, never your recordings.';

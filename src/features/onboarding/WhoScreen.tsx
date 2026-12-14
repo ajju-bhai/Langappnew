@@ -80,9 +80,9 @@ export function WhoScreen() {
 
   return (
     <Screen
-      appBar={<StepHeader step={1} total={4} onBack={() => router.back()} />}
+      appBar={<StepHeader step={1} total={5} onBack={() => router.back()} />}
       gap={theme.spacing.base}
-      footer={<Button label="Continue" size="lg" fullWidth disabled={!draft.track} onPress={() => router.push('/onboarding/profile')} testID="who-continue" />}
+      footer={<Button label="Continue" size="lg" fullWidth disabled={!draft.track} onPress={() => router.push('/onboarding/language')} testID="who-continue" />}
     >
       <View style={{ gap: theme.spacing.xs }}>
         <Text variant="h1" accessibilityRole="header">

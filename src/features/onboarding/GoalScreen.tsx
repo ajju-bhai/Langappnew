@@ -8,11 +8,11 @@ import type { GoalTag } from '@/core';
 import { ChoiceCard } from './ChoiceCard';
 import { useOnboarding } from './OnboardingContext';
 import { StepHeader } from './StepHeader';
-import { GOAL_OPTIONS, MINUTE_OPTIONS } from './logic/options';
+import { GOAL_OPTIONS, languageName, MINUTE_OPTIONS } from './logic/options';
 
 const GOAL_ICON: Record<GoalTag, IconName> = { everyday: 'home', work: 'users', travel: 'map', exam: 'school' };
 
-/** Teen and adult: what the English is for, and how long to practise each day. */
+/** Teen and adult: what the language is for, and how long to practise each day. */
 export function GoalScreen() {
   const theme = useTheme();
   const router = useRouter();
@@ -26,13 +26,13 @@ export function GoalScreen() {
 
   return (
     <Screen
-      appBar={<StepHeader step={3} total={4} onBack={() => router.back()} />}
+      appBar={<StepHeader step={4} total={5} onBack={() => router.back()} />}
       gap={theme.spacing.xl}
       footer={<Button label="Continue" size="lg" fullWidth onPress={next} testID="goal-continue" />}
     >
       <View style={{ gap: theme.spacing.md }}>
         <Text variant="h1" accessibilityRole="header">
-          What do you want English for?
+          {`What do you want ${languageName(draft.lang)} for?`}
         </Text>
         <View accessibilityRole="radiogroup" style={{ gap: theme.spacing.md }}>
           {GOAL_OPTIONS.map((g) => (

@@ -26,7 +26,7 @@ export function ProfileScreen() {
 
   return (
     <Screen
-      appBar={<StepHeader step={2} total={4} onBack={() => router.back()} />}
+      appBar={<StepHeader step={3} total={5} onBack={() => router.back()} />}
       gap={theme.spacing.xl}
       footer={<Button label="Continue" size="lg" fullWidth disabled={!hasName} onPress={next} testID="profile-continue" />}
     >

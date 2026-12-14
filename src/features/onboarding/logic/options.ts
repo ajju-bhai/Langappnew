@@ -19,8 +19,46 @@ export interface WhoOption {
 export const WHO_OPTIONS: readonly WhoOption[] = [
   { track: 'kids', ageBand: '4-8', title: 'Kids', range: 'Ages 4 to 10', blurb: 'Pictures, sounds and games. A grown-up sets it up.', glyph: '🐣' },
   { track: 'teen', ageBand: '9-15', title: 'Young learner', range: 'Ages 11 to 17', blurb: 'Grammar, vocabulary and writing for school and beyond.', glyph: '🎧' },
-  { track: 'adult', ageBand: '16+', title: 'Adult', range: 'Ages 18 and up', blurb: 'Practical English for work, travel and everyday life.', glyph: '🧭' },
+  { track: 'adult', ageBand: '16+', title: 'Adult', range: 'Ages 18 and up', blurb: 'Practical language for work, travel and everyday life.', glyph: '🧭' },
 ];
+
+export type LearnLang = 'en' | 'fr';
+
+export interface LanguageOption {
+  lang: LearnLang;
+  title: string;
+  nativeName: string;
+  glyph: string;
+  /** What the course offers, by track. */
+  blurb: Record<AgeTrack, string>;
+}
+
+/** Languages a new learner can pick. English stays first and is the default. */
+export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
+  {
+    lang: 'en',
+    title: 'English',
+    nativeName: 'English',
+    glyph: '💬',
+    blurb: { kids: 'Letter sounds, first words and little stories.', teen: 'Grammar, vocabulary and writing for school and beyond.', adult: 'Practical English for work, travel and everyday life.' },
+  },
+  {
+    lang: 'fr',
+    title: 'French',
+    nativeName: 'Français',
+    glyph: '🥐',
+    blurb: {
+      kids: 'Starts with the alphabet and French sounds, then first words with pictures.',
+      teen: 'Starts from the alphabet and French sounds, then words, then first conversations.',
+      adult: 'Starts from the alphabet and French sounds, then words, then everyday conversations.',
+    },
+  },
+];
+
+/** Name of a learnable language for copy ("What do you want French for?"). */
+export function languageName(lang: string | undefined): string {
+  return LANGUAGE_OPTIONS.find((o) => o.lang === lang)?.title ?? 'English';
+}
 
 export const GOAL_OPTIONS: ReadonlyArray<{ id: GoalTag; label: string; adultHint: string; teenHint: string }> = [
   { id: 'everyday', label: 'Everyday life', adultHint: 'Chatting, shopping, getting things done', teenHint: 'Talking with friends, games and the internet' },

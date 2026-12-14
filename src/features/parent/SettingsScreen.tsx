@@ -8,6 +8,7 @@ import { useActiveProfile, usePrefs, useProgress, useTesterMode } from '@/state/
 import { TesterSwitch } from '@/features/tester/TesterSwitch';
 import { testerCopy } from '@/features/tester/copy';
 import { revokeParentAccess } from './parentSession';
+import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
 import { useRequireParent } from './useParentAccess';
 
 const SIZES = [
@@ -39,6 +40,13 @@ export function SettingsScreen() {
         />
         <Card padding="sm">
           <SwitchRow icon="volume" label={t('settings.sound')} description="Cheers and taps in the game." value={prefs.sounds} onValueChange={(v) => updatePrefs({ sounds: v })} testID="switch-sounds" />
+        </Card>
+      </View>
+
+      <View style={{ gap: theme.spacing.sm }}>
+        <SectionHeader title="Language" />
+        <Card padding="md">
+          <LanguageSwitch profile={profile} hint={`What ${profile.name} is learning. Each language keeps its own stars and progress. French starts with the alphabet.`} />
         </Card>
       </View>
 

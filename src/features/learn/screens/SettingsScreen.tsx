@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast } from '../components/ui';
-import { usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
+import { useCourse, usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
+import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
+import { languageName } from '@/features/onboarding/logic/options';
 import { TesterSwitch } from '@/features/tester/TesterSwitch';
 import { testerCopy } from '@/features/tester/copy';
 import { useRouter } from 'expo-router';
@@ -26,6 +28,9 @@ export function SettingsScreen() {
   const { updateProfile } = useProfiles();
   const { resetProgress } = useProgress();
   const [confirmReset, setConfirmReset] = useState(false);
+  const info = useCourse();
+  const langName = languageName(info?.course.targetLang);
+  const ttsLocale = info?.ttsLocale ?? 'en-US';
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
   const bar = <AppBar title={copy.settings.title} onBack={nav.back} />;
@@ -46,6 +51,10 @@ export function SettingsScreen() {
         {section(
           <View style={{ padding: theme.spacing.base, gap: theme.spacing.md }}>
             <Text variant="title">{profile.name}</Text>
+            <Text variant="label" color="textMuted">
+              {copy.settings.learning}
+            </Text>
+            <LanguageSwitch profile={profile} hint={copy.settings.learningHint} />
             <Text variant="label" color="textMuted">
               {copy.settings.dailyGoal}
             </Text>
@@ -128,7 +137,7 @@ export function SettingsScreen() {
             <SwitchRow
               icon="shield"
               label={copy.settings.onDevice}
-              description={copy.settings.onDeviceDesc}
+              description={copy.settings.onDeviceDesc.replace('{lang}', langName)}
               value={prefs.onDeviceOnly}
               disabled={prefs.speakingMode !== 'auto'}
               onValueChange={(v) => updatePrefs({ onDeviceOnly: v })}
@@ -136,12 +145,12 @@ export function SettingsScreen() {
             <ListItem
               leadingIcon="download"
               title={copy.settings.downloadModel}
-              subtitle={copy.settings.downloadModelDesc}
+              subtitle={copy.settings.downloadModelDesc.replace('{lang}', langName)}
               onPress={async () => {
-                const r = await triggerOfflineModelDownload('en-US');
+                const r = await triggerOfflineModelDownload(ttsLocale);
                 toast.show(
                   r === 'ok'
-                    ? { message: copy.settings.downloadModelOk, tone: 'success' }
+                    ? { message: copy.settings.downloadModelOk.replace('{lang}', langName), tone: 'success' }
                     : { message: r === 'no-native' ? copy.settings.downloadModelNone : copy.settings.downloadModelFailed, tone: 'warning' },
                 );
               }}

@@ -11,6 +11,7 @@ import type {
 } from '@/core';
 import { Card, Text } from '@/components';
 import { useTheme } from '@/design/theme';
+import { candyAt } from '@/design/tokens';
 import { useCourse, usePrefs } from '@/state/hooks';
 import { useTts } from '@/speech/tts';
 import { useHaptics } from './feedback';
@@ -163,19 +164,23 @@ export function PhonicsSoundView({ exercise, variant, locale, locked, onAnswer }
   }, []);
   const { selected, pick } = useChoice(onAnswer, locked);
   const kids = variant === 'kids';
+  const theme = useTheme();
 
   if (learn) {
-    const upper = exercise.grapheme.charAt(0).toUpperCase() + exercise.grapheme.slice(1);
+    // One letter shows as "Aa"; a letter team ("ou", "eau") shows as written.
+    const g = exercise.grapheme;
+    const shown = g.length === 1 ? `${g.toUpperCase()}${g}` : g;
+    // French (and kids) letter cards are colourful: each letter gets a candy colour.
+    const candy = theme.colourful && info?.course.targetLang !== 'en' ? candyAt(Array.from(g).reduce((n, ch) => n + ch.charCodeAt(0), 0), theme.scheme) : null;
     return (
       <View style={{ alignItems: 'center', gap: 16 }}>
-        <Card variant="filled" style={{ alignItems: 'center', alignSelf: 'stretch', gap: 8 }}>
-          <Text variant="display" style={{ fontSize: kids ? 96 : 72, lineHeight: kids ? 112 : 84 }} accessibilityLabel={`The letter ${exercise.grapheme}`}>
-            {upper}
-            {exercise.grapheme}
+        <Card variant="filled" style={[{ alignItems: 'center', alignSelf: 'stretch', gap: 8 }, candy ? { backgroundColor: candy.container, borderBottomWidth: 6, borderBottomColor: candy.edge } : null]}>
+          <Text variant="display" color={candy ? candy.onContainer : undefined} style={{ fontSize: kids ? 96 : 72, lineHeight: kids ? 112 : 84 }} accessibilityLabel={g.length === 1 ? `The letter ${g}` : `The letters ${g}`}>
+            {shown}
           </Text>
           {ph ? <PictureById id={ph.anchorImage} size={kids ? 120 : 88} label={ph.anchor} /> : null}
           {ph ? (
-            <Text variant="h2" align="center">
+            <Text variant="h2" align="center" color={candy ? candy.onContainer : undefined}>
               {ph.anchor}
             </Text>
           ) : null}
@@ -200,7 +205,7 @@ export function PhonicsSoundView({ exercise, variant, locale, locked, onAnswer }
       </View>
       <View style={grid}>
         {options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={o.charAt(0).toUpperCase() + o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
+          <OptionButton key={`${o}-${i}`} label={o.length === 1 ? o.toUpperCase() + o : o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
         ))}
       </View>
     </View>

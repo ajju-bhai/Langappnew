@@ -13,17 +13,19 @@ export interface ThemeProviderProps {
   scheme?: Scheme;
   /** profile.prefs.textScale: 1 | 1.15 | 1.3. */
   textScale?: number;
+  /** Language being learned ('en', 'fr'). French gets its own colourful hero and unit colours. */
+  lang?: string;
   children: React.ReactNode;
 }
 
 const defaultTheme = buildTheme({ track: 'adult', scheme: 'light' });
 const ThemeContext = createContext<Theme>(defaultTheme);
 
-export function ThemeProvider({ track = 'adult', schemePref = 'system', scheme, textScale = 1, children }: ThemeProviderProps) {
+export function ThemeProvider({ track = 'adult', schemePref = 'system', scheme, textScale = 1, lang = 'en', children }: ThemeProviderProps) {
   const system = useColorScheme();
   const resolved: Scheme = scheme ?? resolveScheme(schemePref, system === 'dark' ? 'dark' : system === 'light' ? 'light' : null);
   const scale = normaliseTextScale(textScale);
-  const theme = useMemo(() => buildTheme({ track, scheme: resolved, textScale: scale }), [track, resolved, scale]);
+  const theme = useMemo(() => buildTheme({ track, scheme: resolved, textScale: scale, lang }), [track, resolved, scale, lang]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 

@@ -158,6 +158,30 @@ export const heroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
   },
 };
 
+/**
+ * French learners get their own, more colourful heroes: blue to violet to raspberry for teens and adults, and blue to
+ * magenta to orange for kids. White ink and muted ink stay >= 4.5:1 on every stop.
+ */
+export const frenchHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  adult: {
+    light: { stops: ['#1E3A8A', '#5B21B6', '#BE123C'], on: neutral[0], onMuted: '#FCE7F3', glass: 'rgba(255,255,255,0.14)', glassBorder: 'rgba(255,255,255,0.26)' },
+    dark: { stops: ['#172554', '#3B0764', '#881337'], on: neutral[0], onMuted: '#F5D0FE', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.20)' },
+  },
+  teen: {
+    light: { stops: ['#1D4ED8', '#7C3AED', '#BE185D'], on: neutral[0], onMuted: '#FDF2F8', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#1E3A8A', '#5B21B6', '#9D174D'], on: neutral[0], onMuted: '#FBCFE8', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+  },
+  kids: {
+    light: { stops: ['#1D4ED8', '#A21CAF', '#C2410C'], on: neutral[0], onMuted: '#FFF7ED', glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' },
+    dark: { stops: ['#1D4ED8', '#A21CAF', '#C2410C'], on: neutral[0], onMuted: '#FFF7ED', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+  },
+};
+
+/** The hero for a track in a language ('fr' is colourful; everything else uses the track's own hero). */
+export function heroFor(track: Track, scheme: Scheme, lang = 'en'): HeroGradient {
+  return lang === 'fr' ? frenchHeroGradients[track][scheme] : heroGradients[track][scheme];
+}
+
 /* ------------------------------------------------------------------ kids accents */
 
 /** Bright colour families for the kids track. Units, letter tiles and stickers cycle through them so the screens feel playful. */
@@ -678,8 +702,12 @@ export interface Theme {
   a11y: typeof a11y;
   /** Minimum interactive target in dp for this variant. */
   minTarget: number;
-  /** Hero banner gradient for this track and scheme. */
+  /** Hero banner gradient for this track and scheme (and language: French is more colourful). */
   hero: HeroGradient;
+  /** Language being learned ('en', 'fr'). */
+  lang: string;
+  /** True for kids and for French: units and letters cycle through the candy colours. */
+  colourful: boolean;
   /** Per-skill colour families for this scheme. */
   skills: Record<SkillKey, SkillColor>;
   /** Kids colour families for this scheme (used by the kids screens). */
@@ -690,6 +718,8 @@ export interface BuildThemeInput {
   track: Track;
   scheme: Scheme;
   textScale?: number;
+  /** Language being learned ('en', 'fr'). French gets colourful heroes and unit colours. */
+  lang?: string;
 }
 
 export function variantForTrack(track: Track): Variant {
@@ -702,7 +732,7 @@ export function skillsFor(scheme: Scheme): Record<SkillKey, SkillColor> {
   return out;
 }
 
-export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): Theme {
+export function buildTheme({ track, scheme, textScale = 1, lang = 'en' }: BuildThemeInput): Theme {
   const variant = variantForTrack(track);
   const kids = variant === 'kids';
   const scale = Number.isFinite(textScale) && textScale > 0 ? textScale : 1;
@@ -726,7 +756,9 @@ export function buildTheme({ track, scheme, textScale = 1 }: BuildThemeInput): T
     motion,
     a11y,
     minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
-    hero: heroGradients[track][scheme],
+    hero: heroFor(track, scheme, lang),
+    lang,
+    colourful: kids || lang === 'fr',
     skills: skillsFor(scheme),
     candy: candyFor(scheme),
   };

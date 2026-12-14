@@ -29,7 +29,7 @@ export function StartScreen() {
   if (kids) {
     return (
       <>
-        <Screen appBar={<StepHeader step={4} total={4} onBack={() => router.back()} />} gap={theme.spacing.xl}>
+        <Screen appBar={<StepHeader step={5} total={5} onBack={() => router.back()} />} gap={theme.spacing.xl}>
           <Animated.View entering={reduce ? undefined : FadeInDown.duration(300)} style={{ alignItems: 'center', gap: theme.spacing.base, paddingTop: theme.spacing.base }}>
             <Illustration id="owl" size={140} />
             <Text variant="h1" align="center" accessibilityRole="header">
@@ -53,7 +53,7 @@ export function StartScreen() {
   }
 
   return (
-    <Screen appBar={<StepHeader step={4} total={4} onBack={() => router.back()} />} gap={theme.spacing.base}>
+    <Screen appBar={<StepHeader step={5} total={5} onBack={() => router.back()} />} gap={theme.spacing.base}>
       <View style={{ gap: theme.spacing.xs }}>
         <Text variant="h1" accessibilityRole="header">
           {t('onboarding.level.title')}
@@ -66,7 +66,7 @@ export function StartScreen() {
         <ChoiceCard
           role="button"
           title={t('onboarding.level.fromStart')}
-          subtitle="Lesson one. Best if English is new to you."
+          subtitle={info.course.targetLang === 'fr' ? 'Lesson one: the French alphabet. Best if French is new to you.' : 'Lesson one. Best if English is new to you.'}
           leading={<Picture source={{ kind: 'emoji', glyph: '🌱', tint: 'teal' }} size={56} />}
           onPress={begin}
           testID="start-beginning"
