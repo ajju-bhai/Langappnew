@@ -262,3 +262,10 @@ export function mergeMessage(keep: Pick<UserProfile, 'name' | 'track'>, drops: r
 export function quickSwitchNeedsGate(fromTrack: AgeTrack | undefined, to: AgeTrack | 'all'): boolean {
   return fromTrack === 'kids' && to !== 'kids';
 }
+
+/** Learners in the quick switcher: the current one first, then everyone else in the learners page order. */
+export function switcherOrder<T extends Pick<UserProfile, 'createdAt' | 'name' | 'id'>>(profiles: readonly T[], activeId: string | undefined): T[] {
+  const sorted = sortLearners(profiles);
+  const i = sorted.findIndex((p) => p.id === activeId);
+  return i <= 0 ? sorted : [sorted[i]!, ...sorted.slice(0, i), ...sorted.slice(i + 1)];
+}

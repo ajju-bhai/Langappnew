@@ -2,25 +2,58 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Avatar, BottomSheet, Button, PressableScale, Text } from '@/components';
-import { getCourse, type UserProfile } from '@/core';
+import type { UserProfile } from '@/core';
 import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
-import { learnerColors } from '@/design/tokens';
+import { heroGradients, learnerColors, neutral, type HeroGradient } from '@/design/tokens';
 import { useAppStore } from '@/state/AppStore';
 import { useActiveProfile, useProfiles } from '@/state/hooks';
 import { ParentGateModal } from '@/features/parent/ParentGateModal';
 import { revokeParentAccess } from '@/features/parent/parentSession';
 import { markPickerHandled } from './launch';
-import { avatarEmoji, homeFor, quickSwitchNeedsGate, sortLearners, trackLabel } from './logic/learners';
+import { avatarEmoji, homeFor, quickSwitchNeedsGate, switcherOrder, trackLabel } from './logic/learners';
+import { GradientPanel, RingedAvatar, TRACK_TINT } from './parts';
 import { learnerLanguages, splitLanguages } from './logic/languages';
 
-/** One learner in the quick switcher: face, full name, track and languages, and "Now" on the current one. */
+/** Small pill on a learner's gradient: glass for most, solid white for the one that stands out. */
+function OnHeroPill({ label, glyph, solid, hero }: { label: string; glyph?: string; solid?: boolean; hero: HeroGradient }) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        minHeight: 24,
+        borderRadius: 999,
+        backgroundColor: solid ? neutral[0] : hero.glass,
+        borderWidth: 1,
+        borderColor: solid ? neutral[0] : hero.glassBorder,
+      }}
+    >
+      {glyph ? (
+        <Text variant="caption" maxFontSizeMultiplier={1.1}>
+          {glyph}
+        </Text>
+      ) : null}
+      <Text variant="caption" maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ color: solid ? hero.stops[1] : hero.on }}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * One learner in the quick switcher, on their track's colours like the learners page: a ringed face, the full name,
+ * the track and their languages (the one in use is solid). The current learner gets a thick ring and a "Now" badge.
+ */
 function SwitchRow({ p, current, onPress }: { p: UserProfile; current: boolean; onPress: () => void }) {
   const theme = useTheme();
   const { state } = useAppStore();
   const lc = learnerColors[p.track][theme.scheme];
-  const langs = splitLanguages(learnerLanguages(p, state.progress[p.id])).learning;
-  const langText = langs.length ? langs.map((l) => `${l.glyph} ${l.title}`).join('  ') : (getCourse(p.courseId)?.title ?? '');
+  const hero = heroGradients[p.track][theme.scheme];
+  const all = learnerLanguages(p, state.progress[p.id]);
+  const langs = splitLanguages(all).learning;
   return (
     <PressableScale
       onPress={onPress}
@@ -28,38 +61,45 @@ function SwitchRow({ p, current, onPress }: { p: UserProfile; current: boolean; 
       accessibilityRole="button"
       accessibilityState={{ selected: current }}
       accessibilityLabel={`${p.name}, ${trackLabel(p.track)}, ${langs.map((l) => l.title).join(' and ')}${current ? ', learning now' : ''}`}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.md,
-        minHeight: 64,
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
-        borderRadius: theme.radius.lg,
-        borderWidth: current ? 2 : 1,
-        borderColor: current ? lc.accent : theme.colors.border,
-        backgroundColor: current ? lc.container : theme.colors.surface,
-      }}
+      style={{ borderRadius: theme.radius.xl, borderWidth: 3, borderColor: current ? lc.accent : 'transparent', padding: current ? 2 : 0 }}
     >
-      <Avatar name={p.name} emoji={avatarEmoji(p.avatar)} size={44} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="title" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-          {p.name}
-        </Text>
-        <Text variant="caption" color="textMuted" numberOfLines={1}>
-          {`${trackLabel(p.track)}  ·  ${langText}`}
-        </Text>
-      </View>
-      {current ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 28, borderRadius: 999, backgroundColor: lc.accent }}>
-          <Icon name="check" size={14} color={theme.colors.surface} />
-          <Text variant="caption" color={theme.colors.surface}>
-            Now
+      <GradientPanel
+        stops={hero.stops}
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'flex-start',
+          gap: theme.spacing.md,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm + 2,
+          borderRadius: theme.radius.lg + (current ? 0 : 2),
+          minHeight: 76,
+        }}
+      >
+        <RingedAvatar name={p.name} emoji={avatarEmoji(p.avatar)} track={p.track} size={48} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text variant="title" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: hero.on }}>
+            {p.name}
           </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+            <OnHeroPill label={trackLabel(p.track)} hero={hero} />
+            {(langs.length ? langs : all.filter((l) => l.current)).map((l) => (
+              <OnHeroPill key={l.lang} glyph={l.glyph} label={l.title} solid={l.current} hero={hero} />
+            ))}
+          </View>
         </View>
-      ) : (
-        <Icon name="chevron" size={22} color="textMuted" />
-      )}
+        {current ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 30, borderRadius: 999, backgroundColor: neutral[0] }}>
+            <Icon name="check" size={14} color={hero.stops[1]} />
+            <Text variant="caption" maxFontSizeMultiplier={1.15} style={{ color: hero.stops[1] }}>
+              Now
+            </Text>
+          </View>
+        ) : (
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: hero.glass, borderWidth: 1, borderColor: hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="chevron" size={22} color={hero.on} />
+          </View>
+        )}
+      </GradientPanel>
     </PressableScale>
   );
 }
@@ -75,7 +115,7 @@ export function useLearnerSwitcher() {
   const { profiles, setActiveProfile } = useProfiles();
   const [open, setOpen] = useState(false);
   const [gateFor, setGateFor] = useState<UserProfile | 'all' | null>(null);
-  const list = useMemo(() => sortLearners(profiles), [profiles]);
+  const list = useMemo(() => switcherOrder(profiles, active?.id), [profiles, active?.id]);
 
   const go = (target: UserProfile | 'all') => {
     revokeParentAccess();
@@ -139,7 +179,7 @@ export function LearnerFace({ onPress, size = 40, testID = 'switch-learner-avata
       style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
       testID={testID}
     >
-      <Avatar name={profile.name} emoji={avatarEmoji(profile.avatar)} size={size} />
+      <Avatar name={profile.name} emoji={avatarEmoji(profile.avatar)} size={size} tint={TRACK_TINT[profile.track]} />
       <View style={{ position: 'absolute', right: 0, bottom: 2, width: 20, height: 20, borderRadius: 10, backgroundColor: theme.colors.primary, borderWidth: 2, borderColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="swap" size={11} color={theme.colors.onPrimary} />
       </View>

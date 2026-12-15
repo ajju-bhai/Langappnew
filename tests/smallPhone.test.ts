@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mapColumns, mapFocus, snakeHeight, snakePoints, snakeTrail } from '../src/features/kids/logic';
-import { quickSwitchNeedsGate } from '../src/features/profiles/logic/learners';
+import { quickSwitchNeedsGate, switcherOrder } from '../src/features/profiles/logic/learners';
 import { fontScaleCap, a11y } from '../src/design/tokens';
 
 test('kids map uses 4 stones a row, 3 on very narrow screens', () => {
@@ -67,4 +67,12 @@ test('large phone text is capped per role, tighter for big headings and on kids'
     assert.ok(fontScaleCap(role) <= a11y.maxFontSizeMultiplier);
     assert.ok(fontScaleCap(role, true) <= 1.15);
   }
+});
+
+test('the switch learner list puts the current learner first', () => {
+  const mk = (id: string, name: string, createdAt: number) => ({ id, name, createdAt });
+  const list = [mk('c', 'Cara', 3), mk('a', 'Ann', 1), mk('b', 'Bo', 2)];
+  assert.deepEqual(switcherOrder(list, 'b').map((p) => p.id), ['b', 'a', 'c']);
+  assert.deepEqual(switcherOrder(list, 'a').map((p) => p.id), ['a', 'b', 'c']);
+  assert.deepEqual(switcherOrder(list, 'zz').map((p) => p.id), ['a', 'b', 'c']);
 });

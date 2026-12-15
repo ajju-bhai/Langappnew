@@ -273,7 +273,7 @@ export function MapScreen() {
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 48 }}
           >
             <View>
-              <Avatar name={name} emoji={avatarEmoji(profile.avatar)} size={42} />
+              <Avatar name={name} emoji={avatarEmoji(profile.avatar)} size={42} tint="sun" />
               <View style={{ position: 'absolute', right: -3, bottom: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: theme.colors.primary, borderWidth: 2, borderColor: theme.colors.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="swap" size={11} color={theme.colors.onPrimary} />
               </View>
