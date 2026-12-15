@@ -215,11 +215,31 @@ export const tamilHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
   },
 };
 
-/** The hero for a track in a language (French, Hindi and Tamil are colourful; English uses the track's own hero). */
+/**
+ * German learners get bold heroes after the flag: deep slate or indigo to red to dark gold. White ink and muted ink
+ * stay >= 4.5:1 on every stop.
+ */
+export const germanHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  adult: {
+    light: { stops: ['#1F2937', '#991B1B', '#92400E'], on: neutral[0], onMuted: '#FEF3C7', glass: 'rgba(255,255,255,0.14)', glassBorder: 'rgba(255,255,255,0.26)' },
+    dark: { stops: ['#111827', '#7F1D1D', '#78350F'], on: neutral[0], onMuted: '#FDE68A', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.20)' },
+  },
+  teen: {
+    light: { stops: ['#312E81', '#B91C1C', '#A16207'], on: neutral[0], onMuted: '#FFFBEB', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#1E1B4B', '#991B1B', '#854D0E'], on: neutral[0], onMuted: '#FEF3C7', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+  },
+  kids: {
+    light: { stops: ['#3730A3', '#C2410C', '#A16207'], on: neutral[0], onMuted: '#FFFBEB', glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' },
+    dark: { stops: ['#3730A3', '#C2410C', '#A16207'], on: neutral[0], onMuted: '#FFFBEB', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+  },
+};
+
+/** The hero for a track in a language (French, Hindi, Tamil and German are colourful; English uses the track's own hero). */
 export function heroFor(track: Track, scheme: Scheme, lang = 'en'): HeroGradient {
   if (lang === 'fr') return frenchHeroGradients[track][scheme];
   if (lang === 'hi') return hindiHeroGradients[track][scheme];
   if (lang === 'ta') return tamilHeroGradients[track][scheme];
+  if (lang === 'de') return germanHeroGradients[track][scheme];
   return heroGradients[track][scheme];
 }
 
@@ -786,7 +806,7 @@ export interface BuildThemeInput {
   track: Track;
   scheme: Scheme;
   textScale?: number;
-  /** Language being learned ('en', 'fr', 'hi', 'ta'). French, Hindi and Tamil get colourful heroes and unit colours. */
+  /** Language being learned ('en', 'fr', 'hi', 'ta', 'de'). French, Hindi, Tamil and German get colourful heroes and unit colours. */
   lang?: string;
 }
 

@@ -15,11 +15,11 @@ function done(p: Progress, lessonId: string, stars: 1 | 2 | 3 = 3, at = T0): Pro
   return { ...p, completedLessons: { ...p.completedLessons, [lessonId]: { stars, accuracy: stars / 3, attempts: 1, completedAt: at } }, stars: p.stars + stars, xp: p.xp + 10 };
 }
 
-test('every track offers English, French, Hindi and Tamil on one learner', () => {
+test('every track offers English, French, Hindi, Tamil and German on one learner', () => {
   for (const track of ['kids', 'teen', 'adult'] as const) {
     const list = learnerLanguages(mk('a', 'Ajaai', track, `en-${track}`), emptyProgress());
-    assert.deepEqual(list.map((l) => l.lang), ['en', 'fr', 'hi', 'ta'], track);
-    assert.deepEqual(list.map((l) => l.courseId), [`en-${track}`, `fr-${track}`, `hi-${track}`, `ta-${track}`]);
+    assert.deepEqual(list.map((l) => l.lang), ['en', 'fr', 'hi', 'ta', 'de'], track);
+    assert.deepEqual(list.map((l) => l.courseId), [`en-${track}`, `fr-${track}`, `hi-${track}`, `ta-${track}`, `de-${track}`]);
     assert.equal(list.filter((l) => l.current).length, 1);
   }
 });
@@ -37,7 +37,7 @@ test('each language keeps its own progress on the same learner', () => {
   assert.equal(fr.lessonsDone, 0);
   const { learning, more } = splitLanguages(list);
   assert.deepEqual(learning.map((l) => l.lang), ['en', 'hi']);
-  assert.deepEqual(more.map((l) => l.lang), ['fr', 'ta']);
+  assert.deepEqual(more.map((l) => l.lang), ['fr', 'ta', 'de']);
   assert.equal(languagesLabel(list), 'English · Hindi');
 });
 

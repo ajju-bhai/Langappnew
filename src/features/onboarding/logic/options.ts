@@ -22,7 +22,7 @@ export const WHO_OPTIONS: readonly WhoOption[] = [
   { track: 'adult', ageBand: '16+', title: 'Adult', range: 'Ages 18 and up', blurb: 'Practical language for work, travel and everyday life.', glyph: '🧭' },
 ];
 
-export type LearnLang = 'en' | 'fr' | 'hi' | 'ta';
+export type LearnLang = 'en' | 'fr' | 'hi' | 'ta' | 'de';
 
 export interface LanguageOption {
   lang: LearnLang;
@@ -73,6 +73,17 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
       kids: 'Starts with the Tamil letters and their sounds, then first words with pictures.',
       teen: 'Starts from the Tamil letters and vowel signs, then words, then first conversations.',
       adult: 'Starts from the Tamil letters and vowel signs, then words, then everyday conversations.',
+    },
+  },
+  {
+    lang: 'de',
+    title: 'German',
+    nativeName: 'Deutsch',
+    glyph: '🥨',
+    blurb: {
+      kids: 'Starts with the German alphabet and its sounds, then first words with pictures.',
+      teen: 'Starts from the alphabet, ä, ö, ü and ß, then words with der, die and das, then first conversations.',
+      adult: 'Starts from the alphabet, ä, ö, ü and ß, then words with der, die and das, then everyday conversations.',
     },
   },
 ];

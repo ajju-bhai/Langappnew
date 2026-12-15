@@ -55,7 +55,9 @@ function englishListStages(grades: number[]): SpellingStage[] {
 
 const isSingleWord = (w: string) => !/[\s?!.,;:…]/.test(w.trim());
 
-function fromGlossary(entries: GlossaryEntry[], kids: boolean): SpellingWord[] {
+function fromGlossary(entries: GlossaryEntry[], kids: boolean, lang: string): SpellingWord[] {
+  // Kids spell plain lowercase words; German kids also spell nouns with their capital letter and ä, ö, ü, ß.
+  const kidsLatin = lang === 'de' ? /^[A-ZÄÖÜ]?[a-zäöüß]+$/ : /^[a-z]+$/;
   const seen = new Set<string>();
   const out: SpellingWord[] = [];
   for (const g of entries) {
@@ -65,7 +67,7 @@ function fromGlossary(entries: GlossaryEntry[], kids: boolean): SpellingWord[] {
     if (kids && !g.imageId) continue;
     const n = spellingLetters(word).length;
     if (n < 2 || n > (kids ? 7 : 10)) continue;
-    if (scriptOf(word) === 'latin' && kids && !/^[a-z]+$/.test(word)) continue;
+    if (scriptOf(word) === 'latin' && kids && !kidsLatin.test(word)) continue;
     seen.add(word);
     const entry: SpellingWord = { word, meaning: g.meaning, ...(g.imageId ? { imageId: g.imageId } : {}) };
     // Keep the example only when the word itself (not a longer form like "legs") can be hidden in it.
@@ -97,6 +99,10 @@ const KIDS_TIPS: Record<string, LengthBand[]> = {
     { id: 'short', title: 'छोटे शब्द', tip: 'Find the letter for each sound. A sign on a letter changes how it sounds.', min: 1, max: 2 },
     { id: 'long', title: 'बड़े शब्द', tip: 'Listen for short and long sounds: कि is short, की is long.', min: 3, max: 99 },
   ],
+  de: [
+    { id: 'short', title: 'Kleine Wörter', tip: 'Say each sound and find its letter. Names of things start with a big letter: Hund, Ball.', min: 1, max: 4 },
+    { id: 'long', title: 'Große Wörter', tip: 'Listen for letter teams: sch in Fisch, ei in Eis, au in Maus.', min: 5, max: 99 },
+  ],
   ta: [
     { id: 'short', title: 'சின்ன சொற்கள்', tip: 'Find the letter for each sound. A sign on a letter changes how it sounds.', min: 1, max: 2 },
     { id: 'long', title: 'பெரிய சொற்கள்', tip: 'Listen for short and long sounds: கி is short, கீ is long.', min: 3, max: 99 },
@@ -107,6 +113,11 @@ const PRO_TIPS: Record<string, LengthBand[]> = {
   fr: [
     { id: 'short', title: 'Short words', tip: 'Many French words end in a letter you do not hear: petit, grand, vert.', min: 1, max: 5 },
     { id: 'long', title: 'Longer words', tip: 'Split the word into sounds: ou, on, an and eau are each written with more than one letter.', min: 6, max: 99 },
+  ],
+  de: [
+    { id: 'short', title: 'Short words', tip: 'Nouns start with a capital letter. A final d sounds like t and a final g like k: Hund, Tag.', min: 1, max: 4 },
+    { id: 'mid', title: 'Middle words', tip: 'Letter teams count as one sound: sch, ch, ei, ie, eu, au.', min: 5, max: 6 },
+    { id: 'long', title: 'Longer words', tip: 'Split long words into parts: Schoko-lade, Geburts-tag. ß follows a long vowel: Fuß, groß.', min: 7, max: 99 },
   ],
   hi: [
     { id: 'short', title: 'Two-letter words', tip: 'Short i is ि written before its letter (दिन); long ee is ी after it (नीला).', min: 1, max: 2 },
@@ -146,9 +157,13 @@ export function spellingStages(course: Course): SpellingStage[] {
   if (lang === 'en' && !kids) {
     stages = englishListStages(course.track === 'teen' ? [1, 2, 3] : [2, 3]);
   } else {
-    const words = fromGlossary(course.glossary ?? [], kids);
+    const words = fromGlossary(course.glossary ?? [], kids, lang);
     const bands = kids ? KIDS_TIPS[lang] ?? KIDS_TIPS.en : PRO_TIPS[lang] ?? KIDS_TIPS.en;
     stages = byLength(lang, words, bands);
+    if (lang === 'de' && !kids) {
+      const umlauts = words.filter((w) => /[äöüß]/i.test(w.word));
+      if (umlauts.length >= 3) stages.push({ id: 'de-umlauts', title: 'Umlauts and ß', tip: 'The dots change the sound and the meaning: schon (already), schön (beautiful). No keys for them? Type ae, oe, ue, ss.', words: umlauts });
+    }
     if (lang === 'fr' && !kids) {
       const accents = words.filter((w) => /[àâçéèêëîïôùûü]/i.test(w.word));
       if (accents.length >= 3) stages.push({ id: 'fr-accents', title: 'Accents', tip: 'Accents are part of the spelling: é (été), è (mère), ç (garçon), ê (fête).', words: accents });

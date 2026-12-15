@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import {
@@ -167,6 +167,8 @@ function Session({ run, kids, lang, locale, onClose, onNext }: { run: RunState; 
   const [answer, setAnswer] = useState<string | null>(null);
   const [checked, setChecked] = useState<boolean | null>(null);
   const total = run.queue.length;
+  const { width, height } = useWindowDimensions();
+  const compact = width < 360 || height < 760;
 
   const check = () => {
     if (answer === null) return;
@@ -234,10 +236,13 @@ function Session({ run, kids, lang, locale, onClose, onNext }: { run: RunState; 
               </Text>
             </View>
           ) : null}
-          {item.word.imageId ? <PictureById id={item.word.imageId} size={kids ? 132 : 96} /> : null}
-          <View style={{ flexDirection: 'row', gap: 16 }}>
-            <AudioButton text={item.word.word} lang={locale} rate={prefs.speechRate} autoPlay={prefs.autoplay} size={kids ? 'lg' : 'md'} label="Play the word" />
-            <AudioButton text={item.word.word} lang={locale} slow size={kids ? 'lg' : 'md'} variant="tonal" label="Play slowly" />
+          {/* On a short or narrow phone the picture sits beside the sound buttons, so the letter tiles stay above the Check button. */}
+          <View style={{ flexDirection: compact ? 'row' : 'column', alignItems: 'center', gap: compact ? 12 : theme.spacing.md }}>
+            {item.word.imageId ? <PictureById id={item.word.imageId} size={compact ? 76 : kids ? 132 : 96} /> : null}
+            <View style={{ flexDirection: 'row', gap: compact ? 10 : 16 }}>
+              <AudioButton text={item.word.word} lang={locale} rate={prefs.speechRate} autoPlay={prefs.autoplay} size={kids && !compact ? 'lg' : 'md'} label="Play the word" />
+              <AudioButton text={item.word.word} lang={locale} slow size={kids && !compact ? 'lg' : 'md'} variant="tonal" label="Play slowly" />
+            </View>
           </View>
           <Text variant="label" color="textMuted" align="center">
             {prompt}

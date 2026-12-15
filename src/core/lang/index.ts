@@ -1,4 +1,5 @@
 import type { LangData } from './types';
+import { de } from './de';
 import { en } from './en';
 import { fr } from './fr';
 import { hi } from './hi';
@@ -18,6 +19,7 @@ registerLang(en);
 registerLang(fr);
 registerLang(hi);
 registerLang(ta);
+registerLang(de);
 
 /** Minimal rules for languages with no registered data: lower-case, strip punctuation, accents-insensitive keys. */
 export function fallbackLang(code: string): LangData {

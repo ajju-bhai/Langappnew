@@ -48,7 +48,7 @@ export function SettingsScreen() {
       <View style={{ gap: theme.spacing.sm }}>
         <SectionHeader title="Language" />
         <Card padding="md">
-          <LanguageSwitch profile={profile} hint="French, Hindi and Tamil start with the alphabet." />
+          <LanguageSwitch profile={profile} hint="The new languages start with the alphabet." />
         </Card>
       </View>
 

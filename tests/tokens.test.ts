@@ -20,6 +20,7 @@ import {
   frenchHeroGradients,
   hindiHeroGradients,
   tamilHeroGradients,
+  germanHeroGradients,
   heroFor,
   skillPalette,
   candyPalette,
@@ -369,5 +370,21 @@ test('Tamil heroes: ink and muted ink >= 4.5:1 on every stop, used only when lea
       const ta = buildTheme({ track: t, scheme: s, lang: 'ta' });
       assert.deepEqual(ta.hero, h);
       assert.equal(ta.colourful, true);
+    }
+});
+
+test('German heroes: ink and muted ink >= 4.5:1 on every stop, used only when learning German', () => {
+  for (const t of ['kids', 'teen', 'adult'] as const)
+    for (const s of SCHEMES) {
+      const h = germanHeroGradients[t][s];
+      for (const stop of h.stops) {
+        check('German hero ink', h.on, stop, 4.5, `de/${t}/${s}`);
+        check('German hero muted ink', h.onMuted, stop, 4.5, `de/${t}/${s}`);
+      }
+      assert.deepEqual(heroFor(t, s, 'de'), h);
+      assert.notDeepEqual(h, tamilHeroGradients[t][s]);
+      const de = buildTheme({ track: t, scheme: s, lang: 'de' });
+      assert.deepEqual(de.hero, h);
+      assert.equal(de.colourful, true);
     }
 });

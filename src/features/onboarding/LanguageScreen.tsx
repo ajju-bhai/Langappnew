@@ -34,6 +34,13 @@ const PREVIEW: Record<string, { title: string; tiles: string[]; label: string; k
     kids: 'Letters and sounds first, with pictures and games.',
     grown: 'Everyone starts with the Tamil letters (உயிர், மெய்) and the vowel signs, then words and conversations. You can type answers in Tamil or in English letters. Already know some? Take the level check at the end.',
   },
+  de: {
+    title: 'Where German starts',
+    tiles: ['A', 'B', 'C', 'Ä', 'Ö', 'Ü', 'ß'],
+    label: 'The alphabet, umlauts and German sounds first',
+    kids: 'Letters and sounds first, with pictures and games.',
+    grown: 'Everyone starts with the alphabet, ä, ö, ü, ß and sounds like ei, ie and sch, then words with der, die and das, then conversations. No umlaut keys? Type ae, oe, ue and ss. Already know some? Take the level check at the end.',
+  },
 };
 
 function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption; selected: boolean; onPress: () => void }) {
@@ -95,7 +102,7 @@ function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption
   );
 }
 
-/** "What do you want to learn?" English, French, Hindi or Tamil. The new languages start from the alphabet for everyone. */
+/** "What do you want to learn?" English, French, Hindi, Tamil or German. The new languages start from the alphabet for everyone. */
 export function LanguageScreen() {
   const theme = useTheme();
   const router = useRouter();
