@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Avatar, Button, Card, ProgressBar, Text } from '@/components';
+import { Avatar, Button, Card, PressableScale, ProgressBar, Text } from '@/components';
 import { Icon, type IconName } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { familyHero, heroGradients, learnerColors, neutral, type PictureTint, type Track } from '@/design/tokens';
@@ -111,10 +111,48 @@ export interface LearnerCardProps {
   onChoose: () => void;
   onRename: () => void;
   onRemove: () => void;
+  onChangeTrack?: () => void;
+  onLanguages?: () => void;
 }
 
-/** One learner: a header in their track's colours, then their level progress, streak and lessons. */
-export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove }: LearnerCardProps) {
+/** Small chips for the languages a learner is learning; the one they are on now is filled. */
+export function LanguageChips({ learner: l, onPress }: { learner: LearnerSummary; onPress?: () => void }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const lc = learnerColors[l.track][theme.scheme];
+  const chips = (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }} accessibilityLabel={`Learning ${l.languages.map((x) => x.title).join(' and ')}`}>
+      {l.languages.map((x) => (
+        <View key={x.lang} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, minHeight: 26, borderRadius: 999, backgroundColor: x.current ? lc.container : colors.surfaceAlt, borderWidth: 1, borderColor: x.current ? lc.accent : colors.border }}>
+          <Text allowFontScaling={false} style={{ fontSize: 13, lineHeight: 16 }}>
+            {x.glyph}
+          </Text>
+          <Text variant="caption" style={{ color: x.current ? lc.accent : colors.text, fontWeight: x.current ? '700' : '500' }}>
+            {x.title}
+          </Text>
+        </View>
+      ))}
+      {onPress ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 8, minHeight: 26, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }}>
+          <Icon name="plus" size={12} color={colors.textMuted} />
+          <Text variant="caption" color="textMuted">
+            Language
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+  return onPress ? (
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityHint="Change or add a language" testID={`languages-${l.name}`} style={{ alignSelf: 'flex-start' }}>
+      {chips}
+    </PressableScale>
+  ) : (
+    chips
+  );
+}
+
+/** One learner: a header in their track's colours, then their languages, level progress, streak and lessons. */
+export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove, onChangeTrack, onLanguages }: LearnerCardProps) {
   const theme = useTheme();
   const { colors } = theme;
   const hero = heroGradients[l.track][theme.scheme];
@@ -148,6 +186,7 @@ export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove }
       </GradientPanel>
 
       <View style={{ padding: theme.spacing.base, gap: theme.spacing.md }}>
+        <LanguageChips learner={l} onPress={onLanguages} />
         <View style={{ gap: theme.spacing.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.sm }}>
             <Text variant="title" numberOfLines={1} style={{ flex: 1 }}>
@@ -168,6 +207,8 @@ export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove }
         {manage ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
             <Button label="Rename" variant="tonal" size="sm" icon="edit" onPress={onRename} testID={`rename-${l.name}`} />
+            {onLanguages ? <Button label="Languages" variant="tonal" size="sm" icon="translate" onPress={onLanguages} testID={`langs-${l.name}`} /> : null}
+            {onChangeTrack ? <Button label="Change track" variant="tonal" size="sm" icon="swap" onPress={onChangeTrack} testID={`track-${l.name}`} /> : null}
             <Button label="Remove" variant="danger" size="sm" icon="trash" onPress={onRemove} testID={`remove-${l.name}`} />
           </View>
         ) : null}
@@ -176,8 +217,59 @@ export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove }
   );
 }
 
+/**
+ * One learner as a compact row: avatar on their track colour, name, track and level, and a thin level bar. Tapping the
+ * row switches to them; in manage mode a "more" button opens their actions instead.
+ */
+export function LearnerRow({ learner: l, manage, onChoose, onMore }: { learner: LearnerSummary; manage: boolean; onChoose: () => void; onMore: () => void }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const lc = learnerColors[l.track][theme.scheme];
+  const hero = heroGradients[l.track][theme.scheme];
+  const ratio = l.levelTotal > 0 ? l.levelDone / l.levelTotal : 0;
+  return (
+    <Card
+      variant="outlined"
+      padding="none"
+      onPress={manage ? onMore : onChoose}
+      accessibilityLabel={manage ? `Manage ${l.name}` : l.spoken}
+      accessibilityHint={manage ? 'Languages, rename, change track, merge or remove' : 'Switch to this learner'}
+      testID={`profile-row-${l.name}`}
+      style={{ borderRadius: theme.radius.lg, overflow: 'hidden' }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.sm, paddingLeft: 0, paddingRight: theme.spacing.sm }}>
+        <View style={{ width: 6, alignSelf: 'stretch', backgroundColor: hero.stops[2] }} />
+        <Avatar name={l.name} emoji={l.emoji} size={44} tint={TRACK_TINT[l.track]} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+            <Text variant="title" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {l.name}
+            </Text>
+            <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: lc.container }}>
+              <Text variant="caption" style={{ color: lc.accent, fontWeight: '700' }}>
+                {l.trackLabel}
+              </Text>
+            </View>
+          </View>
+          <Text variant="caption" color="textMuted" numberOfLines={1}>
+            {`${l.languages.map((x) => x.glyph).join(' ')}  ${l.languagesLabel}  ·  ${l.level}`}
+          </Text>
+          <ProgressBar value={ratio} color={lc.accent} trackColor={lc.container} height={6} label={`${l.name}'s level progress`} />
+        </View>
+        {manage ? (
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="more" size={22} color={colors.text} />
+          </View>
+        ) : (
+          <Icon name="chevron" size={22} color={colors.textMuted} />
+        )}
+      </View>
+    </Card>
+  );
+}
+
 /** Dashed "Add learner" card with a gradient plus and the three tracks' pictures. */
-export function AddLearnerCard({ onPress, glyphs }: { onPress: () => void; glyphs: ReadonlyArray<{ track: Track; glyph: string }> }) {
+export function AddLearnerCard({ onPress, glyphs, full = false, max }: { onPress: () => void; glyphs: ReadonlyArray<{ track: Track; glyph: string }>; full?: boolean; max?: number }) {
   const theme = useTheme();
   const { colors } = theme;
   const h = familyHero[theme.scheme];
@@ -185,10 +277,10 @@ export function AddLearnerCard({ onPress, glyphs }: { onPress: () => void; glyph
     <Card
       variant="outlined"
       padding="md"
-      onPress={onPress}
-      accessibilityLabel="Add learner"
+      onPress={full ? undefined : onPress}
+      accessibilityLabel={full ? `Add learner. This phone has the most learners it can keep (${max}).` : 'Add learner'}
       testID="profiles-add"
-      style={{ minHeight: 88, justifyContent: 'center', borderStyle: 'dashed', borderWidth: 2, borderColor: colors.borderStrong, borderRadius: theme.radius.xl }}
+      style={{ opacity: full ? 0.6 : 1, minHeight: 88, justifyContent: 'center', borderStyle: 'dashed', borderWidth: 2, borderColor: colors.borderStrong, borderRadius: theme.radius.xl }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
         <GradientPanel stops={h.stops} bloom={false} style={{ width: 60, height: 60, borderRadius: 30 }}>
@@ -197,7 +289,7 @@ export function AddLearnerCard({ onPress, glyphs }: { onPress: () => void; glyph
         <View style={{ flex: 1, gap: theme.spacing.xxs }}>
           <Text variant="h3">Add learner</Text>
           <Text variant="bodySm" color="textMuted">
-            Kids, young learner or adult
+            {full ? `${max} is the most on one phone. Remove a learner to add someone new.` : 'For someone new. Add languages on a learner\'s own card.'}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

@@ -112,7 +112,10 @@ export interface Progress {
   stickers: string[];
   /** Words/phrases the learner has met and passed (deduplicated). */
   wordsKnown: string[];
+  /** The latest level check, in any course (kept for older saves). */
   placement?: PlacementRecord;
+  /** courseId -> level check result, so each language a learner studies keeps its own starting level. */
+  placements?: Record<string, PlacementRecord>;
   /** scopeId (unit id or level id) -> latest attempt. */
   testOuts: Record<string, TestOutRecord>;
   /** Local-day index (as a string, see `localDay`) -> activity. */
@@ -218,8 +221,56 @@ export function recordLessonResult(
   return { ...progress, completedLessons, stars, xp: progress.xp + summary.xp, wordsKnown, activity };
 }
 
+/**
+ * Progress of two records of the same person, joined: every lesson keeps its best result, stars are recounted,
+ * xp and daily activity add up, and level checks, test-outs, stickers and words are combined. `a` wins ties.
+ */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const completedLessons: Record<string, LessonRecord> = { ...b.completedLessons };
+  for (const [id, r] of Object.entries(a.completedLessons)) {
+    const o = completedLessons[id];
+    completedLessons[id] = !o ? r : { stars: Math.max(r.stars, o.stars) as LessonRecord['stars'], accuracy: Math.max(r.accuracy, o.accuracy), attempts: r.attempts + o.attempts, completedAt: Math.max(r.completedAt, o.completedAt) };
+  }
+  const activity: Record<string, ActivityDay> = { ...b.activity };
+  for (const [day, d] of Object.entries(a.activity)) {
+    const o = activity[day];
+    activity[day] = o ? { xp: d.xp + o.xp, lessons: d.lessons + o.lessons, minutes: d.minutes + o.minutes } : d;
+  }
+  const pronunciation: Record<string, PronunciationRecord> = { ...b.pronunciation };
+  for (const [k, r] of Object.entries(a.pronunciation)) {
+    const o = pronunciation[k];
+    pronunciation[k] = o ? { best: Math.max(r.best, o.best), attempts: r.attempts + o.attempts } : r;
+  }
+  const la = a.streak.lastDayUTC ?? -1;
+  const lb = b.streak.lastDayUTC ?? -1;
+  const streak = la > lb ? a.streak : lb > la ? b.streak : { ...a.streak, count: Math.max(a.streak.count, b.streak.count) };
+  const placements: Record<string, PlacementRecord> = {};
+  for (const p of [b.placement, a.placement]) if (p) placements[p.courseId] = p;
+  Object.assign(placements, b.placements ?? {}, a.placements ?? {});
+  const latest = [a.placement, b.placement].filter((p): p is PlacementRecord => !!p).sort((x, y) => y.at - x.at)[0];
+  return {
+    completedLessons,
+    stars: Object.values(completedLessons).reduce((n, r) => n + r.stars, 0),
+    xp: a.xp + b.xp,
+    streak,
+    stickers: Array.from(new Set([...a.stickers, ...b.stickers])),
+    wordsKnown: Array.from(new Set([...a.wordsKnown, ...b.wordsKnown])),
+    ...(latest ? { placement: latest } : {}),
+    ...(Object.keys(placements).length ? { placements } : {}),
+    testOuts: { ...b.testOuts, ...a.testOuts },
+    activity,
+    pronunciation,
+    writing: { ...b.writing, ...a.writing },
+  };
+}
+
 export function recordPlacementResult(progress: Progress, rec: PlacementRecord): Progress {
-  return { ...progress, placement: rec };
+  return { ...progress, placement: rec, placements: { ...(progress.placements ?? {}), [rec.courseId]: rec } };
+}
+
+/** The level check result for one course: its own entry, or the older single record when it was for this course. */
+export function placementFor(progress: Progress, courseId: string): PlacementRecord | undefined {
+  return progress.placements?.[courseId] ?? (progress.placement?.courseId === courseId ? progress.placement : undefined);
 }
 
 /** Record a test-out attempt. `coversUnitIds` (level tests) marks each unit as tested out too when passed. */

@@ -7,6 +7,7 @@ import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { heroGradients, learnerColors } from '@/design/tokens';
 import { GradientPanel } from '@/features/profiles/parts';
+import { useProfiles } from '@/state/hooks';
 import { useOnboarding } from './OnboardingContext';
 import { StepHeader } from './StepHeader';
 import { WHO_OPTIONS, type WhoOption } from './logic/options';
@@ -77,6 +78,7 @@ export function WhoScreen() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const { draft, set } = useOnboarding();
+  const { profiles } = useProfiles();
 
   return (
     <Screen
@@ -92,6 +94,17 @@ export function WhoScreen() {
           Pick one. You can add more people later.
         </Text>
       </View>
+      {profiles.length > 0 ? (
+        <View
+          testID="who-language-hint"
+          style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center', padding: theme.spacing.base, borderRadius: theme.radius.lg, backgroundColor: theme.colors.surfaceAlt, borderWidth: 1, borderColor: theme.colors.border }}
+        >
+          <Icon name="info" size={20} color={theme.colors.textMuted} />
+          <Text variant="bodySm" style={{ flex: 1 }}>
+            Learning another language? You don't need a new learner. Open the learners page and tap + Language on their card.
+          </Text>
+        </View>
+      ) : null}
       <View accessibilityRole="radiogroup" style={{ gap: theme.spacing.base }}>
         {WHO_OPTIONS.map((o, i) => (
           <Animated.View key={o.track} entering={reduce ? undefined : FadeInDown.delay(80 * i).duration(260)}>

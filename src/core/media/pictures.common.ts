@@ -156,4 +156,15 @@ export const COMMON_PICTURES: Record<string, PictureEntry> = {
   croissant: { kind: 'emoji', glyph: '🥐', tint: 'amber' },
   baguette: { kind: 'emoji', glyph: '🥖', tint: 'amber' },
   mushroom: { kind: 'emoji', glyph: '🍄', tint: 'rose' },
+  // Added for the Hindi course (letter anchors and first words).
+  mango: { kind: 'emoji', glyph: '🥭', tint: 'amber' },
+  brick: { kind: 'emoji', glyph: '🧱', tint: 'rose' },
+  flag: { kind: 'emoji', glyph: '🚩', tint: 'rose' },
+  spoon: { kind: 'emoji', glyph: '🥄', tint: 'neutral' },
+  shell: { kind: 'emoji', glyph: '🐚', tint: 'rose' },
+  gem: { kind: 'emoji', glyph: '💎', tint: 'sky' },
+  bow: { kind: 'emoji', glyph: '🏹', tint: 'amber' },
+  trident: { kind: 'emoji', glyph: '🔱', tint: 'sun' },
+  peacock: { kind: 'emoji', glyph: '🦚', tint: 'grass' },
+  parrot: { kind: 'emoji', glyph: '🦜', tint: 'grass' },
 };

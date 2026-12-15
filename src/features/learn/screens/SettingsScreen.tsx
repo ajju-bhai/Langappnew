@@ -4,6 +4,8 @@ import Constants from 'expo-constants';
 import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast } from '../components/ui';
 import { useCourse, usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
 import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
+import { TrackSwitch } from '@/features/profiles/TrackSwitch';
+import { homeFor } from '@/features/profiles/logic/learners';
 import { languageName } from '@/features/onboarding/logic/options';
 import { TesterSwitch } from '@/features/tester/TesterSwitch';
 import { testerCopy } from '@/features/tester/copy';
@@ -54,7 +56,11 @@ export function SettingsScreen() {
             <Text variant="label" color="textMuted">
               {copy.settings.learning}
             </Text>
-            <LanguageSwitch profile={profile} hint={copy.settings.learningHint} />
+            <LanguageSwitch profile={profile} />
+            <Text variant="label" color="textMuted">
+              {copy.settings.track}
+            </Text>
+            <TrackSwitch profile={profile} hint={copy.settings.trackHint} onSwitched={(_p, t) => router.replace(homeFor(t))} />
             <Text variant="label" color="textMuted">
               {copy.settings.dailyGoal}
             </Text>

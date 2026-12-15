@@ -177,9 +177,30 @@ export const frenchHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = 
   },
 };
 
-/** The hero for a track in a language ('fr' is colourful; everything else uses the track's own hero). */
+/**
+ * Hindi learners get warm, festive heroes: saffron to magenta to peacock blue-green. White ink and muted ink stay
+ * >= 4.5:1 on every stop.
+ */
+export const hindiHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  adult: {
+    light: { stops: ['#9A3412', '#9D174D', '#155E75'], on: neutral[0], onMuted: '#FFEDD5', glass: 'rgba(255,255,255,0.14)', glassBorder: 'rgba(255,255,255,0.26)' },
+    dark: { stops: ['#7C2D12', '#831843', '#164E63'], on: neutral[0], onMuted: '#FED7AA', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.20)' },
+  },
+  teen: {
+    light: { stops: ['#C2410C', '#BE185D', '#0E7490'], on: neutral[0], onMuted: '#FFF7ED', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#9A3412', '#9D174D', '#155E75'], on: neutral[0], onMuted: '#FFEDD5', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+  },
+  kids: {
+    light: { stops: ['#C2410C', '#A21CAF', '#0F766E'], on: neutral[0], onMuted: '#FFF7ED', glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' },
+    dark: { stops: ['#C2410C', '#A21CAF', '#0F766E'], on: neutral[0], onMuted: '#FFF7ED', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+  },
+};
+
+/** The hero for a track in a language (French and Hindi are colourful; English uses the track's own hero). */
 export function heroFor(track: Track, scheme: Scheme, lang = 'en'): HeroGradient {
-  return lang === 'fr' ? frenchHeroGradients[track][scheme] : heroGradients[track][scheme];
+  if (lang === 'fr') return frenchHeroGradients[track][scheme];
+  if (lang === 'hi') return hindiHeroGradients[track][scheme];
+  return heroGradients[track][scheme];
 }
 
 /* ------------------------------------------------------------------ kids accents */
@@ -718,7 +739,7 @@ export interface BuildThemeInput {
   track: Track;
   scheme: Scheme;
   textScale?: number;
-  /** Language being learned ('en', 'fr'). French gets colourful heroes and unit colours. */
+  /** Language being learned ('en', 'fr', 'hi'). French and Hindi get colourful heroes and unit colours. */
   lang?: string;
 }
 
@@ -758,7 +779,7 @@ export function buildTheme({ track, scheme, textScale = 1, lang = 'en' }: BuildT
     minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
     hero: heroFor(track, scheme, lang),
     lang,
-    colourful: kids || lang === 'fr',
+    colourful: kids || lang !== 'en',
     skills: skillsFor(scheme),
     candy: candyFor(scheme),
   };

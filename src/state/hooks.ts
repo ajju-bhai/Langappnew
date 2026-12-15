@@ -16,6 +16,7 @@ import {
   currentStreak,
   emptyProgress,
   lessonAccessInfo,
+  placementFor,
   unlockedFlags,
   type LessonAccess,
   type Parental,
@@ -81,7 +82,8 @@ export function useProfiles() {
     [dispatch],
   );
   const removeProfile = useCallback((profileId: string) => dispatch({ type: 'removeProfile', profileId, now: Date.now() }), [dispatch]);
-  return { ready: state.hydrated, profiles: state.profiles, activeProfileId: state.activeProfileId, addProfile, setActiveProfile, updateProfile, removeProfile };
+  const mergeProfiles = useCallback((keepId: string, dropId: string) => dispatch({ type: 'mergeProfiles', keepId, dropId, now: Date.now() }), [dispatch]);
+  return { ready: state.hydrated, profiles: state.profiles, activeProfileId: state.activeProfileId, addProfile, setActiveProfile, updateProfile, removeProfile, mergeProfiles };
 }
 
 /** The active profile or null. */
@@ -225,7 +227,7 @@ export function usePlacement(): {
     },
     [dispatch, profileId, courseId],
   );
-  return { placement: progress.placement, bank, recordPlacement };
+  return { placement: courseId ? placementFor(progress, courseId) : undefined, bank, recordPlacement };
 }
 
 /** Test-out results of the active profile. `recordTestOut` takes the level's unit ids as `coversUnitIds` for level tests. */

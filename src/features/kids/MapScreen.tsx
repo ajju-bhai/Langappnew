@@ -9,6 +9,8 @@ import { useTheme } from '../../design/theme';
 import { CANDY_ORDER, kidsLevelHero, type CandyColor } from '../../design/tokens';
 import { Icon } from '../../icons/Icon';
 import { Illustration } from '../../ui/illustrations';
+import { LanguagePill, useLanguages } from '../profiles/LanguagesSheet';
+import { learnerLanguages, splitLanguages } from '../profiles/logic/languages';
 import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useTestOuts, useTesterMode } from '../../state/hooks';
 import { TesterChip } from '../tester/TesterChip';
 import { testerCopy } from '../tester/copy';
@@ -106,6 +108,10 @@ export function MapScreen() {
   const profile = useActiveProfile();
   const path = useCoursePath();
   const { progress, streakNow } = useProgress();
+  const languages = useLanguages();
+  const langs = useMemo(() => (profile ? learnerLanguages(profile, progress) : []), [profile, progress]);
+  const nowLang = langs.find((l) => l.current);
+  const learningCount = splitLanguages(langs).learning.length;
   const { parental } = useParental();
   const accessFor = useLessonAccess();
   const { availability } = useTestOuts();
@@ -288,12 +294,17 @@ export function MapScreen() {
         <HeroSurface sparkles padding={theme.spacing.lg}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
             <View style={{ flex: 1, gap: 4 }}>
-              <HeroPill style={{ alignSelf: 'flex-start' }}>
-                <Icon name="rocket" size={16} color={theme.hero.on} />
-                <Text variant="caption" color={theme.hero.on}>
-                  {copy.nextUp}
-                </Text>
-              </HeroPill>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <HeroPill>
+                  <Icon name="rocket" size={16} color={theme.hero.on} />
+                  <Text variant="caption" color={theme.hero.on}>
+                    {copy.nextUp}
+                  </Text>
+                </HeroPill>
+                {nowLang && profile ? (
+                  <LanguagePill glyph={nowLang.glyph} title={nowLang.title} count={learningCount} ink={theme.hero.on} glass={theme.hero.glass} border={theme.hero.glassBorder} onPress={() => languages.open(profile)} testID="kids-language" />
+                ) : null}
+              </View>
               <Text variant="h2" color={theme.hero.on} numberOfLines={2}>
                 {next.lesson.title}
               </Text>
@@ -406,6 +417,7 @@ export function MapScreen() {
       >
         <Text variant="body">{copy.buildsOn(pending?.buildsOn ?? 'the lesson before')}</Text>
       </BottomSheet>
+      {languages.ui}
     </Screen>
   );
 }

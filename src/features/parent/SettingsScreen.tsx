@@ -9,6 +9,8 @@ import { TesterSwitch } from '@/features/tester/TesterSwitch';
 import { testerCopy } from '@/features/tester/copy';
 import { revokeParentAccess } from './parentSession';
 import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
+import { TrackSwitch } from '@/features/profiles/TrackSwitch';
+import { homeFor } from '@/features/profiles/logic/learners';
 import { useRequireParent } from './useParentAccess';
 
 const SIZES = [
@@ -46,7 +48,22 @@ export function SettingsScreen() {
       <View style={{ gap: theme.spacing.sm }}>
         <SectionHeader title="Language" />
         <Card padding="md">
-          <LanguageSwitch profile={profile} hint={`What ${profile.name} is learning. Each language keeps its own stars and progress. French starts with the alphabet.`} />
+          <LanguageSwitch profile={profile} hint="French and Hindi start with the alphabet." />
+        </Card>
+      </View>
+
+      <View style={{ gap: theme.spacing.sm }}>
+        <SectionHeader title="Track" />
+        <Card padding="md">
+          <TrackSwitch
+            profile={profile}
+            gated
+            hint={`Move ${profile.name} to the young learner or adult track when they outgrow the kids games. Their lessons, stars and streak are kept.`}
+            onSwitched={(_p, t) => {
+              revokeParentAccess();
+              router.replace(homeFor(t));
+            }}
+          />
         </Card>
       </View>
 

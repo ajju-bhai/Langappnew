@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trackLabel, sortLearners, avatarEmoji, levelText, levelProgress, lessonsText, streakText, summarizeLearner, homeFor, showPickerAtLaunch } from '../src/features/profiles/logic/learners';
+import {
+  trackLabel, sortLearners, avatarEmoji, levelText, levelProgress, lessonsText, streakText, summarizeLearner, homeFor, showPickerAtLaunch,
+  MAX_LEARNERS, canAddLearner, showFinder, filterLearners, trackCounts, splitLearners, shownText, trackSwitchPatch, switchNeedsGate, trackSwitchMessage, hasProgressIn,
+} from '../src/features/profiles/logic/learners';
 import { getCourse, emptyProgress, defaultPrefs, type UserProfile } from '../src/core';
 
 const mk = (id: string, name: string, track: UserProfile['track'], createdAt: number, avatar = 'initial'): UserProfile => ({
@@ -42,7 +45,7 @@ test('summarizeLearner', () => {
   assert.equal(s.active, true);
   assert.equal(s.emoji, '🦊');
   assert.equal(s.streak, 0);
-  assert.match(s.spoken, /Mia, Kids, level .*current learner/);
+  assert.match(s.spoken, /Mia, Kids, learning English, level .*current learner/);
   const adult = summarizeLearner(mk('a', 'Raj', 'adult', 2), getCourse('en-adult'), emptyProgress(), 'k', Date.now(), 0);
   assert.equal(adult.removeNeedsGate, false);
   assert.equal(adult.active, false);
@@ -76,4 +79,74 @@ test('routes and launch picker', () => {
   assert.equal(showPickerAtLaunch(0), false);
   assert.equal(showPickerAtLaunch(1), false);
   assert.equal(showPickerAtLaunch(2), true);
+});
+
+// ------------------------------------------------------------------ learners page v2
+
+test('the learner list is capped and gets a finder once it is long', () => {
+  assert.equal(MAX_LEARNERS, 12);
+  assert.equal(canAddLearner(11), true);
+  assert.equal(canAddLearner(12), false);
+  assert.equal(showFinder(5), false);
+  assert.equal(showFinder(6), true);
+});
+
+test('filterLearners matches names (case and accents ignored) and tracks', () => {
+  const list = [
+    { name: 'Zoë', track: 'kids' as const },
+    { name: 'Arjun', track: 'teen' as const },
+    { name: 'Asha', track: 'adult' as const },
+    { name: 'Zoya', track: 'adult' as const },
+  ];
+  assert.deepEqual(filterLearners(list, 'zoe', 'all').map((l) => l.name), ['Zoë']);
+  assert.deepEqual(filterLearners(list, ' ZO ', 'all').map((l) => l.name), ['Zoë', 'Zoya']);
+  assert.deepEqual(filterLearners(list, '', 'adult').map((l) => l.name), ['Asha', 'Zoya']);
+  assert.deepEqual(filterLearners(list, 'a', 'teen').map((l) => l.name), ['Arjun']);
+  assert.deepEqual(trackCounts(list), { all: 4, kids: 1, teen: 1, adult: 2 });
+  assert.equal(shownText(4, 4), '4 learners');
+  assert.equal(shownText(1, 1), '1 learner');
+  assert.equal(shownText(2, 4), 'Showing 2 of 4');
+});
+
+test('splitLearners puts the active learner first and keeps the rest in order', () => {
+  const list = [{ id: 'a', active: false }, { id: 'b', active: true }, { id: 'c', active: false }];
+  const { current, others } = splitLearners(list);
+  assert.equal(current!.id, 'b');
+  assert.deepEqual(others.map((l) => l.id), ['a', 'c']);
+  assert.equal(splitLearners([{ id: 'a', active: false }]).current, undefined);
+});
+
+test('changing track keeps the language and adds grown-up controls for kids', () => {
+  const kid = { ...mk('k', 'Mia', 'kids', 1), courseId: 'hi-kids' };
+  const up = trackSwitchPatch(kid, 'teen');
+  assert.equal(up.track, 'teen');
+  assert.equal(up.ageBand, '9-15');
+  assert.equal(up.courseId, 'hi-teen', 'a Hindi learner stays on Hindi');
+  assert.equal(up.parental, undefined);
+  const fr = { ...mk('a', 'Sam', 'adult', 1), courseId: 'fr-adult' };
+  const down = trackSwitchPatch(fr, 'kids');
+  assert.equal(down.courseId, 'fr-kids');
+  assert.equal(down.ageBand, '4-8');
+  assert.ok(down.parental, 'moving into kids sets up grown-up controls');
+  assert.deepEqual(trackSwitchPatch(fr, 'adult'), {});
+  assert.equal(trackSwitchPatch(mk('e', 'Eli', 'teen', 1), 'adult').courseId, 'en-adult');
+});
+
+test('leaving the kids track needs a grown-up, and the message says what is kept', () => {
+  assert.equal(switchNeedsGate('kids', 'teen'), true);
+  assert.equal(switchNeedsGate('kids', 'adult'), true);
+  assert.equal(switchNeedsGate('teen', 'kids'), false);
+  assert.equal(switchNeedsGate('adult', 'teen'), false);
+  assert.match(trackSwitchMessage('Mia', 'kids', 'teen', false), /kept/);
+  assert.match(trackSwitchMessage('Mia', 'kids', 'teen', false), /first level/);
+  assert.match(trackSwitchMessage('Mia', 'teen', 'kids', true), /carries on/);
+});
+
+test('hasProgressIn looks only at lessons of that course', () => {
+  const p = { ...emptyProgress(), completedLessons: { 'hi-teen.t1.u1.l1': {} as never } };
+  assert.equal(hasProgressIn('hi-teen', p), true);
+  assert.equal(hasProgressIn('hi-kids', p), false);
+  assert.equal(hasProgressIn('hi', p), false);
+  assert.equal(hasProgressIn(undefined, p), false);
+  assert.equal(hasProgressIn('hi-teen', undefined), false);
 });

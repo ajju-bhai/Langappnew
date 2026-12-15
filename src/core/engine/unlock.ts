@@ -1,6 +1,7 @@
 import type { Course, Level, Unit } from '../content/types';
 import { flattenUnits, isPlayableUnit, levelIndexByCode, locateLesson, prerequisiteUnit } from '../content/query';
 import type { LessonRecord, Progress, UserProfile } from './progress';
+import { placementFor } from './progress';
 
 export const UNLOCK_THRESHOLD = 0.8;
 
@@ -44,8 +45,8 @@ export function unitState(unit: Unit, progress: Progress, levelId?: string): Uni
 
 /** Index (in course.levels) of the level the learner was placed at, or -1. */
 export function placementLevelIndex(course: Course, progress: Progress): number {
-  const p = progress.placement;
-  return p && p.courseId === course.id ? levelIndexByCode(course, p.levelCode) : -1;
+  const p = placementFor(progress, course.id);
+  return p ? levelIndexByCode(course, p.levelCode) : -1;
 }
 
 interface Meta {

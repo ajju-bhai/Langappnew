@@ -6,6 +6,7 @@ import {
   emptyProgress,
   recordLessonResult,
   recordPlacementResult,
+  mergeProgress,
   recordPronunciationAttempt,
   recordTestOutResult,
   saveWritingDraftText,
@@ -55,6 +56,8 @@ export type AppAction =
   | { type: 'addProfile'; profile: UserProfile; makeActive?: boolean; now: number }
   | { type: 'updateProfile'; profileId: string; patch: Partial<Omit<UserProfile, 'id'>>; now: number }
   | { type: 'removeProfile'; profileId: string; now: number }
+  /** Join two records of the same person: `dropId`'s progress moves into `keepId`, then `dropId` is removed. */
+  | { type: 'mergeProfiles'; keepId: string; dropId: string; now: number }
   | { type: 'setActiveProfile'; profileId: string | null }
   | {
       type: 'recordLesson';
@@ -129,6 +132,22 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         srs,
         activeProfileId: state.activeProfileId === action.profileId ? (profiles[0]?.id ?? null) : state.activeProfileId,
         outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'profile.delete', payload: null, createdAt: action.now }),
+      };
+    }
+    case 'mergeProfiles': {
+      const { keepId, dropId } = action;
+      if (keepId === dropId || !state.profiles.some((p) => p.id === keepId) || !state.profiles.some((p) => p.id === dropId)) return state;
+      const merged = mergeProgress(state.progress[keepId] ?? emptyProgress(), state.progress[dropId] ?? emptyProgress());
+      const { [dropId]: _p, ...progress } = state.progress;
+      const { [dropId]: dropCards, ...srs } = state.srs;
+      void _p;
+      return {
+        ...state,
+        profiles: state.profiles.filter((p) => p.id !== dropId),
+        progress: { ...progress, [keepId]: merged },
+        srs: { ...srs, [keepId]: { ...(dropCards ?? {}), ...(state.srs[keepId] ?? {}) } },
+        activeProfileId: state.activeProfileId === dropId ? keepId : state.activeProfileId,
+        outbox: enqueue(state.outbox, { profileId: keepId, op: 'profile.merge', payload: { fromProfileId: dropId }, createdAt: action.now }),
       };
     }
     case 'setActiveProfile':

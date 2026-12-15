@@ -14,6 +14,8 @@ import { copy } from '../copy';
 import { goalRecommendations, weeklyGrammar } from '../logic/recommend';
 import { SKILL_ICON, skillStrip } from '../logic/mastery';
 import { SwitchLearnerButton } from '@/features/profiles/SwitchLearnerButton';
+import { LanguagePill, useLanguages } from '@/features/profiles/LanguagesSheet';
+import { learnerLanguages, splitLanguages } from '@/features/profiles/logic/languages';
 import { useLearn, useLearnNav } from '../useLearn';
 import { useStartLesson } from '../useStartLesson';
 
@@ -27,6 +29,10 @@ export function HomeScreen() {
   const { cards, getDue } = useSrs();
   const { unlockOptions } = useTesterMode();
   const router = useRouter();
+  const languages = useLanguages();
+  const langs = React.useMemo(() => (profile ? learnerLanguages(profile, progress) : []), [profile, progress]);
+  const nowLang = langs.find((l) => l.current);
+  const learningCount = splitLanguages(langs).learning.length;
 
   const dueCount = getDue(Date.now()).length;
   const hour = new Date().getHours();
@@ -69,6 +75,9 @@ export function HomeScreen() {
         {cont ? (
           <HeroSurface padding={theme.spacing.lg} testID="home-hero">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: theme.spacing.lg }}>
+              {nowLang && profile ? (
+                <LanguagePill glyph={nowLang.glyph} title={nowLang.title} count={learningCount} ink={theme.hero.on} glass={theme.hero.glass} border={theme.hero.glassBorder} onPress={() => languages.open(profile)} testID="home-language" />
+              ) : null}
               <HeroPill>
                 <Icon name="flame" size={14} color={theme.colors.streak} />
                 <Text variant="label" color={theme.hero.on}>
@@ -191,6 +200,7 @@ export function HomeScreen() {
         </Reveal>
       ) : null}
       {sheet}
+      {languages.ui}
     </Screen>
   );
 }

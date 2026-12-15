@@ -10,13 +10,14 @@ import type { PhonemeInfo } from '../../core';
 import { kidsCopy as copy } from './copy';
 import { KidsPicture } from './KidsPicture';
 import { lessonForGrapheme, soundsOrder } from './logic';
+import { letterFace } from '../../exercises/logic/letterFace';
 import { CandyBubble, CornerBadge } from './parts';
 
 const COLUMNS = 4;
 const GAP = 10;
 
 function display(g: string): string {
-  return g.length === 1 ? `${g.toUpperCase()}${g}` : g;
+  return letterFace(g);
 }
 
 export function SoundsScreen() {

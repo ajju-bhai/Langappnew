@@ -11,8 +11,23 @@ import { useOnboarding } from './OnboardingContext';
 import { StepHeader } from './StepHeader';
 import { LANGUAGE_OPTIONS, type LanguageOption } from './logic/options';
 
-/** The first letters and sounds of the French path, as colourful tiles. */
-const FRENCH_FIRST = ['A', 'B', 'C', 'É', 'Ç', 'ou', 'on'];
+/** The first letters and sounds of each new-script path, as colourful tiles. */
+const PREVIEW: Record<string, { title: string; tiles: string[]; label: string; kids: string; grown: string }> = {
+  fr: {
+    title: 'Where French starts',
+    tiles: ['A', 'B', 'C', 'É', 'Ç', 'ou', 'on'],
+    label: 'Letters, accents and French sounds first',
+    kids: 'Letters and sounds first, with pictures and games.',
+    grown: 'Everyone starts with the alphabet, accents and the sounds French makes, then words and conversations. Already know some? Take the level check at the end.',
+  },
+  hi: {
+    title: 'Where Hindi starts',
+    tiles: ['अ', 'आ', 'क', 'ख', 'का', 'कि', 'की'],
+    label: 'Devanagari letters and vowel signs first',
+    kids: 'Letters and sounds first, with pictures and games.',
+    grown: 'Everyone starts with the Devanagari letters and the vowel signs (मात्राएँ), then words and conversations. You can type answers in Hindi or in English letters. Already know some? Take the level check at the end.',
+  },
+};
 
 function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption; selected: boolean; onPress: () => void }) {
   const theme = useTheme();
@@ -73,13 +88,14 @@ function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption
   );
 }
 
-/** "What do you want to learn?" English or French. French starts from the alphabet for everyone. */
+/** "What do you want to learn?" English, French or Hindi. French and Hindi start from the alphabet for everyone. */
 export function LanguageScreen() {
   const theme = useTheme();
   const router = useRouter();
   const reduce = useReducedMotion();
   const { draft, set } = useOnboarding();
   const kids = draft.track === 'kids';
+  const preview = PREVIEW[draft.lang];
 
   return (
     <Screen
@@ -92,7 +108,7 @@ export function LanguageScreen() {
           {kids ? 'Which language?' : 'What do you want to learn?'}
         </Text>
         <Text variant="body" color="textMuted">
-          You can switch later in Settings.
+          You can add more languages later, on the same learner.
         </Text>
       </View>
       <View accessibilityRole="radiogroup" style={{ gap: theme.spacing.base }}>
@@ -102,13 +118,13 @@ export function LanguageScreen() {
           </Animated.View>
         ))}
       </View>
-      {draft.lang === 'fr' ? (
-        <Animated.View entering={reduce ? undefined : FadeInDown.duration(260)} style={{ gap: theme.spacing.sm, marginTop: theme.spacing.sm }} testID="lang-fr-preview">
+      {preview ? (
+        <Animated.View key={draft.lang} entering={reduce ? undefined : FadeInDown.duration(260)} style={{ gap: theme.spacing.sm, marginTop: theme.spacing.sm }} testID={`lang-${draft.lang}-preview`}>
           <Text variant="h3" accessibilityRole="header">
-            Where French starts
+            {preview.title}
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel="Letters, accents and French sounds first">
-            {FRENCH_FIRST.map((g, i) => {
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel={preview.label}>
+            {preview.tiles.map((g, i) => {
               const c = candyAt(i, theme.scheme);
               return (
                 <View key={g} style={{ minWidth: 44, height: 48, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.fill, borderBottomWidth: 4, borderBottomColor: c.edge, alignItems: 'center', justifyContent: 'center' }}>
@@ -120,7 +136,7 @@ export function LanguageScreen() {
             })}
           </View>
           <Text variant="bodySm" color="textMuted">
-            {kids ? 'Letters and sounds first, with pictures and games.' : 'Everyone starts with the alphabet, accents and the sounds French makes, then words and conversations. Already know some? Take the level check at the end.'}
+            {kids ? preview.kids : preview.grown}
           </Text>
         </Animated.View>
       ) : null}

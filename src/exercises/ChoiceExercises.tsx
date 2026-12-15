@@ -20,6 +20,7 @@ import { copy } from './copy';
 import { Caption, Listen, OptionButton, PictureOption, PromptText, optionState } from './parts';
 import { PictureById } from './pictures';
 import type { ExerciseViewProps } from './types';
+import { letterFace } from './logic/letterFace';
 
 /** Single-choice state shared by every index-answer exercise. */
 function useChoice(onAnswer: ExerciseViewProps['onAnswer'], locked: boolean) {
@@ -169,7 +170,7 @@ export function PhonicsSoundView({ exercise, variant, locale, locked, onAnswer }
   if (learn) {
     // One letter shows as "Aa"; a letter team ("ou", "eau") shows as written.
     const g = exercise.grapheme;
-    const shown = g.length === 1 ? `${g.toUpperCase()}${g}` : g;
+    const shown = letterFace(g);
     // French (and kids) letter cards are colourful: each letter gets a candy colour.
     const candy = theme.colourful && info?.course.targetLang !== 'en' ? candyAt(Array.from(g).reduce((n, ch) => n + ch.charCodeAt(0), 0), theme.scheme) : null;
     return (
@@ -205,7 +206,7 @@ export function PhonicsSoundView({ exercise, variant, locale, locked, onAnswer }
       </View>
       <View style={grid}>
         {options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={o.length === 1 ? o.toUpperCase() + o : o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
+          <OptionButton key={`${o}-${i}`} label={letterFace(o)} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
         ))}
       </View>
     </View>

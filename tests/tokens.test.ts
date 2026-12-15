@@ -18,6 +18,7 @@ import {
   blend,
   heroGradients,
   frenchHeroGradients,
+  hindiHeroGradients,
   heroFor,
   skillPalette,
   candyPalette,
@@ -335,5 +336,21 @@ test('French heroes: ink and muted ink >= 4.5:1 on every stop, used only when le
       assert.equal(fr.colourful, true);
       assert.equal(buildTheme({ track: t, scheme: s }).colourful, t === 'kids', 'English teen and adult keep their calm look');
       assert.ok(candyAt(0, s).fill);
+    }
+});
+
+test('Hindi heroes: ink and muted ink >= 4.5:1 on every stop, used only when learning Hindi', () => {
+  for (const t of ['kids', 'teen', 'adult'] as const)
+    for (const s of SCHEMES) {
+      const h = hindiHeroGradients[t][s];
+      for (const stop of h.stops) {
+        check('Hindi hero ink', h.on, stop, 4.5, `hi/${t}/${s}`);
+        check('Hindi hero muted ink', h.onMuted, stop, 4.5, `hi/${t}/${s}`);
+      }
+      assert.deepEqual(heroFor(t, s, 'hi'), h);
+      assert.notDeepEqual(h, frenchHeroGradients[t][s]);
+      const hi = buildTheme({ track: t, scheme: s, lang: 'hi' });
+      assert.deepEqual(hi.hero, h);
+      assert.equal(hi.colourful, true);
     }
 });

@@ -1,12 +1,14 @@
 import type { ContentPack, Course, Language, PlacementBank } from '../types';
 import { englishPack } from './en';
 import { frenchPack } from './fr';
+import { hindiPack } from './hi';
 
 export { englishPack, englishKidsCourse, englishTeenCourse, englishAdultCourse, mergeGlossary, LEGACY_LESSON_IDS, LEGACY_COURSE_IDS } from './en';
 export { frenchPack, frenchKidsCourse, frenchTeenCourse, frenchAdultCourse } from './fr';
+export { hindiPack, hindiKidsCourse, hindiTeenCourse, hindiAdultCourse } from './hi';
 
 /** Every pack bundled with the app. Add a language by adding its pack here (plus its core/lang data). */
-export const ALL_PACKS: readonly ContentPack[] = [englishPack, frenchPack];
+export const ALL_PACKS: readonly ContentPack[] = [englishPack, frenchPack, hindiPack];
 
 export function allCourses(packs: readonly ContentPack[] = ALL_PACKS): Course[] {
   return packs.flatMap((p) => p.courses);

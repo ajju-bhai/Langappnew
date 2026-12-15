@@ -1,11 +1,13 @@
 # WordTrail
 
-An offline-first English and French learning app for Android, built with Expo SDK 52, React Native, TypeScript (strict) and expo-router.
+An offline-first English, French and Hindi learning app for Android, built with Expo SDK 52, React Native, TypeScript (strict) and expo-router.
 Three tracks, one engine. All lessons are data, so a new language is content plus a small rules file, not new screens.
 
 ## Features
 
-- **French for every track.** Kids, young learners and adults all start French from the alphabet and its sounds (letters, accents, ou, on, an, eu and the other key spellings), then first words, then short phrases and conversations. Pick the language in setup or switch it later in Settings. French uses its own blue, violet and raspberry colours.
+- **French for every track.** Kids, young learners and adults all start French from the alphabet and its sounds (letters, accents, ou, on, an, eu and the other key spellings), then first words, then short phrases and conversations. French uses its own blue, violet and raspberry colours.
+- **Hindi for every track.** Everyone starts from the Devanagari letters and vowel signs, then words, then everyday sentences, with saffron, magenta and teal colours. Typed answers work in Devanagari or English letters.
+- **One learner, many languages.** Each learner card holds all their languages, each with its own progress and level check. Add or switch a language from the home screen, the learner card or Settings. Learners can move between Kids, Young learner and Adult, and duplicate records can be joined.
 - Three tracks with their own look, pace and content
   - **Kids (about 4 to 10):** letters and sounds (K1), blending (K2), sight words and first vocabulary (K3), simple sentences (K4). Picture and audio led, letter tracing, stickers (40 to collect), a grown-up area behind a parent gate with a daily time limit and skip controls.
   - **Young learners (about 11 to 17):** four levels of grammar, vocabulary, reading, listening and writing (T1 to T3 available, T4 announced).
