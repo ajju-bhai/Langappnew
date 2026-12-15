@@ -69,7 +69,7 @@ function fromGlossary(entries: GlossaryEntry[], kids: boolean): SpellingWord[] {
     seen.add(word);
     const entry: SpellingWord = { word, meaning: g.meaning, ...(g.imageId ? { imageId: g.imageId } : {}) };
     // Keep the example only when the word itself (not a longer form like "legs") can be hidden in it.
-    if (g.example && blankedExample({ word, example: g.example })) entry.example = g.example;
+    if (g.example && g.example.replace(/[.!?।]/g, '').trim() !== word && blankedExample({ word, example: g.example })) entry.example = g.example;
     out.push(entry);
   }
   return out;

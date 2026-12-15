@@ -13,7 +13,7 @@ export interface ThemeProviderProps {
   scheme?: Scheme;
   /** profile.prefs.textScale: 1 | 1.15 | 1.3. */
   textScale?: number;
-  /** Language being learned ('en', 'fr', 'hi'). French and Hindi get their own colourful hero and unit colours. */
+  /** Language being learned ('en', 'fr', 'hi', 'ta'). French, Hindi and Tamil get their own colourful hero and unit colours. */
   lang?: string;
   children: React.ReactNode;
 }

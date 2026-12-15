@@ -19,6 +19,7 @@ import {
   heroGradients,
   frenchHeroGradients,
   hindiHeroGradients,
+  tamilHeroGradients,
   heroFor,
   skillPalette,
   candyPalette,
@@ -352,5 +353,21 @@ test('Hindi heroes: ink and muted ink >= 4.5:1 on every stop, used only when lea
       const hi = buildTheme({ track: t, scheme: s, lang: 'hi' });
       assert.deepEqual(hi.hero, h);
       assert.equal(hi.colourful, true);
+    }
+});
+
+test('Tamil heroes: ink and muted ink >= 4.5:1 on every stop, used only when learning Tamil', () => {
+  for (const t of ['kids', 'teen', 'adult'] as const)
+    for (const s of SCHEMES) {
+      const h = tamilHeroGradients[t][s];
+      for (const stop of h.stops) {
+        check('Tamil hero ink', h.on, stop, 4.5, `ta/${t}/${s}`);
+        check('Tamil hero muted ink', h.onMuted, stop, 4.5, `ta/${t}/${s}`);
+      }
+      assert.deepEqual(heroFor(t, s, 'ta'), h);
+      assert.notDeepEqual(h, hindiHeroGradients[t][s]);
+      const ta = buildTheme({ track: t, scheme: s, lang: 'ta' });
+      assert.deepEqual(ta.hero, h);
+      assert.equal(ta.colourful, true);
     }
 });

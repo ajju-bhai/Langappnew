@@ -94,4 +94,6 @@ export const KIDS_PICTURES: Record<string, PictureEntry> = {
   bookworm: e('📚', 'sky'),
   lightning: e('⚡', 'sun'),
   volcano: e('🌋', 'rose'),
+  // Tamil letter anchors
+  purple: e('💜', 'violet', 'purple'),
 };

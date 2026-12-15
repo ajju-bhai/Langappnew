@@ -22,7 +22,7 @@ export const WHO_OPTIONS: readonly WhoOption[] = [
   { track: 'adult', ageBand: '16+', title: 'Adult', range: 'Ages 18 and up', blurb: 'Practical language for work, travel and everyday life.', glyph: '🧭' },
 ];
 
-export type LearnLang = 'en' | 'fr' | 'hi';
+export type LearnLang = 'en' | 'fr' | 'hi' | 'ta';
 
 export interface LanguageOption {
   lang: LearnLang;
@@ -62,6 +62,17 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
       kids: 'Starts with the Hindi letters and their sounds, then first words with pictures.',
       teen: 'Starts from the Devanagari letters and vowel signs, then words, then first conversations.',
       adult: 'Starts from the Devanagari letters and vowel signs, then words, then everyday conversations.',
+    },
+  },
+  {
+    lang: 'ta',
+    title: 'Tamil',
+    nativeName: 'தமிழ்',
+    glyph: '🌺',
+    blurb: {
+      kids: 'Starts with the Tamil letters and their sounds, then first words with pictures.',
+      teen: 'Starts from the Tamil letters and vowel signs, then words, then first conversations.',
+      adult: 'Starts from the Tamil letters and vowel signs, then words, then everyday conversations.',
     },
   },
 ];

@@ -66,7 +66,7 @@ export function StartScreen() {
         <ChoiceCard
           role="button"
           title={t('onboarding.level.fromStart')}
-          subtitle={info.course.targetLang === 'fr' ? 'Lesson one: the French alphabet. Best if French is new to you.' : info.course.targetLang === 'hi' ? 'Lesson one: the Hindi letters. Best if Hindi is new to you.' : 'Lesson one. Best if English is new to you.'}
+          subtitle={info.course.targetLang === 'fr' ? 'Lesson one: the French alphabet. Best if French is new to you.' : info.course.targetLang === 'hi' ? 'Lesson one: the Hindi letters. Best if Hindi is new to you.' : info.course.targetLang === 'ta' ? 'Lesson one: the Tamil letters. Best if Tamil is new to you.' : 'Lesson one. Best if English is new to you.'}
           leading={<Picture source={{ kind: 'emoji', glyph: '🌱', tint: 'teal' }} size={56} />}
           onPress={begin}
           testID="start-beginning"

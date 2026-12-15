@@ -196,10 +196,30 @@ export const hindiHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
   },
 };
 
-/** The hero for a track in a language (French and Hindi are colourful; English uses the track's own hero). */
+/**
+ * Tamil learners get silk-sari heroes: temple red to plum to deep green. White ink and muted ink stay >= 4.5:1 on
+ * every stop.
+ */
+export const tamilHeroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  adult: {
+    light: { stops: ['#991B1B', '#701A75', '#065F46'], on: neutral[0], onMuted: '#FFE4E6', glass: 'rgba(255,255,255,0.14)', glassBorder: 'rgba(255,255,255,0.26)' },
+    dark: { stops: ['#7F1D1D', '#4A044E', '#064E3B'], on: neutral[0], onMuted: '#FECDD3', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.20)' },
+  },
+  teen: {
+    light: { stops: ['#B91C1C', '#86198F', '#047857'], on: neutral[0], onMuted: '#FFF1F2', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#991B1B', '#701A75', '#065F46'], on: neutral[0], onMuted: '#FFE4E6', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
+  },
+  kids: {
+    light: { stops: ['#B91C1C', '#7E22CE', '#047857'], on: neutral[0], onMuted: '#FFF1F2', glass: 'rgba(255,255,255,0.18)', glassBorder: 'rgba(255,255,255,0.32)' },
+    dark: { stops: ['#B91C1C', '#7E22CE', '#047857'], on: neutral[0], onMuted: '#FFF1F2', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+  },
+};
+
+/** The hero for a track in a language (French, Hindi and Tamil are colourful; English uses the track's own hero). */
 export function heroFor(track: Track, scheme: Scheme, lang = 'en'): HeroGradient {
   if (lang === 'fr') return frenchHeroGradients[track][scheme];
   if (lang === 'hi') return hindiHeroGradients[track][scheme];
+  if (lang === 'ta') return tamilHeroGradients[track][scheme];
   return heroGradients[track][scheme];
 }
 
@@ -766,7 +786,7 @@ export interface BuildThemeInput {
   track: Track;
   scheme: Scheme;
   textScale?: number;
-  /** Language being learned ('en', 'fr', 'hi'). French and Hindi get colourful heroes and unit colours. */
+  /** Language being learned ('en', 'fr', 'hi', 'ta'). French, Hindi and Tamil get colourful heroes and unit colours. */
   lang?: string;
 }
 

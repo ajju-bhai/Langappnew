@@ -27,6 +27,13 @@ const PREVIEW: Record<string, { title: string; tiles: string[]; label: string; k
     kids: 'Letters and sounds first, with pictures and games.',
     grown: 'Everyone starts with the Devanagari letters and the vowel signs (मात्राएँ), then words and conversations. You can type answers in Hindi or in English letters. Already know some? Take the level check at the end.',
   },
+  ta: {
+    title: 'Where Tamil starts',
+    tiles: ['அ', 'ஆ', 'க', 'ங', 'கா', 'கி', 'கீ'],
+    label: 'Tamil letters and vowel signs first',
+    kids: 'Letters and sounds first, with pictures and games.',
+    grown: 'Everyone starts with the Tamil letters (உயிர், மெய்) and the vowel signs, then words and conversations. You can type answers in Tamil or in English letters. Already know some? Take the level check at the end.',
+  },
 };
 
 function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption; selected: boolean; onPress: () => void }) {
@@ -88,7 +95,7 @@ function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption
   );
 }
 
-/** "What do you want to learn?" English, French or Hindi. French and Hindi start from the alphabet for everyone. */
+/** "What do you want to learn?" English, French, Hindi or Tamil. The new languages start from the alphabet for everyone. */
 export function LanguageScreen() {
   const theme = useTheme();
   const router = useRouter();

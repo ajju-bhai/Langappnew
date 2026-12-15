@@ -184,7 +184,7 @@ export const copy = {
     haptics: 'Vibration',
     speaking: 'Speaking',
     learning: 'Learning',
-    learningHint: 'Each language keeps its own progress. French and Hindi start from the alphabet.',
+    learningHint: 'Each language keeps its own progress. French, Hindi and Tamil start from the alphabet.',
     track: 'Track',
     trackHint: 'Your lessons, stars and streak stay with you. Each track keeps its own place, so switching back is safe.',
     speakingMode: 'Speaking exercises',
