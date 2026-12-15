@@ -73,8 +73,11 @@ export function matchAnswer(input: string, accepted: readonly string[], exact = 
   const na = stripAccents(n);
   for (const a of accepted) if (stripAccents(normalizeText(a, lang)) === na) return { kind: 'accent', matched: a };
   if (!exact) {
+    const noTypoPass = getLang(lang).continuousScript === true;
     for (const a of accepted) {
       const target = stripAccents(normalizeText(a, lang));
+      // One kana or kanji is a whole syllable or word (は and の change the meaning), so no typo pass for them.
+      if (noTypoPass && /[\u3040-\u30ff\u3400-\u9fff]/.test(target)) continue;
       if (target.length > 5 && levenshtein(na, target) <= 1) return { kind: 'typo', matched: a };
     }
   }

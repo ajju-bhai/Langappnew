@@ -41,6 +41,13 @@ const PREVIEW: Record<string, { title: string; tiles: string[]; label: string; k
     kids: 'Letters and sounds first, with pictures and games.',
     grown: 'Everyone starts with the alphabet, ä, ö, ü, ß and sounds like ei, ie and sch, then words with der, die and das, then conversations. No umlaut keys? Type ae, oe, ue and ss. Already know some? Take the level check at the end.',
   },
+  ja: {
+    title: 'Where Japanese starts',
+    tiles: ['あ', 'い', 'う', 'ア', 'イ', 'ウ', '日'],
+    label: 'Hiragana first, then katakana, then first kanji',
+    kids: 'Hiragana and their sounds first, with pictures and games.',
+    grown: 'Everyone starts with hiragana, then katakana and a first handful of kanji, then words and conversations. You can type answers in kana or in English letters (romaji). Already know some? Take the level check at the end.',
+  },
 };
 
 function LanguageCard({ option: o, selected, onPress }: { option: LanguageOption; selected: boolean; onPress: () => void }) {

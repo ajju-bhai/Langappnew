@@ -22,7 +22,7 @@ export const WHO_OPTIONS: readonly WhoOption[] = [
   { track: 'adult', ageBand: '16+', title: 'Adult', range: 'Ages 18 and up', blurb: 'Practical language for work, travel and everyday life.', glyph: '🧭' },
 ];
 
-export type LearnLang = 'en' | 'fr' | 'hi' | 'ta' | 'de';
+export type LearnLang = 'en' | 'fr' | 'hi' | 'ta' | 'de' | 'ja';
 
 export interface LanguageOption {
   lang: LearnLang;
@@ -84,6 +84,17 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
       kids: 'Starts with the German alphabet and its sounds, then first words with pictures.',
       teen: 'Starts from the alphabet, ä, ö, ü and ß, then words with der, die and das, then first conversations.',
       adult: 'Starts from the alphabet, ä, ö, ü and ß, then words with der, die and das, then everyday conversations.',
+    },
+  },
+  {
+    lang: 'ja',
+    title: 'Japanese',
+    nativeName: '日本語',
+    glyph: '🌸',
+    blurb: {
+      kids: 'Starts with hiragana and their sounds, then katakana, first words with pictures and first kanji.',
+      teen: 'Starts from hiragana, then katakana and first kanji, then words and first conversations.',
+      adult: 'Starts from hiragana, then katakana and first kanji, then words and everyday conversations.',
     },
   },
 ];

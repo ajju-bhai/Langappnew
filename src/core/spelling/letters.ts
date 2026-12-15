@@ -7,6 +7,9 @@
  * - Tamil: one written letter each, so a vowel sign stays on its consonant (கா, கி) and a consonant with a pulli
  *   is its own letter (ம்).
  *
+ * - Japanese kana: one kana each, so a small ゃ, ゅ, ょ (or a small vowel) stays with the kana before it (しゃ, ちょ).
+ *   A small っ and the long line ー are tiles of their own.
+ *
  * Plain code-point ranges are used (no \p{} classes) so this runs on every JS engine the app ships on.
  */
 
@@ -25,6 +28,9 @@ const MARKS: ReadonlyArray<readonly [number, number]> = [
 
 const DEVANAGARI_VIRAMA = 0x094d;
 
+/** Small kana that join the kana before them: ぁぃぅぇぉ ゃゅょ ゎ and their katakana. */
+const SMALL_KANA = new Set(Array.from('ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ'));
+
 function isMark(cp: number): boolean {
   for (const [a, b] of MARKS) if (cp >= a && cp <= b) return true;
   return false;
@@ -42,7 +48,7 @@ export function spellingLetters(word: string): string[] {
     const cp = ch.codePointAt(0) ?? 0;
     if (ch === ' ' || ch === ' ') continue;
     const last = out[out.length - 1];
-    if (last !== undefined && isMark(cp)) {
+    if (last !== undefined && (isMark(cp) || cp === 0x3099 || cp === 0x309a || SMALL_KANA.has(ch))) {
       out[out.length - 1] = last + ch;
       continue;
     }
@@ -56,13 +62,15 @@ export function spellingLetters(word: string): string[] {
   return out;
 }
 
-export type Script = 'latin' | 'devanagari' | 'tamil' | 'other';
+export type Script = 'latin' | 'devanagari' | 'tamil' | 'hiragana' | 'katakana' | 'other';
 
 export function scriptOf(word: string): Script {
   for (const ch of word) {
     const cp = ch.codePointAt(0) ?? 0;
     if (cp >= 0x0900 && cp <= 0x097f) return 'devanagari';
     if (cp >= 0x0b80 && cp <= 0x0bff) return 'tamil';
+    if (cp >= 0x3041 && cp <= 0x309f) return 'hiragana';
+    if (cp >= 0x30a1 && cp <= 0x30fa) return 'katakana';
     if ((cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a) || (cp >= 0xc0 && cp <= 0x24f)) return 'latin';
   }
   return 'other';

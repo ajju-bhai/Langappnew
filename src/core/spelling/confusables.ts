@@ -47,11 +47,28 @@ const TAMIL_BASE = groups([['ல', 'ள', 'ழ'], ['ன', 'ண', 'ந'], ['ர',
 /** Tamil vowel signs, short against long, and a consonant with or without its pulli. '' is the inherent a. */
 const TAMIL_SIGN = groups([['', 'ா'], ['ி', 'ீ'], ['ு', 'ூ'], ['ெ', 'ே'], ['ொ', 'ோ'], ['', '்'], ['ெ', 'ை']]);
 
+/**
+ * Kana that are mixed up: with and without the two dots or the circle, big and small, and the famous look-alikes
+ * (ぬ め, ね れ わ, る ろ, シ ツ, ソ ン). Hiragana are listed; katakana use the same groups shifted.
+ */
+const KANA_PAIRS: string[][] = [
+  ['か', 'が'], ['き', 'ぎ'], ['く', 'ぐ'], ['け', 'げ'], ['こ', 'ご'], ['さ', 'ざ'], ['し', 'じ'], ['す', 'ず'], ['せ', 'ぜ'], ['そ', 'ぞ'],
+  ['た', 'だ'], ['ち', 'ぢ'], ['つ', 'づ', 'っ'], ['て', 'で'], ['と', 'ど'], ['は', 'ば', 'ぱ'], ['ひ', 'び', 'ぴ'], ['ふ', 'ぶ', 'ぷ'], ['へ', 'べ', 'ぺ'], ['ほ', 'ぼ', 'ぽ'],
+  ['ぬ', 'め'], ['ね', 'れ', 'わ'], ['る', 'ろ'], ['さ', 'ち'], ['き', 'さ'], ['は', 'ほ'], ['あ', 'お'], ['い', 'り'], ['う', 'ら'], ['こ', 'に'],
+  ['ま', 'も', 'ほ'], ['な', 'た'], ['み', 'る'], ['の', 'め'], ['す', 'む', 'お'], ['て', 'そ'], ['ん', 'そ'], ['け', 'は'], ['ゆ', 'よ'], ['や', 'か'], ['え', 'ん'], ['ち', 'ら'], ['く', 'へ'], ['ひ', 'く'], ['し', 'つ'], ['と', 'て'],
+  ['しゃ', 'しゅ', 'しょ'], ['ちゃ', 'ちゅ', 'ちょ'], ['きゃ', 'きゅ', 'きょ'], ['じゃ', 'じゅ', 'じょ'], ['にゃ', 'にゅ', 'にょ'], ['ぎゃ', 'ぎゅ', 'ぎょ'], ['りゃ', 'りゅ', 'りょ'],
+];
+const toKata = (s: string) => s.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const HIRA = groups(KANA_PAIRS);
+const KATA = groups([...KANA_PAIRS.map((g) => g.map(toKata)), ['シ', 'ツ'], ['ソ', 'ン'], ['ク', 'タ'], ['ウ', 'ワ'], ['コ', 'ユ'], ['ー', 'イ']]);
+
 /** Plain letters used to fill a tile board. */
 export const SCRIPT_LETTERS: Record<Exclude<Script, 'other'>, string[]> = {
   latin: 'abcdefghijklmnoprstuvwy'.split(''),
   devanagari: ['क', 'ग', 'च', 'ज', 'त', 'द', 'न', 'प', 'ब', 'म', 'य', 'र', 'ल', 'व', 'स', 'ह', 'का', 'की', 'नी', 'मा', 'रा', 'ला', 'से', 'तो'],
   tamil: ['க', 'ச', 'ட', 'த', 'ப', 'ம', 'ய', 'ர', 'ல', 'வ', 'ன', 'ள', 'கா', 'மா', 'லை', 'டு', 'ரி', 'பு', 'ம்', 'ன்', 'ல்', 'ட்'],
+  hiragana: Array.from('あいうえおかきくけこさしすたちつてとなにのはひまみもやよらりるわん'),
+  katakana: Array.from('アイウエオカキクケコサシスタチツテトナニノハヒマミモヤヨラリルワンー'),
 };
 
 function splitUnit(unit: string): { base: string; sign: string } {
@@ -66,6 +83,10 @@ export function letterLookalikes(unit: string, script: Script = scriptOf(unit)):
     const out = new Set<string>(LATIN[lower] ?? LATIN[baseLetter(lower)] ?? []);
     out.delete(lower);
     return Array.from(out);
+  }
+  if (script === 'hiragana' || script === 'katakana') {
+    const map = script === 'hiragana' ? HIRA : KATA;
+    return (map[unit] ?? []).filter((x) => x !== unit);
   }
   if (script !== 'devanagari' && script !== 'tamil') return [];
   const baseMap = script === 'tamil' ? TAMIL_BASE : DEVA_BASE;

@@ -144,7 +144,7 @@ test('content coverage: courses, levels, ids, query helpers', () => {
   assert.deepEqual(teen.levels.map((l) => l.code), ['T1', 'T2', 'T3', 'T4']);
   assert.deepEqual(adult.levels.map((l) => l.code), ['A1', 'A2', 'B1', 'B2', 'C1']);
   assert.equal(teen.track, 'teen');
-  assert.deepEqual(coursesForTrack('teen').map((c) => c.id), ['en-teen', 'fr-teen', 'hi-teen', 'ta-teen', 'de-teen'], 'English first, then French, Hindi, Tamil and German');
+  assert.deepEqual(coursesForTrack('teen').map((c) => c.id), ['en-teen', 'fr-teen', 'hi-teen', 'ta-teen', 'de-teen', 'ja-teen'], 'English first, then French, Hindi, Tamil, German and Japanese');
   assert.equal(ttsLocaleFor(adult), 'en-US');
   for (const c of [kids, teen, adult]) for (const l of c.levels) assert.ok(l.id.startsWith(c.id + '.'));
 

@@ -103,6 +103,10 @@ const KIDS_TIPS: Record<string, LengthBand[]> = {
     { id: 'short', title: 'Kleine Wörter', tip: 'Say each sound and find its letter. Names of things start with a big letter: Hund, Ball.', min: 1, max: 4 },
     { id: 'long', title: 'Große Wörter', tip: 'Listen for letter teams: sch in Fisch, ei in Eis, au in Maus.', min: 5, max: 99 },
   ],
+  ja: [
+    { id: 'short', title: 'みじかい ことば', tip: 'Say the word slowly. Each kana is one beat: ね-こ.', min: 1, max: 2 },
+    { id: 'long', title: 'ながい ことば', tip: 'Listen for the two little dots (か, が) and for long sounds: おかあさん has two あ beats.', min: 3, max: 99 },
+  ],
   ta: [
     { id: 'short', title: 'சின்ன சொற்கள்', tip: 'Find the letter for each sound. A sign on a letter changes how it sounds.', min: 1, max: 2 },
     { id: 'long', title: 'பெரிய சொற்கள்', tip: 'Listen for short and long sounds: கி is short, கீ is long.', min: 3, max: 99 },
@@ -110,6 +114,11 @@ const KIDS_TIPS: Record<string, LengthBand[]> = {
 };
 
 const PRO_TIPS: Record<string, LengthBand[]> = {
+  ja: [
+    { id: 'short', title: 'Two-beat words', tip: 'One kana is one beat. Clap the word, then find a kana for each clap: ほ-ん is two beats.', min: 1, max: 2 },
+    { id: 'mid', title: 'Three-beat words', tip: 'Two dots make a sound voiced (か ka, が ga); the circle makes p (ぱ).', min: 3, max: 3 },
+    { id: 'long', title: 'Longer words', tip: 'A small っ is a pause (きって), a small ゃゅょ joins the kana before it (でんしゃ), and long vowels are written: とうきょう.', min: 4, max: 99 },
+  ],
   fr: [
     { id: 'short', title: 'Short words', tip: 'Many French words end in a letter you do not hear: petit, grand, vert.', min: 1, max: 5 },
     { id: 'long', title: 'Longer words', tip: 'Split the word into sounds: ou, on, an and eau are each written with more than one letter.', min: 6, max: 99 },
@@ -163,6 +172,10 @@ export function spellingStages(course: Course): SpellingStage[] {
     if (lang === 'de' && !kids) {
       const umlauts = words.filter((w) => /[äöüß]/i.test(w.word));
       if (umlauts.length >= 3) stages.push({ id: 'de-umlauts', title: 'Umlauts and ß', tip: 'The dots change the sound and the meaning: schon (already), schön (beautiful). No keys for them? Type ae, oe, ue, ss.', words: umlauts });
+    }
+    if (lang === 'ja' && !kids) {
+      const kata = words.filter((w) => scriptOf(w.word) === 'katakana');
+      if (kata.length >= 3) stages.push({ id: 'ja-katakana', title: 'Katakana words', tip: 'Words from other languages are written in katakana, with ー for a long sound: ケーキ, コーヒー.', words: kata });
     }
     if (lang === 'fr' && !kids) {
       const accents = words.filter((w) => /[àâçéèêëîïôùûü]/i.test(w.word));

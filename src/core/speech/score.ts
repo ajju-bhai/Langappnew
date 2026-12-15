@@ -1,6 +1,7 @@
 import type { AgeTrack } from '../content/types';
 import { levenshtein, normalizeText, numeralsToWords } from '../engine/normalize';
 import { isMinimalPair, pronunciationHint } from './hints';
+import { getLang } from '../lang';
 import { phoneticKey } from './phonetic';
 
 export type WordStatus = 'ok' | 'close' | 'missed' | 'extra';
@@ -52,7 +53,15 @@ export function wordSimilarity(target: string, heard: string, lang: string = 'en
   const len = Math.max(target.length, heard.length);
   const charSim = len === 0 ? 1 : 1 - levenshtein(target, heard) / len;
   const phon = alike(target, heard, lang) ? 0.9 : 0;
-  return Math.max(charSim, phon);
+  let keySim = 0;
+  if (getLang(lang).continuousScript) {
+    // Japanese: compare how the two read (kana and romaji share a key), letter by letter.
+    const ka = phoneticKey(target, lang);
+    const kb = phoneticKey(heard, lang);
+    const kl = Math.max(ka.length, kb.length);
+    keySim = kl === 0 ? 0 : 1 - levenshtein(ka, kb) / kl;
+  }
+  return Math.max(charSim, phon, keySim);
 }
 
 function statusFor(sim: number): WordStatus {
@@ -109,7 +118,8 @@ export function scorePronunciation(target: string, alternatives: readonly string
   const t = prep(target, lang);
   const tTokens = t === '' ? [] : t.split(' ');
   const accepts = new Set([t, ...(opts.acceptAlso ?? []).map((a) => prep(a, lang))].filter(Boolean));
-  const single = tTokens.length === 1;
+  // In a language written without spaces a phrase is one token, so only a short target counts as a single word.
+  const single = tTokens.length === 1 && !(getLang(lang).continuousScript && t.length > 4);
 
   let best: Candidate | undefined;
   for (const alt of alternatives) {

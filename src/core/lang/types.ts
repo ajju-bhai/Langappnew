@@ -50,6 +50,8 @@ export interface LangData {
     closingsFormal: string[];
     closingsInformal: string[];
   };
+  /** Written without spaces between words (Japanese): speech is scored on the whole phrase, not word by word. */
+  continuousScript?: boolean;
   /** Phonetic key of a single word (language specific). */
   phoneticKey: (word: string) => string;
 }

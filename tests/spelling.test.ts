@@ -45,6 +45,11 @@ test('words split into the letters a learner spells with', () => {
   assert.equal(scriptOf('தமிழ்'), 'tamil');
   assert.equal(scriptOf('हिन्दी'), 'devanagari');
   assert.equal(scriptOf('Wednesday'), 'latin');
+  assert.deepEqual(spellingLetters('でんしゃ'), ['で', 'ん', 'しゃ'], 'a small ゃ joins the kana before it');
+  assert.deepEqual(spellingLetters('きって'), ['き', 'っ', 'て'], 'a small っ is its own tile');
+  assert.deepEqual(spellingLetters('ケーキ'), ['ケ', 'ー', 'キ']);
+  assert.equal(scriptOf('ねこ'), 'hiragana');
+  assert.equal(scriptOf('ケーキ'), 'katakana');
 });
 
 test('spelling answers ignore case and spacing; Hindi treats the two nasal marks alike', () => {
@@ -53,6 +58,8 @@ test('spelling answers ignore case and spacing; Hindi treats the two nasal marks
   assert.ok(checkSpellingAnswer('हाँ', 'हां', 'hi'));
   assert.ok(!checkSpellingAnswer('été', 'ete', 'fr'), 'French accents are part of the spelling');
   assert.ok(!checkSpellingAnswer('பழம்', 'பலம்', 'ta'), 'the Tamil l sounds are different letters');
+  assert.ok(!checkSpellingAnswer('かぎ', 'かき', 'ja'), 'the two dots are part of the spelling');
+  assert.ok(!checkSpellingAnswer('おばあさん', 'おばさん', 'ja'), 'long vowels are part of the spelling');
 });
 
 test('the diff marks only the letters that were wrong', () => {
@@ -63,7 +70,7 @@ test('the diff marks only the letters that were wrong', () => {
 });
 
 test('distractor letters and wrong spellings are never the right answer', () => {
-  for (const w of ['cat', 'necessary', 'garçon', 'किताब', 'தமிழ்', 'பழம்']) {
+  for (const w of ['cat', 'necessary', 'garçon', 'किताब', 'தமிழ்', 'பழம்', 'たまご', 'でんしゃ', 'ケーキ']) {
     const letters = new Set(spellingLetters(w).map((l) => l.toLowerCase()));
     for (const d of distractorLetters(w, 4)) assert.ok(!letters.has(d), `${d} is in ${w}`);
     const wrong = wrongSpellings(w, 3);

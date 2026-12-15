@@ -20,7 +20,7 @@ test('Tamil ships for every track, after the other languages, and speaks Tamil',
     assert.equal(coursesForTrack(track)[0]!.targetLang, 'en', 'English stays the default');
     assert.equal(courseFor(track, 'ta')!.id, `ta-${track}`);
   }
-  assert.deepEqual(learnableLanguages().map((l) => l.code), ['en', 'fr', 'hi', 'ta', 'de']);
+  assert.deepEqual(learnableLanguages().map((l) => l.code), ['en', 'fr', 'hi', 'ta', 'de', 'ja']);
   for (const c of courses) {
     assert.equal(c.targetLang, 'ta');
     assert.equal(ttsLocaleFor(c), 'ta-IN');

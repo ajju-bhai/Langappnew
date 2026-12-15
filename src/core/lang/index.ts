@@ -4,6 +4,7 @@ import { en } from './en';
 import { fr } from './fr';
 import { hi } from './hi';
 import { ta } from './ta';
+import { ja } from './ja';
 import { metaphone } from '../speech/metaphone';
 
 export * from './types';
@@ -20,6 +21,7 @@ registerLang(fr);
 registerLang(hi);
 registerLang(ta);
 registerLang(de);
+registerLang(ja);
 
 /** Minimal rules for languages with no registered data: lower-case, strip punctuation, accents-insensitive keys. */
 export function fallbackLang(code: string): LangData {

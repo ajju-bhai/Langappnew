@@ -1,6 +1,6 @@
 # WordTrail
 
-An offline-first English, French, Hindi, Tamil and German learning app for Android, built with Expo SDK 52, React Native, TypeScript (strict) and expo-router.
+An offline-first English, French, Hindi, Tamil, German and Japanese learning app for Android, built with Expo SDK 52, React Native, TypeScript (strict) and expo-router.
 Three tracks, one engine. All lessons are data, so a new language is content plus a small rules file, not new screens.
 
 ## Features
@@ -9,6 +9,7 @@ Three tracks, one engine. All lessons are data, so a new language is content plu
 - **Hindi for every track.** Everyone starts from the Devanagari letters and vowel signs, then words, then everyday sentences, with saffron, magenta and teal colours. Typed answers work in Devanagari or English letters.
 - **Tamil for every track.** Everyone starts from the Tamil letters, the pulli dot and the vowel signs, then words, then everyday sentences, with temple red, plum and green colours. Typed answers work in Tamil or English letters.
 - **German for every track.** Everyone starts from the alphabet, ä, ö, ü and ß and the German letter teams, then words with der, die and das, then first conversations, with slate, red and gold colours. Typed answers also take ae, oe, ue and ss.
+- **Japanese for every track.** Everyone starts from hiragana, then katakana, then first kanji, then words and everyday sentences, with indigo, crimson and plum colours. Typed answers work in kana, kanji or romaji, with or without spaces.
 - **Spelling practice.** A Spelling bee for kids (hear the word, build it from letter tiles) and spelling practice for students and adults (type it, pick the right spelling, fill the gaps), in every language, with spaced review of missed words, stars and streaks.
 - **One learner, many languages.** Each learner card holds all their languages, each with its own progress and level check. Add or switch a language from the home screen, the learner card or Settings. Learners can move between Kids, Young learner and Adult, and duplicate records can be joined.
 - Three tracks with their own look, pace and content

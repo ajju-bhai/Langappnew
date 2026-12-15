@@ -20,7 +20,7 @@ test('German ships for every track, after the other languages, and speaks German
     assert.equal(courseFor(track, 'en')!.id, `en-${track}`);
     assert.equal(courseFor(track, 'xx')!.id, `en-${track}`, 'unknown language falls back to the first course');
   }
-  assert.deepEqual(learnableLanguages().map((l) => l.code), ['en', 'fr', 'hi', 'ta', 'de']);
+  assert.deepEqual(learnableLanguages().map((l) => l.code), ['en', 'fr', 'hi', 'ta', 'de', 'ja']);
   for (const c of courses) {
     assert.equal(c.targetLang, 'de');
     assert.equal(ttsLocaleFor(c), 'de-DE');

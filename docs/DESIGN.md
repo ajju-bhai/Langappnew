@@ -156,3 +156,10 @@ For kids up to students and adults, in every language. Offline: words are spoken
 - **Colour.** `germanHeroGradients` (deep slate or indigo, red and dark gold) replace the track hero for German courses, with white ink kept at 4.5:1. Onboarding previews A B C Ä Ö Ü ß, and the language picker shows 🥨.
 - **Spelling.** German kids spell nouns with their capital letter; teens and adults also get an "Umlauts and ß" list.
 - **Small phones.** In a spelling question on a short or narrow phone, the picture sits beside the sound buttons so every letter tile stays above the Check button.
+
+## Japanese path
+
+- **Content** lives in `src/core/content/packs/ja/`: `data.ts` (46 hiragana and 45 katakana, each with a picture word, the voiced and small sounds, 14 first kanji and the word sets), `foundations.ts` (kana rows, てんてん and まる, small っ and ゃ ゅ ょ, long sounds and ー, then katakana and kanji), `words.ts`, `phrases.ts` (kana sentences with spaces between words; kanji forms are accepted too), `phonics.ts` and `placement.ts`. Every track starts at the letters: kids K1 ひらがな, K2 カタカナ, K3 words, K4 little sentences, K5 first kanji; teens T1 hiragana, T2 katakana and kanji, T3 words, T4 conversations, T5 announced; adults H1 to H3 then A1 conversations, A2 announced. Kana distractors are look-alikes, never two letters that sound the same (お and を).
+- **Answers.** `src/core/lang/ja.ts` reads typed romaji into kana, so あめ, ame and 雨 all match; spaces, Japanese punctuation, long vowels (ou, oo, ō) and the particles wa, o and e are forgiven. Japanese is marked `continuousScript`: there is no one-letter typo pass for kana and kanji (one kana changes the word), and speech is scored on the phonetic key of the whole phrase rather than space-split words.
+- **Colour.** `japaneseHeroGradients` (deep indigo, crimson and plum) replace the track hero for Japanese courses, with white ink kept at 4.5:1. Onboarding previews あ い う ア イ ウ 日, and the language picker shows 🌸.
+- **Spelling.** Kana split into whole sounds (しゃ and が stay one tile), wrong spellings come from look-alike and voiced pairs, and teens and adults also get a katakana list.
