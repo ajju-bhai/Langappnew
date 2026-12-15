@@ -8,6 +8,7 @@ import {
   recordPlacementResult,
   mergeProgress,
   recordPronunciationAttempt,
+  recordSpellingSession,
   recordTestOutResult,
   saveWritingDraftText,
   submitWritingResult,
@@ -18,6 +19,7 @@ import {
   type SessionSummary,
   type UserProfile,
 } from '../core/engine';
+import type { SpellingResult, SpellingSummary } from '../core/spelling';
 import { migrateState, STATE_VERSION } from './migrate';
 import { enqueue, type OutboxItem } from './sync';
 
@@ -76,6 +78,8 @@ export type AppAction =
   | { type: 'saveWritingDraft'; profileId: string; exerciseId: string; draft: string }
   | { type: 'submitWriting'; profileId: string; exerciseId: string; /** 0..100 */ score: number; now: number }
   | { type: 'recordPronunciation'; profileId: string; itemKey: string; score: number; selfAssessed?: boolean }
+  /** A finished spelling session: word records, xp, activity and the daily streak. */
+  | { type: 'recordSpelling'; profileId: string; lang: string; results: SpellingResult[]; summary: SpellingSummary; now: number; tzOffsetMinutes: number; minutes?: number }
   | { type: 'updatePrefs'; profileId: string; patch: Partial<Prefs>; now: number }
   | { type: 'updateParental'; profileId: string; patch: Partial<Parental>; now: number }
   | { type: 'resetProgress'; profileId: string; now: number }
@@ -225,6 +229,22 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       if (!prev) return state;
       const next = recordPronunciationAttempt(prev, action.itemKey, action.score, action.selfAssessed);
       return next === prev ? state : { ...state, progress: { ...state.progress, [action.profileId]: next } };
+    }
+    case 'recordSpelling': {
+      const prev = state.progress[action.profileId];
+      if (!prev || action.results.length === 0) return state;
+      let next = recordSpellingSession(prev, action.results, action.summary, action.now, { tzOffsetMinutes: action.tzOffsetMinutes, minutes: action.minutes });
+      next = updateStreak(next, action.now, action.tzOffsetMinutes);
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: next },
+        outbox: enqueue(state.outbox, {
+          profileId: action.profileId,
+          op: 'progress.spelling',
+          payload: { lang: action.lang, words: action.results.length, firstTry: action.summary.firstTry, xp: action.summary.xp },
+          createdAt: action.now,
+        }),
+      };
     }
     case 'updatePrefs': {
       const existing = state.profiles.find((p) => p.id === action.profileId);

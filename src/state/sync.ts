@@ -10,6 +10,7 @@ export type OutboxOp =
   | 'progress.placement'
   | 'progress.testout'
   | 'progress.reset'
+  | 'progress.spelling'
   | 'profile.merge'
   | 'writing.submit'
   | 'profile.prefs'

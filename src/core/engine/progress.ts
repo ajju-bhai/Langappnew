@@ -1,6 +1,7 @@
 import type { AgeTrack, GoalTag } from '../content/types';
 import type { SessionSummary } from './session';
 import { STICKERS, type StickerDef } from './stickers';
+import { nextSpellingRecord, type SpellingRecord, type SpellingResult, type SpellingSummary } from '../spelling/session';
 
 export { STICKERS, type StickerDef } from './stickers';
 
@@ -124,6 +125,12 @@ export interface Progress {
   pronunciation: Record<string, PronunciationRecord>;
   /** exerciseId -> draft / last score. */
   writing: Record<string, WritingRecord>;
+  /** `${lang}:${word}` -> spaced review state of a spelling word (missing on older saves). */
+  spelling?: Record<string, SpellingRecord>;
+  /** Spelling sessions finished (missing on older saves). */
+  spellingSessions?: number;
+  /** Longest run of words spelled right first time in one session. */
+  spellingBestRun?: number;
 }
 
 export const emptyProgress = (): Progress => ({
@@ -261,6 +268,42 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     activity,
     pronunciation,
     writing: { ...b.writing, ...a.writing },
+    ...mergeSpelling(a, b),
+  };
+}
+
+function mergeSpelling(a: Progress, b: Progress): Pick<Progress, 'spelling' | 'spellingSessions' | 'spellingBestRun'> {
+  if (!a.spelling && !b.spelling && !a.spellingSessions && !b.spellingSessions) return {};
+  const spelling: Record<string, SpellingRecord> = { ...(b.spelling ?? {}) };
+  for (const [k, r] of Object.entries(a.spelling ?? {})) {
+    const o = spelling[k];
+    if (!o) spelling[k] = r;
+    else {
+      const newer = r.last >= o.last ? r : o;
+      spelling[k] = { ...newer, seen: r.seen + o.seen, right: r.right + o.right, missed: r.missed + o.missed };
+    }
+  }
+  return {
+    spelling,
+    spellingSessions: (a.spellingSessions ?? 0) + (b.spellingSessions ?? 0),
+    spellingBestRun: Math.max(a.spellingBestRun ?? 0, b.spellingBestRun ?? 0),
+  };
+}
+
+/** Fold a finished spelling session into progress: word records, xp, daily activity. Does not touch the streak. */
+export function recordSpellingSession(progress: Progress, results: readonly SpellingResult[], summary: SpellingSummary, nowUTC: number, opts: RecordOptions = {}): Progress {
+  const spelling = { ...(progress.spelling ?? {}) };
+  for (const r of results) spelling[r.key] = nextSpellingRecord(spelling[r.key], r.firstTry, r.solved, nowUTC);
+  const day = String(localDay(nowUTC, opts.tzOffsetMinutes ?? 0));
+  const before = progress.activity[day] ?? { xp: 0, lessons: 0, minutes: 0 };
+  const minutes = opts.minutes ?? Math.max(1, Math.round(results.length / 3));
+  return {
+    ...progress,
+    spelling,
+    spellingSessions: (progress.spellingSessions ?? 0) + 1,
+    spellingBestRun: Math.max(progress.spellingBestRun ?? 0, summary.bestRun),
+    xp: progress.xp + summary.xp,
+    activity: { ...progress.activity, [day]: { ...before, xp: before.xp + summary.xp, minutes: before.minutes + minutes } },
   };
 }
 

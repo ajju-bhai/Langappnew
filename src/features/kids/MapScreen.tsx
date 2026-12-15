@@ -12,7 +12,7 @@ import { LanguagePill, useLanguages } from '../profiles/LanguagesSheet';
 import { useLearnerSwitcher } from '../profiles/LearnerSwitcher';
 import { avatarEmoji } from '../profiles/logic/learners';
 import { learnerLanguages, splitLanguages } from '../profiles/logic/languages';
-import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useTestOuts, useTesterMode } from '../../state/hooks';
+import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useSpelling, useTestOuts, useTesterMode } from '../../state/hooks';
 import { TesterChip } from '../tester/TesterChip';
 import { testerCopy } from '../tester/copy';
 import { levelPickerOptions } from '../tester/logic/panel';
@@ -95,6 +95,7 @@ export function MapScreen() {
   const profile = useActiveProfile();
   const path = useCoursePath();
   const { progress, streakNow } = useProgress();
+  const spelling = useSpelling();
   const languages = useLanguages();
   const switcher = useLearnerSwitcher();
   const langs = useMemo(() => (profile ? learnerLanguages(profile, progress) : []), [profile, progress]);
@@ -337,6 +338,30 @@ export function MapScreen() {
             </PressableScale>
           </View>
         </HeroSurface>
+      ) : null}
+      {spelling.words.length > 0 ? (
+        <PressableScale
+          onPress={() => router.push('/spelling')}
+          accessibilityRole="button"
+          accessibilityLabel={`${copy.spellingTitle}. ${copy.spellingBody}`}
+          testID="kids-spelling"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.sm, paddingHorizontal: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: theme.candy.sun.container, borderWidth: 2, borderColor: theme.candy.sun.edge, borderBottomWidth: 5 }}
+        >
+          <CandyBubble candy={theme.candy.sun} size={44}>
+            <KidsPicture id="bee" size={30} />
+          </CandyBubble>
+          <View style={{ flex: 1, gap: 0 }}>
+            <Text variant="label" color={theme.candy.sun.onContainer} numberOfLines={1}>
+              {copy.spellingTitle}
+            </Text>
+            <Text variant="caption" color={theme.candy.sun.onContainer} numberOfLines={1}>
+              {spelling.overview.due > 0 ? copy.spellingDue(spelling.overview.due) : copy.spellingBody}
+            </Text>
+          </View>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.candy.sun.fill, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="play" size={22} color={theme.candy.sun.onFill} />
+          </View>
+        </PressableScale>
       ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.spacing.sm, paddingVertical: 2 }} accessibilityRole="tablist" style={{ flexGrow: 0 }}>
         {nowLang ? <LanguagePill glyph={nowLang.glyph} title={nowLang.title} count={learningCount} ink={theme.colors.text} glass={theme.colors.surface} border={theme.colors.border} onPress={() => languages.open(profile)} testID="kids-language" /> : null}

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { answer } from '@/core';
+import { answer, spellingLetters } from '@/core';
 import type { SentenceOrderExercise, SpellWordExercise, TranslateTilesExercise } from '@/core';
 import { PressableScale, Text } from '@/components';
 import { Icon } from '@/icons/Icon';
@@ -60,7 +60,7 @@ function TileChip({ label, onPress, variant, disabled, placed, letter }: { label
 }
 
 /** Shared tap-to-build board: answer area on top, word bank below. */
-function TileBuilder({ tiles, variant, locked, correct, need, slots, speakOnTap, hint, onChange }: BuilderProps) {
+export function TileBuilder({ tiles, variant, locked, correct, need, slots, speakOnTap, hint, onChange }: BuilderProps) {
   const theme = useTheme();
   const h = useHaptics();
   const [placed, setPlaced] = useState<string[]>([]);
@@ -172,7 +172,8 @@ export function SentenceOrderView({ exercise, variant, locale, locked, onAnswer,
 }
 
 export function SpellWordView({ exercise, variant, locale, locked, onAnswer, result }: ExerciseViewProps<SpellWordExercise>) {
-  const letters = useMemo(() => exercise.word.split(''), [exercise.word]);
+  // Indic letters keep their vowel signs (कि, கா), so split by letter, not by character.
+  const letters = useMemo(() => spellingLetters(exercise.word), [exercise.word]);
   const tiles = useMemo(() => makeTiles(letters, exercise.letters, hashString(exercise.id)), [exercise, letters]);
   const kids = variant === 'kids';
   return (

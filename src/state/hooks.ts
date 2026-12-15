@@ -31,6 +31,7 @@ import {
   type WritingRecord,
 } from '../core/engine';
 import { dueCards, type Grade, type SrsCard } from '../core/srs';
+import { spellingOverview, spellingStages, spellingWordList, type SpellingResult, type SpellingSummary } from '../core/spelling';
 import { useAppStore } from './AppStore';
 import {
   continueInfo,
@@ -336,4 +337,38 @@ export function useSrs() {
   );
   const getDue = useCallback((now: number = Date.now()) => dueCards(cards, now), [cards]);
   return { cards, addWords, review: reviewCard, getDue };
+}
+
+/** Spelling practice for the active profile's course: stages, word records, overview and a way to save a session. */
+export function useSpelling() {
+  const { dispatch } = useAppStore();
+  const profile = useActiveProfile();
+  const info = useCourse();
+  const { progress } = useProgress();
+  const profileId = profile?.id ?? null;
+  const course = info?.course;
+  const lang = course?.targetLang ?? 'en';
+  const stages = useMemo(() => (course ? spellingStages(course) : []), [course]);
+  const words = useMemo(() => (course ? spellingWordList(course) : []), [course]);
+  const records = useMemo(() => progress.spelling ?? {}, [progress.spelling]);
+  const overview = useMemo(() => spellingOverview(words, lang, records, Date.now()), [words, lang, records]);
+  const save = useCallback(
+    (results: SpellingResult[], summary: SpellingSummary, minutes?: number) => {
+      if (profileId && results.length) dispatch({ type: 'recordSpelling', profileId, lang, results, summary, now: Date.now(), tzOffsetMinutes: tzOffsetMinutesEast(), minutes });
+    },
+    [dispatch, profileId, lang],
+  );
+  return {
+    course,
+    lang,
+    track: profile?.track ?? 'adult',
+    ttsLocale: info?.ttsLocale ?? 'en-US',
+    stages,
+    words,
+    records,
+    overview,
+    sessions: progress.spellingSessions ?? 0,
+    bestRun: progress.spellingBestRun ?? 0,
+    save,
+  };
 }
