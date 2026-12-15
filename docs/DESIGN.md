@@ -132,3 +132,19 @@ Tested at 320 points wide (a small Android phone with display size turned up).
 - **Quick learner switch.** The avatar on every home screen carries a small swap badge. Tapping it (or the kids name) opens a "Switch learner" sheet listing everyone, with an "All learners" button to the full page. A child moving to an older learner, or opening the full page, passes the grown-up check first (`quickSwitchNeedsGate`).
 - **Bottom tabs.** Labels are short (Map, Sounds, Prizes, Parents for kids) and shrink to fit instead of being cut off (`TabLabel`).
 - **Compact kids map.** One level at a time, picked from K1 to K4 chips that sit next to the language pill. The level header is one slim line with a progress bar. Units fold up: only the unit with the next lesson opens, and finished units shrink to a slim line; tapping any unit opens or closes it. Inside a unit the lessons are numbered stones in rows of four (three on very narrow screens) joined by a trail that snakes back and forth, so a seven-lesson unit takes two rows instead of a full screen. The next lesson is the big orange stone with a pulsing ring, and the "Next adventure" card has a round play button that opens it directly. Tester mode keeps "Jump to level", including "All levels".
+
+## Spelling practice
+
+For kids up to students and adults, in every language. Offline: words are spoken with the phone's own voice.
+
+- **Where.** Kids get a slim "Spelling bee" card on the map under the next adventure. Teens and adults get a "Spelling practice" card on the Practice tab. Both open `/spelling`.
+- **Words.** `src/core/spelling/` builds word lists per course from the words its lessons teach, in stages from short to long (English kids: three-letter words, four-letter words, longer words; English teens and adults: magic e, vowel teams, tricky words and more; other languages: two-letter, three-letter and longer words in their own script). An example sentence with the word blanked out is shown when the course has one.
+- **Kinds of question.** Kids hear the word (with its picture where there is one) and build it from letter tiles that include a few look-alike letters (b and d, ள and ல). Older learners type the word, pick the right spelling from close misspellings, or fill in missing letters. Typed answers are compared with each language's own rules, so Tamil and Hindi vowel signs typed in two parts still count.
+- **Spaced review.** Each word keeps a record. A word spelled right on the first try comes back after longer and longer gaps; a missed word comes back at the end of the session and again the next day. "Known" means spelled right several times in a row.
+- **Stars and streaks.** A session gives one to three stars by first-try accuracy, adds XP and keeps the daily streak going like a lesson. The best run of first-try words is shown on the spelling page.
+
+## Tamil path
+
+- **Content** lives in `src/core/content/packs/ta/`: `phonics.ts` (the 12 vowels, 18 consonants, the ஃ sign and the vowel signs on க), `foundations.ts` (vowels, consonants, the pulli dot, vowel signs and the sounds English does not have, such as ழ, ள, ற and ண), `words.ts`, `phrases.ts` and `placement.ts`. Every track starts at the letters: kids K1 எழுத்துகள், K2 signs, K3 first words, K4 short sentences; teens T1 to T3 with T4 announced; adults H1 script and sounds, H2 first words, A1 everyday Tamil, A2 announced. Placement banks let anyone who reads Tamil skip ahead.
+- **Answers.** `src/core/lang/ta.ts` folds two-part vowel signs and Tamil digits, and a phonetic key lets an answer typed in English letters ("vanakkam") match the Tamil.
+- **Colour.** `tamilHeroGradients` (temple red, plum and deep green) replace the track hero for Tamil courses, with white ink kept at 4.5:1. Onboarding previews அ ஆ க ங கா கி கீ, and the language picker shows 🌺.

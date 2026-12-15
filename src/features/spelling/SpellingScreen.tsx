@@ -98,39 +98,28 @@ function Hub({ sp, kids, onBack, onStart }: { sp: ReturnType<typeof useSpelling>
   ];
   return (
     <Screen appBar={appBar} gap={theme.layout.cardGap} testID="spelling-hub">
-      <HeroSurface sparkles={kids} padding={theme.spacing.lg}>
+      <HeroSurface sparkles={kids} padding={theme.spacing.base}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <HeroPill style={{ alignSelf: 'flex-start' }}>
-              <Icon name="pencil" size={15} color={theme.hero.on} />
-              <Text variant="caption" color={theme.hero.on}>
-                {copy.knownLine(overview.known, overview.total)}
-              </Text>
-            </HeroPill>
-            <Text variant={kids ? 'h2' : 'h3'} color={theme.hero.on}>
-              {kids ? copy.kidsTitle : copy.heroTitle}
-            </Text>
-            <Text variant="bodySm" color={theme.hero.onMuted}>
-              {overview.due > 0 ? copy.dueLine(overview.due) : kids ? copy.kidsHeroBody : copy.heroBody}
-            </Text>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+            <PictureById id="bee" size={38} />
           </View>
-          <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
-            <PictureById id="bee" size={kids ? 54 : 46} />
-          </View>
+          <Text variant="body" color={theme.hero.on} style={{ flex: 1 }}>
+            {overview.due > 0 ? copy.dueLine(overview.due) : kids ? copy.kidsHeroBody : copy.heroBody}
+          </Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.base }}>
+        <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.md }}>
           {stats.map((s) => (
             <View key={s.label} accessible accessibilityLabel={`${s.label}: ${s.value}`} style={{ flex: 1, paddingVertical: 8, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center' }}>
               <Text variant="stat" color={theme.hero.on}>
                 {String(s.value)}
               </Text>
-              <Text variant="caption" color={theme.hero.onMuted}>
+              <Text variant="caption" color={theme.hero.onMuted} numberOfLines={1}>
                 {s.label}
               </Text>
             </View>
           ))}
         </View>
-        <Button label={kids ? copy.kidsStart : copy.start} variant="onHero" size="lg" icon="play" fullWidth onPress={() => onStart()} style={{ marginTop: theme.spacing.base }} testID="spelling-start" />
+        <Button label={kids ? copy.kidsStart : copy.start} variant="onHero" size="lg" icon="play" fullWidth onPress={() => onStart()} style={{ marginTop: theme.spacing.md }} testID="spelling-start" />
         {overview.due > 0 ? <Button label={copy.missed(overview.due)} variant="glass" icon="repeat" fullWidth onPress={() => onStart({ reviewOnly: true })} style={{ marginTop: theme.spacing.sm }} /> : null}
       </HeroSurface>
 
@@ -151,7 +140,7 @@ function Hub({ sp, kids, onBack, onStart }: { sp: ReturnType<typeof useSpelling>
               <View style={{ flex: 1 }}>
                 <Text variant="title">{stage.title}</Text>
                 <Text variant="caption" color="textMuted">
-                  {`${copy.stageWords(stage.words.length)}  ·  ${copy.stageKnown(known, stage.words.length)}`}
+                  {copy.stageKnown(known, stage.words.length)}
                 </Text>
               </View>
               <Icon name="chevron" size={22} color="textSubtle" />
