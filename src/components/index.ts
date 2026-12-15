@@ -34,3 +34,4 @@ export * from './MicButton';
 export * from './FeedbackSheet';
 export * from './HeroSurface';
 export * from './IconBadge';
+export * from './TabLabel';

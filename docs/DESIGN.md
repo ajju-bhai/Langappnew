@@ -122,3 +122,13 @@ The two "Who is learning?" screens are shared by every track, so they use colour
 - **Answers.** `src/core/lang/hi.ts` folds danda, nukta, chandrabindu and Devanagari digits, and a phonetic key lets a typed answer match in Devanagari or in English letters ("namaste"). `letterFace` shows a single letter once (क, not "Kक").
 - **Colour.** `hindiHeroGradients` (saffron, magenta, teal) replace the track hero for Hindi courses, and `theme.colourful` is true for any language other than English, so Hindi gets the candy unit badges and sound tiles. Tests keep white hero ink at 4.5:1. Onboarding previews अ आ क ख का कि की.
 
+
+## Small phones and large text
+
+Tested at 320 points wide (a small Android phone with display size turned up).
+
+- **Text size caps.** Android's font size setting still makes text bigger, but each type role has its own ceiling (`fontScaleCap` in `src/design/tokens.ts`): big headings and numbers grow at most 10 to 15 percent, body text up to 30 percent, and kids text at most 15 percent because it already starts large. Plain React Native `Text` and `TextInput` (tab labels, library text) default to 1.3.
+- **Headers show the whole name.** Teen and adult homes put the learner's name on its own line in the app bar and move the greeting to the small line under it. The kids map header shows the name on up to two lines next to the avatar, with compact star and streak pills.
+- **Quick learner switch.** The avatar on every home screen carries a small swap badge. Tapping it (or the kids name) opens a "Switch learner" sheet listing everyone, with an "All learners" button to the full page. A child moving to an older learner, or opening the full page, passes the grown-up check first (`quickSwitchNeedsGate`).
+- **Bottom tabs.** Labels are short (Map, Sounds, Prizes, Parents for kids) and shrink to fit instead of being cut off (`TabLabel`).
+- **Compact kids map.** One level at a time, picked from K1 to K4 chips that sit next to the language pill. The level header is one slim line with a progress bar. Units fold up: only the unit with the next lesson opens, and finished units shrink to a slim line; tapping any unit opens or closes it. Inside a unit the lessons are numbered stones in rows of four (three on very narrow screens) joined by a trail that snakes back and forth, so a seven-lesson unit takes two rows instead of a full screen. The next lesson is the big orange stone with a pulsing ring, and the "Next adventure" card has a round play button that opens it directly. Tester mode keeps "Jump to level", including "All levels".

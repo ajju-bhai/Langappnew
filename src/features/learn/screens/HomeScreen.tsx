@@ -45,8 +45,9 @@ export function HomeScreen() {
   const appBar = (scrollY: import('react-native-reanimated').SharedValue<number>) => (
     <AppBar
       variant="small"
-      title={profile ? `${greeting}, ${profile.name}` : greeting}
-      subtitle={cont ? `${cont.level.code} · ${cont.level.title}` : undefined}
+      // The name gets the whole line so it is never cut short; the greeting moves to the small line under it.
+      title={profile?.name?.trim() || greeting}
+      subtitle={profile?.name?.trim() ? (cont ? `${greeting} · ${cont.level.code} ${cont.level.title}` : greeting) : cont ? `${cont.level.code} · ${cont.level.title}` : undefined}
       scrollY={scrollY}
       actions={
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabLabel } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
 import { kidsCopy as copy } from '@/features/kids/copy';
@@ -27,7 +28,7 @@ function KidsTabIcon({ name, color, focused }: { name: IconName; color: string; 
   );
 }
 
-/** Four big icon tabs (at least 64dp tall), sitting above the system navigation bar. */
+/** Four big icon tabs (at least 64dp tall), sitting above the system navigation bar. Labels are one short word that always fits. */
 export default function KidsTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -38,7 +39,7 @@ export default function KidsTabs() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primaryText,
         tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarLabelStyle: { ...theme.type.label, fontSize: Math.min(theme.type.label.fontSize, 18), marginTop: 4 },
+        tabBarLabel: ({ color, children }) => <TabLabel label={children} color={color} kids />,
         tabBarStyle: {
           height: 88 + insets.bottom,
           paddingBottom: insets.bottom + 8,

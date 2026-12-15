@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text as RNText, TextInput as RNTextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,6 +21,13 @@ import { registerKidsIllustrations } from '@/ui/illustrations/kids';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 registerKidsIllustrations();
+
+/**
+ * Text drawn outside our own Text component (tab bar labels, library widgets) still follows Android's font size
+ * setting, but no further than 1.3x, so a large system font cannot push labels off the screen.
+ */
+type WithDefaults = { defaultProps?: Record<string, unknown> };
+for (const C of [RNText, RNTextInput] as unknown as WithDefaults[]) C.defaultProps = { ...(C.defaultProps ?? {}), maxFontSizeMultiplier: 1.3 };
 
 /** Profile fields the theme cares about. Read defensively: the state shape may gain or lose optional fields. */
 interface ThemeProfileShape {

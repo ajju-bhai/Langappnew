@@ -46,6 +46,7 @@ export const TextArea = forwardRef<TextInput, TextAreaProps>(function TextArea(
       >
         <TextInput
           ref={ref}
+          maxFontSizeMultiplier={1.3}
           multiline
           textAlignVertical="top"
           accessibilityLabel={label}

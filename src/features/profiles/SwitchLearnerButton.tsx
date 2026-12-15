@@ -1,24 +1,13 @@
 import React from 'react';
-import { useRouter } from 'expo-router';
-import { Avatar, PressableScale } from '@/components';
-import { useActiveProfile } from '@/state/hooks';
-import { avatarEmoji } from './logic/learners';
+import { LearnerFace, useLearnerSwitcher } from './LearnerSwitcher';
 
-/** Tappable avatar for app bars: opens "Who's learning?". */
+/** Tappable learner face for app bars: opens the quick learner switcher (and from there, all learners). */
 export function SwitchLearnerButton() {
-  const router = useRouter();
-  const profile = useActiveProfile();
-  if (!profile) return null;
+  const switcher = useLearnerSwitcher();
   return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={`${profile.name}. Switch learner`}
-      onPress={() => router.push('/profiles')}
-      hitSlop={4}
-      style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
-      testID="switch-learner-avatar"
-    >
-      <Avatar name={profile.name} emoji={avatarEmoji(profile.avatar)} size={40} />
-    </PressableScale>
+    <>
+      <LearnerFace onPress={switcher.open} />
+      {switcher.ui}
+    </>
   );
 }

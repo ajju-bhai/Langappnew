@@ -52,7 +52,7 @@ export function AppBar({ title, subtitle, variant = 'small', onBack, backLabel =
       <View style={{ height: BAR_H + (theme.isKids ? 8 : 0), flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.sm, gap: theme.spacing.xs }}>
         {onBack ? <IconButton icon="back" label={backLabel} onPress={onBack} /> : <View style={{ width: theme.spacing.md }} />}
         <Animated.View style={[{ flex: 1 }, smallTitle]}>
-          <Text variant="title" numberOfLines={1} accessibilityRole={large ? undefined : 'header'}>
+          <Text variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole={large ? undefined : 'header'}>
             {title}
           </Text>
           {!large && subtitle ? (

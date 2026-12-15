@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabLabel } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
 import { useSrs } from '@/state/hooks';
@@ -28,10 +29,10 @@ export default function LearnTabs() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primaryText,
         tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarLabelStyle: { fontFamily: theme.fonts.bodyMedium, fontSize: 12, marginTop: 2 },
+        tabBarLabel: ({ color, children }) => <TabLabel label={children} color={color} />,
         tabBarStyle: {
           // icon + label + padding, plus the system navigation bar inset so labels are never clipped
-          height: 70 + Math.round(12 * theme.textScale) + insets.bottom,
+          height: 74 + insets.bottom,
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
           backgroundColor: theme.colors.surface,

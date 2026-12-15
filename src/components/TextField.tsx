@@ -53,7 +53,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           selectionColor={colors.primary}
           secureTextEntry={password ? hidden : input.secureTextEntry}
           allowFontScaling
-          maxFontSizeMultiplier={theme.a11y.maxFontSizeMultiplier}
+          maxFontSizeMultiplier={1.3}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);

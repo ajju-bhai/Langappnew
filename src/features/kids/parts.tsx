@@ -7,16 +7,16 @@ import type { CandyColor } from '../../design/tokens';
 import { Icon, type IconName } from '../../icons/Icon';
 
 /** A chunky pill with a 3D lip, for the star and streak counts in the kids header. */
-export function KidsStatPill({ icon, value, label, bg, edge, ink, iconColor }: { icon: IconName; value: number | string; label: string; bg: string; edge: string; ink: string; iconColor: string }) {
+export function KidsStatPill({ icon, value, label, bg, edge, ink, iconColor, compact = false }: { icon: IconName; value: number | string; label: string; bg: string; edge: string; ink: string; iconColor: string; compact?: boolean }) {
   const theme = useTheme();
   return (
     <View
       accessible
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: bg, borderRadius: theme.radius.pill, borderWidth: 2, borderColor: edge, borderBottomWidth: 4, paddingHorizontal: 12, minHeight: 44 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? 2 : 4, backgroundColor: bg, borderRadius: theme.radius.pill, borderWidth: 2, borderColor: edge, borderBottomWidth: compact ? 3 : 4, paddingHorizontal: compact ? 8 : 12, minHeight: compact ? 34 : 44 }}
     >
-      <Icon name={icon} size={24} color={iconColor} />
-      <Text variant="label" color={ink}>
+      <Icon name={icon} size={compact ? 18 : 24} color={iconColor} />
+      <Text variant="label" color={ink} maxFontSizeMultiplier={compact ? 1.1 : undefined}>
         {value}
       </Text>
     </View>

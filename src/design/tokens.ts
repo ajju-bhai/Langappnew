@@ -668,6 +668,33 @@ export const a11y = {
   contrastUi: 3,
 } as const;
 
+/**
+ * How far Android's font size setting may grow each kind of text. Body copy can grow the most so it stays readable;
+ * headings, numbers and labels grow less, because they are already large and are what breaks a layout first (a name
+ * cut to "Ajhu F...", tab labels cut to "Soun..."). The kids type scale starts bigger, so it grows less again.
+ */
+const FONT_SCALE_CAP: Record<TypeRole, number> = {
+  display: 1.1,
+  h1: 1.1,
+  h2: 1.15,
+  h3: 1.2,
+  title: 1.2,
+  body: 1.3,
+  bodySm: 1.3,
+  label: 1.2,
+  caption: 1.3,
+  overline: 1.15,
+  statLg: 1.1,
+  stat: 1.1,
+  statSm: 1.15,
+};
+const KIDS_FONT_SCALE_CAP = 1.15;
+
+export function fontScaleCap(role: TypeRole, kids = false): number {
+  const cap = FONT_SCALE_CAP[role];
+  return kids ? Math.min(cap, KIDS_FONT_SCALE_CAP) : cap;
+}
+
 /* ------------------------------------------------------------------ WCAG contrast */
 
 export function hexToRgb(hex: string): [number, number, number] {

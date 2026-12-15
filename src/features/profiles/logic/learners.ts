@@ -255,3 +255,10 @@ export function mergeMessage(keep: Pick<UserProfile, 'name' | 'track'>, drops: r
   const tracks = drops.some((d) => d.track !== keep.track) ? ` ${keep.name} stays on ${trackLabel(keep.track)}; lessons from other tracks are kept and come back if the track is changed.` : '';
   return `${drops.length + 1} records become one learner learning ${langs}. Every lesson, star and level check is kept.${tracks}`;
 }
+
+// ------------------------------------------------------------------ quick switch from a home screen
+
+/** A child moving to a grown-up's or young learner's profile, or opening the full learners page, needs a grown-up. */
+export function quickSwitchNeedsGate(fromTrack: AgeTrack | undefined, to: AgeTrack | 'all'): boolean {
+  return fromTrack === 'kids' && to !== 'kids';
+}
