@@ -1,10 +1,10 @@
 import React from 'react';
 import { View } from 'react-native';
 import { AppBar, Button, Card, EmptyState, HeroPill, HeroSurface, Icon, IconBadge, IconButton, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
-import { useActivity, useContinue, useSrs, useTesterMode } from '@/state/hooks';
+import { useActivity, useContinue, useCourseSrs, useTesterMode } from '@/state/hooks';
 import { TesterChip } from '@/features/tester/TesterChip';
 import { useRouter } from 'expo-router';
-import { unitCompletion } from '@/core';
+import { metWords, unitCompletion } from '@/core';
 import { t } from '@/i18n/ui.en';
 import { GoalCard, StreakCard } from '../components/GoalCards';
 import { Reveal } from '../components/Reveal';
@@ -26,7 +26,7 @@ export function HomeScreen() {
   const { start, sheet } = useStartLesson();
   const act = useActivity();
   const cont = useContinue();
-  const { cards, getDue } = useSrs();
+  const { cards, getDue } = useCourseSrs();
   const { unlockOptions } = useTesterMode();
   const router = useRouter();
   const languages = useLanguages();
@@ -35,6 +35,8 @@ export function HomeScreen() {
   const learningCount = splitLanguages(langs).learning.length;
 
   const dueCount = getDue(Date.now()).length;
+  // Words met in this language only (wordsKnown holds every language the learner studies).
+  const wordCount = React.useMemo(() => (info ? metWords(info.course, progress).length : 0), [info, progress]);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? copy.home.morning : hour < 18 ? copy.home.afternoon : copy.home.evening;
   const isAdult = profile?.track === 'adult';
@@ -94,7 +96,7 @@ export function HomeScreen() {
               <HeroPill>
                 <Icon name="vocabulary" size={14} color={theme.hero.on} />
                 <Text variant="label" color={theme.hero.on}>
-                  {copy.home.statWords.replace('{n}', String(progress.wordsKnown.length))}
+                  {copy.home.statWords.replace('{n}', String(wordCount))}
                 </Text>
               </HeroPill>
             </View>

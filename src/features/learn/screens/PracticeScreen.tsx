@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, LessonRow, Screen, Tabs, Text, useTheme } from '../components/ui';
-import { usePrefs, useSpelling, useSrs, useTesterMode } from '@/state/hooks';
+import { useCourseSrs, usePrefs, useSpelling, useTesterMode } from '@/state/hooks';
 import { useRouter } from 'expo-router';
 import { t } from '@/i18n/ui.en';
 import { ListSkeleton } from '../components/Skeletons';
@@ -47,7 +47,7 @@ export function PracticeScreen() {
   const { start, sheet } = useStartLesson();
   const { prefs } = usePrefs();
   const { unlockOptions } = useTesterMode();
-  const { cards, getDue } = useSrs();
+  const { cards, getDue } = useCourseSrs();
   const spelling = useSpelling();
   const router = useRouter();
   const [tab, setTab] = useState<PracticeTab>('speak');

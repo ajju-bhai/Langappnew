@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { Grade } from '@/core';
 import { AppBar, AudioButton, Button, Card, EmptyState, PressableScale, ProgressBar, Screen, Text, useTheme } from '../components/ui';
-import { usePrefs, useSrs } from '@/state/hooks';
+import { useCourseSrs, usePrefs } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
 import { nextIntervalLabel } from '../logic/path';
@@ -24,7 +24,8 @@ export function ReviewScreen() {
   const { loading, info } = useLearn();
   const nav = useLearnNav();
   const { prefs } = usePrefs();
-  const { cards, review, getDue } = useSrs();
+  // This course's cards only, so other languages' words never show up here without a meaning.
+  const { cards, review, getDue } = useCourseSrs();
   const [flipped, setFlipped] = useState(false);
   const [reviewed, setReviewed] = useState(0);
   const [startTotal] = useState(() => getDue(Date.now()).length);

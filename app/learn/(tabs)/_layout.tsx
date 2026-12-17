@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabLabel } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
-import { useSrs } from '@/state/hooks';
+import { useCourseSrs } from '@/state/hooks';
 import { copy } from '@/features/learn/copy';
 
 /** Material 3 style: the active tab sits on a soft pill so the current place is clear at a glance. */
@@ -21,7 +21,8 @@ function TabIcon({ name, color, size, focused }: { name: IconName; color: string
 export default function LearnTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { getDue } = useSrs();
+  // Only this course's cards: a learner's other languages keep their own reviews.
+  const { getDue } = useCourseSrs();
   const due = getDue(Date.now()).length;
   return (
     <Tabs
