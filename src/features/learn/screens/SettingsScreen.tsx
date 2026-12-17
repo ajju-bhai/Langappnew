@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast } from '../components/ui';
+import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast, type IconBadgeTone } from '../components/ui';
 import { useCourse, useFamilyLeague, usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
 import { leagueCopy } from '@/features/play/copy';
 import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
@@ -46,7 +46,12 @@ export function SettingsScreen() {
     );
   }
   const goal = profile.dailyMinutes ?? 10;
-  const section = (children: React.ReactNode) => <Card padding="none">{children}</Card>;
+  // Each section card wears its own colour family (teen and adult), so the page reads in colour rather than white.
+  const section = (children: React.ReactNode, tint?: IconBadgeTone) => (
+    <Card padding="none" tint={theme.isKids ? undefined : tint} style={{ overflow: 'hidden' }}>
+      {children}
+    </Card>
+  );
 
   return (
     <Screen appBar={bar} gap={theme.layout.cardGap}>
@@ -78,7 +83,7 @@ export function SettingsScreen() {
                 />
               ))}
             </View>
-          </View>,
+          </View>, 'primary'
         )}
       </View>
 
@@ -102,7 +107,7 @@ export function SettingsScreen() {
                 {copy.settings.textPreview}
               </Text>
             </View>
-          </View>,
+          </View>, 'vocabulary'
         )}
       </View>
 
@@ -122,7 +127,7 @@ export function SettingsScreen() {
             <SwitchRow icon="volume" label={copy.settings.autoplay} description={copy.settings.autoplayDesc} value={prefs.autoplay} onValueChange={(v) => updatePrefs({ autoplay: v })} />
             <SwitchRow icon="bell" label={copy.settings.sounds} value={prefs.sounds} onValueChange={(v) => updatePrefs({ sounds: v })} />
             <SwitchRow icon="more" label={copy.settings.haptics} value={prefs.haptics} onValueChange={(v) => updatePrefs({ haptics: v })} />
-          </>,
+          </>, 'listening'
         )}
       </View>
 
@@ -167,7 +172,7 @@ export function SettingsScreen() {
             <View style={{ padding: theme.spacing.base, paddingTop: 0 }}>
               <Banner tone="info" title={copy.settings.onDeviceNote} message={ON_DEVICE_NOTE} />
             </View>
-          </>,
+          </>, 'speaking'
         )}
       </View>
 
@@ -181,7 +186,7 @@ export function SettingsScreen() {
             value={league.takingPart}
             onValueChange={league.setTakingPart}
             testID="settings-family-league"
-          />,
+          />, 'phonics'
         )}
       </View>
 
@@ -196,7 +201,7 @@ export function SettingsScreen() {
               </Text>
               <Button label={copy.settings.reset} variant="danger" icon="trash" onPress={() => setConfirmReset(true)} />
             </View>
-          </>,
+          </>, 'secondary'
         )}
       </View>
 
@@ -206,7 +211,7 @@ export function SettingsScreen() {
           <>
             <TesterSwitch />
             {testerMode ? <ListItem leadingIcon="list" title={testerCopy.openPanel} subtitle={testerCopy.openPanelDesc} onPress={() => router.push('/tester')} testID="settings-open-tester-panel" /> : null}
-          </>,
+          </>, 'info'
         )}
       </View>
 
@@ -221,7 +226,7 @@ export function SettingsScreen() {
             <Text variant="bodySm" color="textMuted">
               {copy.settings.aboutBody}
             </Text>
-          </View>,
+          </View>, 'reading'
         )}
       </View>
 

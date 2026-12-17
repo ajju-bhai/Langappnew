@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme } from '../components/ui';
+import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, LessonRow, ProgressBar, Screen, SectionHeader, Text, skillToneForIcon, toneColors, useTheme } from '../components/ui';
 import { findUnit, levelOfUnit } from '@/core';
 import { useTestOuts, useTesterMode } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
@@ -108,7 +108,7 @@ export function UnitScreen({ unitId }: { unitId: string }) {
       {unit.objectives.length > 0 ? (
         <Reveal index={1}>
           <SectionHeader title={copy.unit.objectives} />
-          <Card style={{ gap: theme.spacing.md }}>
+          <Card tint={theme.isKids ? undefined : 'success'} style={{ gap: theme.spacing.md }}>
             {unit.objectives.map((o) => (
               <View key={o} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' }}>
                 {theme.isKids ? (
@@ -116,7 +116,7 @@ export function UnitScreen({ unitId }: { unitId: string }) {
                     <Icon name="check-circle" size={20} color="primaryText" />
                   </View>
                 ) : (
-                  <IconBadge icon="check" tone="primary" size={26} shape="circle" />
+                  <IconBadge icon="check" tone="success" size={26} shape="circle" onTint />
                 )}
                 <Text variant="body" style={{ flex: 1 }}>
                   {o}
@@ -129,9 +129,19 @@ export function UnitScreen({ unitId }: { unitId: string }) {
 
       {unit.skills.length > 0 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-          {unit.skills.map((s) => (
-            <Chip key={s} variant="status" icon={SKILL_ICON[s]} label={SKILL_LABEL[s]} />
-          ))}
+          {unit.skills.map((s) => {
+            if (theme.isKids) return <Chip key={s} variant="status" icon={SKILL_ICON[s]} label={SKILL_LABEL[s]} />;
+            // Teens and adults: each skill pill wears its own colour family.
+            const pair = toneColors(theme, skillToneForIcon(SKILL_ICON[s]) ?? 'primary');
+            return (
+              <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: theme.spacing.md, borderRadius: theme.radius.pill, backgroundColor: pair.bg }}>
+                <Icon name={SKILL_ICON[s]} size={16} color={pair.fg} />
+                <Text variant="label" color={pair.fg}>
+                  {SKILL_LABEL[s]}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       ) : null}
 

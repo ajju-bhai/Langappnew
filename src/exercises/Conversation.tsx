@@ -9,7 +9,7 @@ import { speakText, stopSpeech } from '@/speech/tts';
 import { useHaptics } from './feedback';
 import { choiceTurnCount, conversationCursor, isChoiceTurn } from './logic/conversation';
 import { copy } from './copy';
-import { Caption } from './parts';
+import { Caption, optionTint } from './parts';
 import type { ExerciseViewProps } from './types';
 
 export function ConversationView({ exercise, variant, locale, locked, onAnswer }: ExerciseViewProps<ConversationScenarioExercise>) {
@@ -60,10 +60,10 @@ export function ConversationView({ exercise, variant, locale, locked, onAnswer }
         if (turn.speaker === 'npc') {
           return (
             <Animated.View key={i} entering={FadeInUp.duration(220)} style={{ alignSelf: 'flex-start', maxWidth: '90%' }}>
-              <View style={{ padding: 12, borderRadius: theme.radius.md, borderBottomLeftRadius: 4, backgroundColor: theme.colors.surface, borderWidth: 1.5, borderColor: theme.colors.borderStrong }}>
+              <View style={{ padding: 12, borderRadius: theme.radius.md, borderBottomLeftRadius: 4, backgroundColor: theme.colors.secondaryContainer, borderWidth: 1.5, borderColor: theme.colors.secondaryContainer }}>
                 <Text variant={kids ? 'h3' : 'body'}>{turn.text}</Text>
                 {shown[i] && turn.translation ? (
-                  <Text variant="bodySm" color="textMuted" style={{ marginTop: 6 }}>
+                  <Text variant="bodySm" color="onSecondaryContainer" style={{ marginTop: 6 }}>
                     {turn.translation}
                   </Text>
                 ) : null}
@@ -106,21 +106,22 @@ export function ConversationView({ exercise, variant, locale, locked, onAnswer }
           <Text variant="label" color="textMuted">
             {copy.prompts.chooseReply}
           </Text>
-          {pending.choices!.map((c, ci) => (
+          {pending.choices!.map((c, ci) => {
+            const tint = optionTint(theme, ci, kids);
+            return (
             <View key={`${ci}-${c.text}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={c.text}
                 onPress={() => pick(ci)}
-                style={{ flex: 1, minHeight: kids ? 64 : 52, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, borderWidth: 2, borderColor: theme.colors.primary, backgroundColor: theme.colors.surface }}
+                style={{ flex: 1, minHeight: kids ? 64 : 52, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, borderWidth: 2, borderColor: tint.bg, borderBottomWidth: kids ? 5 : 3, borderBottomColor: tint.edge, backgroundColor: tint.bg }}
               >
-                <Text variant={kids ? 'h3' : 'body'} color="primaryText">
-                  {c.text}
-                </Text>
+                <Text variant={kids ? 'h3' : 'body'}>{c.text}</Text>
               </PressableScale>
               <IconButton icon="volume" label={`Hear: ${c.text}`} onPress={() => speakText(c.text, { lang: locale })} />
             </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
     </View>

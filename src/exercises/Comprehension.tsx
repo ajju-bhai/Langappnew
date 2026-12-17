@@ -38,7 +38,7 @@ function QuestionList({ questions, variant, locked, result, onPicks }: { questio
             </View>
             <Text variant={variant === 'kids' ? 'h3' : 'title'}>{q.prompt}</Text>
             {q.options.map((o, i) => (
-              <OptionButton key={`${o}-${i}`} label={o} variant={variant} disabled={locked} state={optionState(i, picks[qi] ?? null, locked, q.answerIndex)} onPress={() => set(qi, i)} />
+              <OptionButton key={`${o}-${i}`} index={i} label={o} variant={variant} disabled={locked} state={optionState(i, picks[qi] ?? null, locked, q.answerIndex)} onPress={() => set(qi, i)} />
             ))}
           </View>
         );
@@ -48,6 +48,7 @@ function QuestionList({ questions, variant, locked, result, onPicks }: { questio
 }
 
 export function ReadingComprehensionView({ exercise, variant, locale, locked, onAnswer, result }: ExerciseViewProps<ReadingComprehensionExercise>) {
+  const kids = variant === 'kids';
   return (
     <View style={{ gap: 20 }}>
       <View>
@@ -56,7 +57,7 @@ export function ReadingComprehensionView({ exercise, variant, locale, locked, on
           {exercise.title}
         </Text>
       </View>
-      <Card variant="filled" padding="lg" style={{ gap: 12 }}>
+      <Card variant="filled" tint={kids ? undefined : 'reading'} padding="lg" style={{ gap: 12 }}>
         <Text variant="body" style={{ lineHeight: variant === 'kids' ? 32 : 26 }}>
           {exercise.passage}
         </Text>
@@ -109,8 +110,8 @@ export function ListeningComprehensionView({ exercise, variant, locale, locked, 
       </View>
       <QuestionList questions={exercise.questions} variant={variant} locked={locked} result={result} onPicks={(p) => onAnswer(p ? answer.picks(p) : null)} />
       {locked && exercise.transcriptAfter ? (
-        <Card variant="filled" style={{ gap: theme.spacing.sm }}>
-          <Text variant="overline" color="textMuted">
+        <Card variant="filled" tint={variant === 'kids' ? undefined : 'listening'} style={{ gap: theme.spacing.sm }}>
+          <Text variant="overline" color={variant === 'kids' ? 'textMuted' : theme.skills.listening.fg}>
             {copy.comprehension.transcript}
           </Text>
           {exercise.script.map((l, i) => (

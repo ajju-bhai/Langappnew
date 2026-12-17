@@ -9,7 +9,7 @@ import { copy } from './copy';
 import { Caption } from './parts';
 import type { ExerciseViewProps } from './types';
 
-function Inlines({ parts, variant, color }: { parts: Inline[]; variant: 'body' | 'bodySm'; color?: 'text' | 'primaryText' }) {
+function Inlines({ parts, variant, color }: { parts: Inline[]; variant: 'body' | 'bodySm'; color?: 'text' | 'primaryText' | 'onPrimary' }) {
   const theme = useTheme();
   return (
     <>
@@ -58,11 +58,11 @@ export function MarkdownView({ markdown }: { markdown: string }) {
           case 'table':
             return (
               <View key={i} style={{ borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, overflow: 'hidden' }}>
-                <View style={{ flexDirection: 'row', backgroundColor: theme.colors.primaryContainer }}>
+                <View style={{ flexDirection: 'row', backgroundColor: theme.colors.primary }}>
                   {b.header.map((c, j) => (
                     <View key={j} style={{ flex: 1, padding: 8 }}>
                       <Text>
-                        <Inlines parts={c.map((p) => ({ ...p, bold: true }))} variant="bodySm" />
+                        <Inlines parts={c.map((p) => ({ ...p, bold: true }))} variant="bodySm" color="onPrimary" />
                       </Text>
                     </View>
                   ))}
@@ -87,6 +87,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
 }
 
 export function GrammarNoteView({ exercise, onAnswer }: ExerciseViewProps<GrammarNoteExercise>) {
+  const theme = useTheme();
   useEffect(() => {
     onAnswer(answer.ack());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,7 +100,7 @@ export function GrammarNoteView({ exercise, onAnswer }: ExerciseViewProps<Gramma
           {exercise.title}
         </Text>
       </View>
-      <Card variant="outlined" padding="lg">
+      <Card variant="outlined" tint={theme.isKids ? undefined : 'primary'} padding="lg">
         <MarkdownView markdown={exercise.markdown} />
       </Card>
     </View>

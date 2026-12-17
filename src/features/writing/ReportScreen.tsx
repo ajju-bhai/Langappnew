@@ -21,7 +21,12 @@ const CRITERION_KEY: Record<string, 'writing.criteria.task' | 'writing.criteria.
 };
 
 const ICON = { error: 'close-circle', warn: 'warning', tip: 'bulb' } as const;
-const TONE = { error: 'danger', warn: 'warning', tip: 'info' } as const;
+/** Each issue row is filled with its severity's container; its icon and fix line use the container's ink. */
+const ROW = {
+  error: { bg: 'dangerContainer', ink: 'onDangerContainer' },
+  warn: { bg: 'warningContainer', ink: 'onWarningContainer' },
+  tip: { bg: 'infoContainer', ink: 'onInfoContainer' },
+} as const;
 
 /** Full feedback: score ring, criteria bars, issues with highlighting, self checklist, model answer, Revise / Submit. */
 export default function ReportScreen() {
@@ -155,7 +160,7 @@ export default function ReportScreen() {
             <Text variant="h3" accessibilityRole="header">
               Your text
             </Text>
-            <Card variant="outlined">
+            <Card variant="outlined" tint="listening">
               <RNText style={[theme.type.body, { color: theme.colors.text }]}>
                 {segments.map((seg) => (
                   <RNText key={seg.start} style={highlight(seg)}>
@@ -177,13 +182,13 @@ export default function ReportScreen() {
                   accessibilityState={{ selected: on }}
                   disabled={!is.span}
                   onPress={() => setActive(on ? null : i)}
-                  style={{ flexDirection: 'row', gap: 10, padding: 12, minHeight: 48, borderRadius: theme.radius.md, borderWidth: on ? 2 : 1, borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: theme.colors.surface }}
+                  style={{ flexDirection: 'row', gap: 10, padding: 12, minHeight: 48, borderRadius: theme.radius.md, borderWidth: on ? 2 : 1, borderColor: on ? theme.colors.primary : theme.colors[ROW[is.severity].bg], backgroundColor: theme.colors[ROW[is.severity].bg] }}
                 >
-                  <Icon name={ICON[is.severity]} size={20} color={TONE[is.severity]} />
+                  <Icon name={ICON[is.severity]} size={20} color={ROW[is.severity].ink} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text variant="bodySm">{is.message}</Text>
                     {is.suggestion ? (
-                      <Text variant="bodySm" color="primaryText">
+                      <Text variant="bodySm" color={ROW[is.severity].ink}>
                         {`${t('writing.feedback.fix')}: ${is.suggestion}`}
                       </Text>
                     ) : null}
@@ -217,7 +222,7 @@ export default function ReportScreen() {
           <View style={{ gap: theme.spacing.sm }}>
             <Button label={showModel ? 'Hide the model answer' : 'Show a model answer'} variant="tonal" iconRight={showModel ? 'chevron-up' : 'chevron-down'} fullWidth onPress={() => setShowModel((v) => !v)} />
             {showModel ? (
-              <Card variant="filled">
+              <Card variant="filled" tint="reading">
                 <Text variant="body">{exercise.modelAnswer}</Text>
               </Card>
             ) : null}

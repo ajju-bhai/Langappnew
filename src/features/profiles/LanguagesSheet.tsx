@@ -4,7 +4,10 @@ import { BottomSheet, PressableScale, Text } from '@/components';
 import type { UserProfile } from '@/core';
 import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
-import { heroFor } from '@/design/tokens';
+import { candyAt, heroFor } from '@/design/tokens';
+
+/** Each language row wears a soft candy tint of its own (by this order), so the list reads in colour, not white. */
+const LANG_ORDER = ['en', 'fr', 'hi', 'ta', 'de', 'ja'];
 import { useAppStore } from '@/state/AppStore';
 import { useProfiles } from '@/state/hooks';
 import { ParentGateModal } from '@/features/parent/ParentGateModal';
@@ -16,6 +19,7 @@ function LanguageRow({ l, track, onPress }: { l: LearnerLanguage; track: UserPro
   const { colors } = theme;
   const hero = heroFor(track, theme.scheme, l.lang);
   const learning = l.current || l.started;
+  const tint = candyAt(Math.max(0, LANG_ORDER.indexOf(l.lang)), theme.scheme);
   const detail = learning ? (l.lessonsDone > 0 ? `${l.level} · ${l.lessonsDone === 1 ? '1 lesson done' : `${l.lessonsDone} lessons done`}` : `${l.level} · Not started yet`) : l.blurb;
   return (
     <PressableScale
@@ -32,8 +36,8 @@ function LanguageRow({ l, track, onPress }: { l: LearnerLanguage; track: UserPro
         padding: theme.spacing.sm,
         borderRadius: theme.radius.lg,
         borderWidth: l.current ? 2 : 1,
-        borderColor: l.current ? hero.stops[1] : colors.border,
-        backgroundColor: colors.surface,
+        borderColor: l.current ? hero.stops[1] : tint.container,
+        backgroundColor: tint.container,
       }}
     >
       <GradientPanel stops={hero.stops} bloom={false} style={{ width: 56, height: 56, borderRadius: 16, gap: 0 }}>
@@ -42,7 +46,7 @@ function LanguageRow({ l, track, onPress }: { l: LearnerLanguage; track: UserPro
         </Text>
       </GradientPanel>
       <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: theme.spacing.sm }}>
           <Text variant="title">{l.title}</Text>
           {l.nativeName !== l.title ? (
             <Text variant="caption" color="textMuted">
@@ -62,11 +66,11 @@ function LanguageRow({ l, track, onPress }: { l: LearnerLanguage; track: UserPro
           </Text>
         </View>
       ) : learning ? (
-        <Icon name="chevron" size={22} color={colors.textMuted} />
+        <Icon name="chevron" size={22} color={tint.onContainer} />
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 32, borderRadius: 999, backgroundColor: colors.primaryContainer }}>
-          <Icon name="plus" size={14} color={colors.onPrimaryContainer} />
-          <Text variant="caption" style={{ color: colors.onPrimaryContainer, fontWeight: '700' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 32, borderRadius: 999, backgroundColor: colors.surface }}>
+          <Icon name="plus" size={14} color={tint.onContainer} />
+          <Text variant="caption" style={{ color: tint.onContainer, fontWeight: '700' }}>
             Add
           </Text>
         </View>

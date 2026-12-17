@@ -30,17 +30,19 @@ export function LevelTabs({ options, value, onChange, soonLabel }: { options: Le
   }, [index, segW, reduce, width, x]);
   const indicator = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const h = theme.minTarget + 8;
+  // Teens and adults: the track is the soft primary tint and the picked level a solid primary pill.
+  const pro = !theme.isKids;
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel="Level"
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      style={{ flexDirection: 'row', padding: PAD, borderRadius: theme.radius.md + PAD, backgroundColor: theme.colors.surfaceAlt }}
+      style={{ flexDirection: 'row', padding: PAD, borderRadius: theme.radius.md + PAD, backgroundColor: pro ? theme.colors.primaryContainer : theme.colors.surfaceAlt }}
     >
       {width > 0 ? (
         <Animated.View
           pointerEvents="none"
-          style={[{ position: 'absolute', top: PAD, left: PAD, width: segW, height: h, borderRadius: theme.radius.md, backgroundColor: theme.colors.surfaceRaised, ...theme.elevation.e1 }, indicator]}
+          style={[{ position: 'absolute', top: PAD, left: PAD, width: segW, height: h, borderRadius: theme.radius.md, backgroundColor: pro ? theme.colors.primary : theme.colors.surfaceRaised, ...theme.elevation.e1 }, indicator]}
         />
       ) : null}
       {options.map((o) => {
@@ -55,11 +57,11 @@ export function LevelTabs({ options, value, onChange, soonLabel }: { options: Le
             scaleTo={0.98}
             style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text variant="label" color={o.comingSoon ? 'disabledText' : selected ? 'text' : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
+            <Text variant="label" color={o.comingSoon && !(pro && selected) ? 'disabledText' : pro ? (selected ? 'onPrimary' : 'onPrimaryContainer') : selected ? 'text' : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
               {o.label}
             </Text>
             {o.comingSoon ? (
-              <Text variant="overline" color="disabledText" numberOfLines={1} style={{ fontSize: 9, lineHeight: 11, letterSpacing: 0.2 }}>
+              <Text variant="overline" color={pro && selected ? 'onPrimary' : 'disabledText'} numberOfLines={1} style={{ fontSize: 9, lineHeight: 11, letterSpacing: 0.2 }}>
                 {soonLabel}
               </Text>
             ) : null}

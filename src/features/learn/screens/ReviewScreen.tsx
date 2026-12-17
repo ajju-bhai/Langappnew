@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { Grade } from '@/core';
-import { AppBar, AudioButton, Button, Card, EmptyState, PressableScale, ProgressBar, Screen, Text, useTheme } from '../components/ui';
+import { AppBar, AudioButton, Button, Card, EmptyState, HeroSurface, Icon, PressableScale, ProgressBar, Screen, Text, useTheme } from '../components/ui';
 import { useCourseSrs, usePrefs } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
@@ -123,10 +123,26 @@ export function ReviewScreen() {
 
   return (
     <Screen appBar={bar} footer={footer} gap={theme.layout.cardGap}>
-      <ProgressBar value={progress} height={6} label="Review progress" />
+      {theme.isKids ? (
+        <ProgressBar value={progress} height={6} label="Review progress" />
+      ) : (
+        // Teens and adults: the session's progress sits on a slim hero strip.
+        <HeroSurface radius={theme.radius.lg} padding={theme.spacing.md} testID="review-hero">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+            <View style={{ width: 36, height: 36, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="cards" size={20} color={theme.hero.on} />
+            </View>
+            <ProgressBar value={progress} height={8} color={theme.hero.on} trackColor={theme.hero.glass} label="Review progress" style={{ flex: 1 }} />
+            <Text variant="label" color={theme.hero.on}>
+              {copy.review.due.replace('{n}', String(due.length))}
+            </Text>
+          </View>
+        </HeroSurface>
+      )}
       <Animated.View key={card.id} entering={reduce ? undefined : FadeIn.duration(260)}>
         <Card
           variant="elevated"
+          tint={theme.isKids ? undefined : flipped ? 'listening' : 'vocabulary'}
           padding="lg"
           onPress={() => setFlipped((f) => !f)}
           accessibilityLabel={flipped ? `${view.word}. ${view.meaning ?? copy.review.noMeaning}. Tap to hide.` : `${view.word}. ${copy.review.tapToReveal}`}

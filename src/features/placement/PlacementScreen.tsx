@@ -3,7 +3,7 @@ import { BackHandler, View } from 'react-native';
 import Animated, { FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { gradeAnswer, gradeContext, getCourse, placement, placementBankFor, ttsLocaleFor, type Answer, type Course, type PlacementBank } from '@/core';
-import { Button, Card, Dialog, HeroSurface, IconBadge, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { Button, Dialog, HeroSurface, IconBadge, IconButton, PressableScale, ProgressBar, Screen, Text, toneColors, useToast } from '@/components';
 import { Icon } from '@/icons/Icon';
 import { Illustration } from '@/ui/illustrations';
 import { ExerciseView } from '@/exercises';
@@ -126,23 +126,27 @@ function PlacementRun({ course, bank, from }: { course: Course; bank: PlacementB
               It takes about 5 to 10 minutes. There is no score to worry about.
             </Text>
           ) : (
-            <Card style={{ alignSelf: 'stretch', gap: theme.spacing.base, marginTop: theme.spacing.sm }}>
+            <View style={{ alignSelf: 'stretch', gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
               {[
                 { icon: 'clock' as const, tone: 'secondary' as const, title: 'About 5 to 10 minutes', body: 'Up to 30 short questions.' },
                 { icon: 'chart' as const, tone: 'primary' as const, title: 'Adapts as you go', body: 'Questions get harder or easier with your answers.' },
                 { icon: 'shield' as const, tone: 'success' as const, title: 'No score to worry about', body: 'It only picks your starting level. You can change it later.' },
-              ].map((r) => (
-                <View key={r.title} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>
-                  <IconBadge icon={r.icon} tone={r.tone} size={40} />
-                  <View style={{ flex: 1 }}>
-                    <Text variant="title">{r.title}</Text>
-                    <Text variant="bodySm" color="textMuted">
-                      {r.body}
-                    </Text>
+              ].map((r) => {
+                // Each point is a row filled with its own colour family.
+                const pair = toneColors(theme, r.tone);
+                return (
+                  <View key={r.title} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center', padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: pair.bg }}>
+                    <IconBadge icon={r.icon} tone={r.tone} size={40} onTint />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="title">{r.title}</Text>
+                      <Text variant="bodySm" color={pair.fg}>
+                        {r.body}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              ))}
-            </Card>
+                );
+              })}
+            </View>
           )}
         </View>
       </Screen>
@@ -157,13 +161,35 @@ function PlacementRun({ course, bank, from }: { course: Course; bank: PlacementB
         scroll={false}
         padded={false}
         appBar={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingTop: theme.spacing.xs }}>
-            <IconButton icon="close" label="Stop the quiz" onPress={() => setLeave(true)} testID="placement-close" />
-            <View style={{ flex: 1 }}>
-              <ProgressBar value={Math.min(1, progress.answered / Math.max(1, progress.max))} height={10} label={t('placement.progress', { n: progress.answered + 1 })} />
+          kids ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingTop: theme.spacing.xs }}>
+              <IconButton icon="close" label="Stop the quiz" onPress={() => setLeave(true)} testID="placement-close" />
+              <View style={{ flex: 1 }}>
+                <ProgressBar value={Math.min(1, progress.answered / Math.max(1, progress.max))} height={10} label={t('placement.progress', { n: progress.answered + 1 })} />
+              </View>
+              <View style={{ width: theme.spacing.base }} />
             </View>
-            <View style={{ width: theme.spacing.base }} />
-          </View>
+          ) : (
+            // Teens and adults: close and progress on a slim hero strip, like the lesson player.
+            <View style={{ paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.xs }}>
+              <HeroSurface radius={theme.radius.lg} padding={theme.spacing.xs}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingRight: theme.spacing.base }}>
+                  <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel="Stop the quiz"
+                    onPress={() => setLeave(true)}
+                    testID="placement-close"
+                    style={{ width: theme.minTarget, height: theme.minTarget, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="close" size={20} color={theme.hero.on} />
+                    </View>
+                  </PressableScale>
+                  <ProgressBar value={Math.min(1, progress.answered / Math.max(1, progress.max))} height={10} color={theme.hero.on} trackColor={theme.hero.glass} label={t('placement.progress', { n: progress.answered + 1 })} style={{ flex: 1 }} />
+                </View>
+              </HeroSurface>
+            </View>
+          )
         }
         footer={
           <View style={{ gap: theme.spacing.sm }}>

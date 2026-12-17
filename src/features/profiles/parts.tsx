@@ -123,7 +123,7 @@ export function LanguageChips({ learner: l, onPress }: { learner: LearnerSummary
   const chips = (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }} accessibilityLabel={`Learning ${l.languages.map((x) => x.title).join(' and ')}`}>
       {l.languages.map((x) => (
-        <View key={x.lang} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, minHeight: 26, borderRadius: 999, backgroundColor: x.current ? lc.container : colors.surfaceAlt, borderWidth: 1, borderColor: x.current ? lc.accent : colors.border }}>
+        <View key={x.lang} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, minHeight: 26, borderRadius: 999, backgroundColor: x.current ? colors.surface : colors.surfaceAlt, borderWidth: 1, borderColor: x.current ? lc.accent : colors.border }}>
           <Text allowFontScaling={false} style={{ fontSize: 13, lineHeight: 16 }}>
             {x.glyph}
           </Text>
@@ -185,7 +185,7 @@ export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove, 
         )}
       </GradientPanel>
 
-      <View style={{ padding: theme.spacing.base, gap: theme.spacing.md }}>
+      <View style={{ padding: theme.spacing.base, gap: theme.spacing.md, backgroundColor: lc.container }}>
         <LanguageChips learner={l} onPress={onLanguages} />
         <View style={{ gap: theme.spacing.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.sm }}>
@@ -198,11 +198,11 @@ export function LearnerCard({ learner: l, manage, onChoose, onRename, onRemove, 
               </Text>
             ) : null}
           </View>
-          <ProgressBar value={ratio} color={lc.accent} trackColor={lc.container} height={10} label={`${l.name}'s level progress`} />
+          <ProgressBar value={ratio} color={lc.accent} trackColor={colors.surface} height={10} label={`${l.name}'s level progress`} />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-          <StatChip icon="flame" iconColor={colors.streak} label={l.streakLabel} bg={colors.surfaceAlt} ink={colors.text} />
-          <StatChip icon="check" iconColor={lc.accent} label={l.lessonsLabel} bg={colors.surfaceAlt} ink={colors.text} />
+          <StatChip icon="flame" iconColor={colors.streak} label={l.streakLabel} bg={colors.surface} ink={colors.text} />
+          <StatChip icon="check" iconColor={lc.accent} label={l.lessonsLabel} bg={colors.surface} ink={colors.text} />
         </View>
         {manage ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
@@ -235,7 +235,8 @@ export function LearnerRow({ learner: l, manage, onChoose, onMore }: { learner: 
       accessibilityLabel={manage ? `Manage ${l.name}` : l.spoken}
       accessibilityHint={manage ? 'Languages, rename, change track, merge or remove' : 'Switch to this learner'}
       testID={`profile-row-${l.name}`}
-      style={{ borderRadius: theme.radius.lg, overflow: 'hidden' }}
+      // Each learner row is filled with its track's tint; pills and bars on it sit on the plain surface.
+      style={{ borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: lc.container, borderColor: lc.container }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.sm, paddingLeft: 0, paddingRight: theme.spacing.sm }}>
         <View style={{ width: 6, alignSelf: 'stretch', backgroundColor: hero.stops[2] }} />
@@ -245,7 +246,7 @@ export function LearnerRow({ learner: l, manage, onChoose, onMore }: { learner: 
             <Text variant="title" numberOfLines={1} style={{ flexShrink: 1 }}>
               {l.name}
             </Text>
-            <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: lc.container }}>
+            <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.surface }}>
               <Text variant="caption" style={{ color: lc.accent, fontWeight: '700' }}>
                 {l.trackLabel}
               </Text>
@@ -254,14 +255,14 @@ export function LearnerRow({ learner: l, manage, onChoose, onMore }: { learner: 
           <Text variant="caption" color="textMuted" numberOfLines={1}>
             {`${l.languages.map((x) => x.glyph).join(' ')}  ${l.languagesLabel}  ·  ${l.level}`}
           </Text>
-          <ProgressBar value={ratio} color={lc.accent} trackColor={lc.container} height={6} label={`${l.name}'s level progress`} />
+          <ProgressBar value={ratio} color={lc.accent} trackColor={colors.surface} height={6} label={`${l.name}'s level progress`} />
         </View>
         {manage ? (
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="more" size={22} color={colors.text} />
           </View>
         ) : (
-          <Icon name="chevron" size={22} color={colors.textMuted} />
+          <Icon name="chevron" size={22} color={lc.accent} />
         )}
       </View>
     </Card>
@@ -280,7 +281,7 @@ export function AddLearnerCard({ onPress, glyphs, full = false, max }: { onPress
       onPress={full ? undefined : onPress}
       accessibilityLabel={full ? `Add learner. This phone has the most learners it can keep (${max}).` : 'Add learner'}
       testID="profiles-add"
-      style={{ opacity: full ? 0.6 : 1, minHeight: 88, justifyContent: 'center', borderStyle: 'dashed', borderWidth: 2, borderColor: colors.borderStrong, borderRadius: theme.radius.xl }}
+      style={{ opacity: full ? 0.6 : 1, minHeight: 88, justifyContent: 'center', borderStyle: 'dashed', borderWidth: 2, borderColor: colors.borderStrong, borderRadius: theme.radius.xl, backgroundColor: colors.secondaryContainer }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
         <GradientPanel stops={h.stops} bloom={false} style={{ width: 60, height: 60, borderRadius: 30 }}>
@@ -288,7 +289,7 @@ export function AddLearnerCard({ onPress, glyphs, full = false, max }: { onPress
         </GradientPanel>
         <View style={{ flex: 1, gap: theme.spacing.xxs }}>
           <Text variant="h3">Add learner</Text>
-          <Text variant="bodySm" color="textMuted">
+          <Text variant="bodySm" color="onSecondaryContainer">
             {full ? `${max} is the most on one phone. Remove a learner to add someone new.` : 'For someone new. Add languages on a learner\'s own card.'}
           </Text>
         </View>

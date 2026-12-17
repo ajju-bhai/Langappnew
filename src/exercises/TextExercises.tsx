@@ -27,7 +27,8 @@ export function ClozeView({ exercise, variant, locale, locked, onAnswer, result 
     onAnswer(v.trim() ? answer.text(v) : null);
   };
   const st = stateOf(locked, result);
-  const blankColor = st === 'wrong' ? 'danger' : 'primaryText';
+  // On the primary-tinted card (teens and adults) a wrong blank uses the darker danger ink so it stays >= 4.5:1.
+  const blankColor = st === 'wrong' ? (kids ? 'danger' : 'onDangerContainer') : 'primaryText';
   return (
     <View style={{ gap: 20 }}>
       <View style={{ gap: 8, alignItems: kids ? 'center' : 'flex-start' }}>
@@ -36,7 +37,7 @@ export function ClozeView({ exercise, variant, locale, locked, onAnswer, result 
       </View>
       {options.length > 0 ? (
         <>
-          <Card variant="filled">
+          <Card variant="filled" tint={kids ? undefined : 'primary'}>
             <Text variant={kids ? 'h2' : 'h3'} accessibilityLabel={`${before} blank ${after}`}>
               {before}
               <Text variant={kids ? 'h2' : 'h3'} color={blankColor} style={{ textDecorationLine: 'underline' }}>
@@ -49,6 +50,7 @@ export function ClozeView({ exercise, variant, locale, locked, onAnswer, result 
             {options.map((o, i) => (
               <OptionButton
                 key={`${o}-${i}`}
+                index={i}
                 label={o}
                 center
                 variant={variant}
@@ -121,8 +123,8 @@ export function TenseTransformView({ exercise, variant, locked, onAnswer, result
           {exercise.instruction}
         </Text>
       </View>
-      <Card variant="filled" style={{ gap: theme.spacing.sm }}>
-        <Text variant="overline" color="textMuted">
+      <Card variant="filled" tint={variant === 'kids' ? undefined : 'primary'} style={{ gap: theme.spacing.sm }}>
+        <Text variant="overline" color={variant === 'kids' ? 'textMuted' : 'onPrimaryContainer'}>
           {tenseLabel(exercise.from)}
         </Text>
         <Text variant="h3">{exercise.sentence}</Text>
@@ -138,6 +140,7 @@ export function TenseTransformView({ exercise, variant, locked, onAnswer, result
           {options.map((o, i) => (
             <OptionButton
               key={`${o}-${i}`}
+              index={i}
               label={o}
               variant={variant}
               disabled={locked}
@@ -176,15 +179,15 @@ function DictationDiff({ accepted, typed, variant }: { accepted: string[]; typed
   const s = summarizeDiff(items);
   const bad = s.wrong + s.missing + s.extra;
   return (
-    <Card variant="outlined" style={{ gap: theme.spacing.md }} accessibilityLabel={bad === 0 ? copy.dictation.perfect : copy.dictation.mistakes(bad)}>
+    <Card variant="outlined" tint={bad === 0 ? 'success' : 'warning'} style={{ gap: theme.spacing.md }} accessibilityLabel={bad === 0 ? copy.dictation.perfect : copy.dictation.mistakes(bad)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icon name={bad === 0 ? 'check-circle' : 'bulb'} size={22} color={bad === 0 ? 'success' : 'warning'} />
+        <Icon name={bad === 0 ? 'check-circle' : 'bulb'} size={22} color={bad === 0 ? 'onSuccessContainer' : 'onWarningContainer'} />
         <Text variant="title">{bad === 0 ? copy.dictation.perfect : copy.dictation.mistakes(bad)}</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {items.map((it, i) => {
           const same = it.kind === 'same';
-          const bg = same ? theme.colors.surfaceAlt : it.kind === 'extra' ? theme.colors.warningContainer : theme.colors.dangerContainer;
+          const bg = same ? theme.colors.surface : it.kind === 'extra' ? theme.colors.warningContainer : theme.colors.dangerContainer;
           const fg = same ? theme.colors.text : it.kind === 'extra' ? theme.colors.onWarningContainer : theme.colors.onDangerContainer;
           return (
             <View key={i} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: bg, gap: 2 }}>
@@ -215,7 +218,7 @@ function DictationDiff({ accepted, typed, variant }: { accepted: string[]; typed
         })}
       </View>
       {bad > 0 ? (
-        <Text variant="bodySm" color="textMuted">
+        <Text variant="bodySm" color="onWarningContainer">
           {expected}
         </Text>
       ) : null}

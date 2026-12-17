@@ -46,17 +46,21 @@ export function SegmentedControl<T extends string = string>({ options, value, on
   const h = theme.minTarget;
   // Light: a white pill on the grey track. Dark: surfaceRaised is darker than the track, so the pill takes the
   // primary container with a primary outline (and its ink) to stand out clearly.
+  // Teens and adults: a solid primary pill on the soft primary track.
   const dark = theme.scheme === 'dark';
-  const pill = dark
-    ? { backgroundColor: theme.colors.primaryContainer, borderWidth: 1, borderColor: theme.colors.primary }
-    : { backgroundColor: theme.colors.surfaceRaised, ...theme.elevation.e1 };
+  const pro = !theme.isKids;
+  const pill = pro
+    ? { backgroundColor: theme.colors.primary, ...theme.elevation.e1 }
+    : dark
+      ? { backgroundColor: theme.colors.primaryContainer, borderWidth: 1, borderColor: theme.colors.primary }
+      : { backgroundColor: theme.colors.surfaceRaised, ...theme.elevation.e1 };
 
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       onLayout={onLayout}
-      style={[{ flexDirection: 'row', padding: PAD, borderRadius: theme.radius.md + PAD, backgroundColor: theme.colors.surfaceAlt }, style]}
+      style={[{ flexDirection: 'row', padding: PAD, borderRadius: theme.radius.md + PAD, backgroundColor: pro ? theme.colors.primaryContainer : theme.colors.surfaceAlt }, style]}
     >
       {width > 0 ? (
         <Animated.View
@@ -76,7 +80,7 @@ export function SegmentedControl<T extends string = string>({ options, value, on
             scaleTo={0.98}
             style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
           >
-            <Text variant="label" color={selected ? (dark ? 'onPrimaryContainer' : 'text') : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
+            <Text variant="label" color={pro ? (selected ? 'onPrimary' : 'onPrimaryContainer') : selected ? (dark ? 'onPrimaryContainer' : 'text') : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
               {o.label}
             </Text>
           </PressableScale>

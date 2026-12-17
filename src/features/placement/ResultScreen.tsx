@@ -81,13 +81,13 @@ export function ResultScreen() {
 
       {level.canDo.length > 0 ? (
         <Animated.View entering={reduce ? undefined : FadeInDown.delay(200).duration(280)}>
-          <Card style={{ gap: theme.spacing.md }}>
+          <Card tint="success" style={{ gap: theme.spacing.md }}>
             <Text variant="h3" accessibilityRole="header">
               {kidsLike ? 'At this level they will' : 'At this level you can'}
             </Text>
             {level.canDo.map((line) => (
               <View key={line} style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' }}>
-                <Icon name="check-circle" size={22} color="success" />
+                <Icon name="check-circle" size={22} color="onSuccessContainer" />
                 <Text variant="body" style={{ flex: 1 }}>
                   {line}
                 </Text>

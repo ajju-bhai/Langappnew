@@ -84,7 +84,7 @@ export function ProfileScreen() {
                 <Text variant="stat" color={theme.hero.on}>
                   {s.v}
                 </Text>
-                <Text variant="caption" color={theme.hero.onMuted} numberOfLines={1}>
+                <Text variant="caption" color={theme.hero.onMuted} numberOfLines={2} style={{ textAlign: 'center' }}>
                   {s.l}
                 </Text>
               </View>
@@ -94,8 +94,8 @@ export function ProfileScreen() {
       </Reveal>
 
       <Reveal index={1}>
-        <Card padding="none">
-          <ListItem leadingIcon="swap" title="Switch learner" subtitle="Change to another learner or add one" chevron onPress={nav.switchLearner} testID="profile-switch-learner" />
+        <Card padding="none" tint="secondary" style={{ overflow: 'hidden' }}>
+          <ListItem leadingIcon="swap" title="Switch learner" subtitle="Change to another learner or add one" chevron onPress={nav.switchLearner} ink={theme.colors.onSecondaryContainer} testID="profile-switch-learner" />
         </Card>
       </Reveal>
 
@@ -114,7 +114,7 @@ export function ProfileScreen() {
       </Reveal>
 
       <Reveal index={2}>
-        <Card padding="lg" style={{ gap: theme.spacing.base }}>
+        <Card padding="lg" tint="primary" style={{ gap: theme.spacing.base }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md }}>
             <Text variant="h3" accessibilityRole="header" style={{ flexShrink: 1 }}>
               {copy.profile.week}
@@ -130,7 +130,7 @@ export function ProfileScreen() {
             ]}
           />
           <ActivityChart bars={bars} summary={summary} />
-          <Text variant="bodySm" color="textMuted">
+          <Text variant="bodySm" color="onPrimaryContainer">
             {summary}
           </Text>
         </Card>
@@ -139,7 +139,7 @@ export function ProfileScreen() {
       <Reveal index={3}>
         <SectionHeader title={copy.profile.level} />
         {level ? (
-          <Card style={{ gap: theme.spacing.md }}>
+          <Card tint="secondary" style={{ gap: theme.spacing.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
               <View style={{ minWidth: 52, height: 52, paddingHorizontal: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Text variant="stat" color="onPrimary">
@@ -148,14 +148,14 @@ export function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="title">{level.title}</Text>
-                <Text variant="bodySm" color="textMuted">{`${Math.round(levelCompletion(level, progress) * 100)}%`}</Text>
+                <Text variant="bodySm" color="onSecondaryContainer">{`${Math.round(levelCompletion(level, progress) * 100)}%`}</Text>
               </View>
             </View>
-            <ProgressBar value={levelCompletion(level, progress)} height={8} label={`${level.title} progress`} />
+            <ProgressBar value={levelCompletion(level, progress)} height={8} trackColor={theme.colors.surface} label={`${level.title} progress`} />
           </Card>
         ) : (
-          <Card>
-            <Text variant="body" color="textMuted">
+          <Card tint="secondary">
+            <Text variant="body" color="onSecondaryContainer">
               {copy.profile.noLevel}
             </Text>
           </Card>
@@ -165,20 +165,20 @@ export function ProfileScreen() {
       <Reveal index={4}>
         <SectionHeader title={copy.profile.certificates} />
         {certs.length === 0 ? (
-          <Card variant="filled">
+          <Card variant="filled" tint="warning">
             <EmptyState icon="medal" title={copy.profile.certEmptyTitle} message={copy.profile.certEmptyBody} />
           </Card>
         ) : (
           <View style={{ gap: theme.spacing.md }}>
             {certs.map((c) => (
-              <Card key={c.level.id} variant="elevated" accessibilityLabel={`${copy.profile.certTitle.replace('{code}', c.level.code)}. ${c.level.title}. ${dateLabel(c.completedAt, tz)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-                <IconBadge icon="medal" tone="warning" size={52} />
+              <Card key={c.level.id} variant="elevated" tint="warning" accessibilityLabel={`${copy.profile.certTitle.replace('{code}', c.level.code)}. ${c.level.title}. ${dateLabel(c.completedAt, tz)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+                <IconBadge icon="medal" tone="warning" size={52} onTint />
                 <View style={{ flex: 1, gap: theme.spacing.xxs }}>
                   <Text variant="title">{copy.profile.certTitle.replace('{code}', c.level.code)}</Text>
-                  <Text variant="bodySm" color="textMuted">
+                  <Text variant="bodySm" color="onWarningContainer">
                     {c.level.title}
                   </Text>
-                  <Text variant="caption" color="textMuted">
+                  <Text variant="caption" color="onWarningContainer">
                     {[copy.profile.certDate.replace('{date}', dateLabel(c.completedAt, tz)), c.viaTestOut && c.accuracy === 0 ? copy.profile.certTest : copy.profile.certScore.replace('{n}', String(Math.round(c.accuracy * 100)))].join('  ·  ')}
                   </Text>
                 </View>

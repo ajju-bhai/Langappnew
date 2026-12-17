@@ -91,7 +91,7 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
     </View>
   ) : (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm }}>
-      <IconBadge icon="trophy" tone="warning" size={28} />
+      <IconBadge icon="trophy" tone="warning" size={28} onTint />
       <Text variant="overline" color="textMuted" accessibilityRole="header" style={{ flexGrow: 1 }}>
         {c.title}
       </Text>
@@ -108,7 +108,7 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
       <>
         {header}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-          {kids ? null : <IconBadge icon="users" tone="primary" size={40} />}
+          {kids ? null : <IconBadge icon="users" tone="warning" size={40} onTint />}
           <View style={{ flex: 1, gap: theme.spacing.xxs }}>
             <Text variant={kids ? 'label' : 'title'}>{c.needTwo}</Text>
             <Text variant="bodySm" color="textMuted">
@@ -124,7 +124,7 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
         {body}
       </View>
     ) : (
-      <Card style={{ gap: theme.spacing.md }} testID="league-card">
+      <Card tint="warning" style={{ gap: theme.spacing.md }} testID="league-card">
         {body}
       </Card>
     );
@@ -163,7 +163,7 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
       {body}
     </View>
   ) : (
-    <Card style={{ gap: theme.spacing.md }} testID="league-card">
+    <Card tint="warning" style={{ gap: theme.spacing.md }} testID="league-card">
       {body}
     </Card>
   );

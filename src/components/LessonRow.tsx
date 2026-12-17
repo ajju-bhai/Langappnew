@@ -2,7 +2,7 @@ import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../design/theme';
 import { Icon, type IconName } from '../icons/Icon';
-import { IconBadge, skillToneForIcon } from './IconBadge';
+import { IconBadge, skillToneForIcon, toneColors } from './IconBadge';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -43,6 +43,14 @@ export function LessonRow({ title, skillIcon = 'book', minutes, state = 'availab
         return { bg: colors.surfaceAlt, fg: colors.primaryText, icon: skillIcon };
     }
   })();
+  // Teens and adults: every open row is filled with its skill's colour family; locked rows stay grey, soft-locked amber.
+  const tint = theme.isKids
+    ? null
+    : locked
+      ? { bg: colors.disabledBg, fg: colors.disabledText }
+      : state === 'soft_locked'
+        ? toneColors(theme, 'warning')
+        : toneColors(theme, skillToneForIcon(skillIcon) ?? 'primary');
   const meta = [minutes ? `${minutes} min` : null, state === 'done' && typeof score === 'number' ? `${Math.round(score * 100)}%` : null, subtitle ?? null].filter(Boolean).join('  ·  ');
   return (
     <PressableScale
@@ -61,18 +69,18 @@ export function LessonRow({ title, skillIcon = 'book', minutes, state = 'availab
           gap: theme.spacing.md,
           padding: theme.spacing.md,
           borderRadius: theme.isKids ? theme.radius.md : theme.radius.lg,
-          ...(theme.isKids || state === 'current' ? null : theme.elevation.e1),
-          backgroundColor: state === 'current' ? colors.primaryContainer : colors.surface,
-          borderWidth: 1,
-          borderColor: state === 'current' ? colors.primary : colors.border,
+          ...(theme.isKids || state === 'current' || tint ? null : theme.elevation.e1),
+          backgroundColor: tint ? tint.bg : state === 'current' ? colors.primaryContainer : colors.surface,
+          borderWidth: tint && state === 'current' ? 2 : 1,
+          borderColor: tint ? (state === 'current' ? colors.primary : tint.bg) : state === 'current' ? colors.primary : colors.border,
         },
         style,
       ]}
     >
       {!theme.isKids && state === 'available' ? (
-        <IconBadge icon={skillIcon} tone={skillToneForIcon(skillIcon) ?? 'primary'} size={44} />
+        <IconBadge icon={skillIcon} tone={skillToneForIcon(skillIcon) ?? 'primary'} size={44} onTint />
       ) : (
-        <View style={{ width: 44, height: 44, borderRadius: theme.isKids ? 22 : 14, backgroundColor: badge.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 44, height: 44, borderRadius: theme.isKids ? 22 : 14, backgroundColor: tint && (state === 'done' || state === 'soft_locked') ? colors.surface : badge.bg, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={badge.icon} size={22} color={badge.fg} />
         </View>
       )}
@@ -81,12 +89,12 @@ export function LessonRow({ title, skillIcon = 'book', minutes, state = 'availab
           {title}
         </Text>
         {meta ? (
-          <Text variant="caption" color={locked ? 'disabledText' : 'textMuted'}>
+          <Text variant="caption" color={locked ? 'disabledText' : tint ? tint.fg : 'textMuted'}>
             {meta}
           </Text>
         ) : null}
       </View>
-      {!locked ? <Icon name="chevron" size={22} color={colors.textSubtle} /> : null}
+      {!locked ? <Icon name="chevron" size={22} color={tint ? tint.fg : colors.textSubtle} /> : null}
     </PressableScale>
   );
 }

@@ -7,7 +7,7 @@ import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { useHaptics } from './feedback';
 import { copy } from './copy';
-import { Caption } from './parts';
+import { Caption, optionTint } from './parts';
 import type { ExerciseViewProps } from './types';
 
 export function ErrorSpottingView({ exercise, variant, locked, onAnswer }: ExerciseViewProps<ErrorSpottingExercise>) {
@@ -27,25 +27,31 @@ export function ErrorSpottingView({ exercise, variant, locked, onAnswer }: Exerc
         {exercise.tokens.map((tok, i) => {
           const isError = i === exercise.errorIndex;
           const picked = i === selected;
-          let bg: string = theme.colors.surface;
+          // Each word sits on a soft tint (cycled by position); the pick is solid, and the answer pairs colour with an icon.
+          const tint = optionTint(theme, i, kids);
+          let bg: string = tint.bg;
           let fg: string = theme.colors.text;
-          let border: string = theme.colors.borderStrong;
-          let icon: 'close-circle' | 'check-circle' | undefined;
+          let border: string = tint.bg;
+          let edge: string = tint.edge;
+          let icon: 'close-circle' | 'check-circle' | 'target' | undefined;
           if (locked) {
             if (isError) {
               bg = theme.colors.dangerContainer;
               fg = theme.colors.onDangerContainer;
-              border = theme.colors.danger;
+              border = edge = theme.colors.danger;
               icon = 'close-circle';
             } else if (picked) {
               bg = theme.colors.warningContainer;
               fg = theme.colors.onWarningContainer;
-              border = theme.colors.warning;
+              border = edge = theme.colors.warning;
+            } else {
+              border = edge = tint.bg;
             }
           } else if (picked) {
-            bg = theme.colors.primaryContainer;
-            fg = theme.colors.onPrimaryContainer;
-            border = theme.colors.primary;
+            bg = tint.solid;
+            fg = tint.onSolid;
+            border = edge = kids ? tint.edge : theme.colors.primaryPressed;
+            icon = 'target';
           }
           return (
             <PressableScale
@@ -70,6 +76,8 @@ export function ErrorSpottingView({ exercise, variant, locked, onAnswer }: Exerc
                 borderRadius: theme.radius.md,
                 borderWidth: picked || (locked && isError) ? 2.5 : 1.5,
                 borderColor: border,
+                borderBottomWidth: !locked && !picked ? (kids ? 5 : 3) : picked || (locked && isError) ? 2.5 : 1.5,
+                borderBottomColor: edge,
                 backgroundColor: bg,
               }}
             >

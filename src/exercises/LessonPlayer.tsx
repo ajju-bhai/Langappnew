@@ -12,7 +12,7 @@ import {
   startSession,
   type Answer,
 } from '@/core';
-import { AudioButton, Button, Chip, Dialog, FeedbackSheet, HeroPill, HeroSurface, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { AudioButton, Button, Chip, Dialog, FeedbackSheet, HeroPill, HeroSurface, IconButton, PressableScale, ProgressBar, Screen, Text, useToast } from '@/components';
 import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
@@ -149,23 +149,44 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
         padded={false}
         edges={['top', 'left', 'right']}
         appBar={
-          <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs }}>
-              <IconButton icon="close" label={copy.closeLesson} onPress={() => setConfirm(true)} />
-              <ProgressBar value={sessionProgress(s)} height={kids ? 20 : 10} label="Lesson progress" style={{ flex: 1 }} />
-              {kids ? null : (
-                <Text variant="caption" color="textMuted" style={{ minWidth: 40, textAlign: 'right' }}>
-                  {`${active.index + 1}/${active.exercises.length}`}
-                </Text>
-              )}
+          kids ? (
+            <View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs }}>
+                <IconButton icon="close" label={copy.closeLesson} onPress={() => setConfirm(true)} />
+                <ProgressBar value={sessionProgress(s)} height={20} label="Lesson progress" style={{ flex: 1 }} />
+              </View>
+              {title ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing.sm, rowGap: theme.spacing.xxs, paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
+                  <Text variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
+                    {title}
+                  </Text>
+                  {subtitle ? <Chip variant="status" tone="warning" icon="repeat" label={subtitle} /> : null}
+                </View>
+              ) : null}
             </View>
-            {title && !kids ? (
-              <View style={{ paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
-                <HeroSurface radius={theme.radius.lg} padding={theme.spacing.md} testID="player-hero">
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm }}>
-                    <View style={{ width: 36, height: 36, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="repeat" size={20} color={theme.hero.on} />
+          ) : (
+            // Teens and adults: close, progress and count sit on a slim hero strip in the track or language colours.
+            <View style={{ paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.xs, paddingBottom: theme.spacing.sm }}>
+              <HeroSurface radius={theme.radius.lg} padding={theme.spacing.xs} testID="player-hero">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingRight: theme.spacing.sm }}>
+                  <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel={copy.closeLesson}
+                    onPress={() => setConfirm(true)}
+                    style={{ width: theme.minTarget, height: theme.minTarget, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="close" size={20} color={theme.hero.on} />
                     </View>
+                  </PressableScale>
+                  <ProgressBar value={sessionProgress(s)} height={10} color={theme.hero.on} trackColor={theme.hero.glass} label="Lesson progress" style={{ flex: 1 }} />
+                  <Text variant="label" color={theme.hero.on} style={{ minWidth: 40, textAlign: 'right' }}>
+                    {`${active.index + 1}/${active.exercises.length}`}
+                  </Text>
+                </View>
+                {title ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingBottom: theme.spacing.xs }}>
+                    <Icon name="repeat" size={20} color={theme.hero.on} />
                     <Text variant="title" color={theme.hero.on} accessibilityRole="header" style={{ flexShrink: 1, flexGrow: 1 }}>
                       {title}
                     </Text>
@@ -177,17 +198,10 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
                       </HeroPill>
                     ) : null}
                   </View>
-                </HeroSurface>
-              </View>
-            ) : title ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing.sm, rowGap: theme.spacing.xxs, paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
-                <Text variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
-                  {title}
-                </Text>
-                {subtitle ? <Chip variant="status" tone="warning" icon="repeat" label={subtitle} /> : null}
-              </View>
-            ) : null}
-          </View>
+                ) : null}
+              </HeroSurface>
+            </View>
+          )
         }
       >
         <View style={{ flex: 1 }}>

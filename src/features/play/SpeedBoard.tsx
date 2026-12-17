@@ -77,11 +77,12 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
     edge = colors.danger;
     ink = colors.onDangerContainer;
   } else if (kids && kind === 'picture') {
-    // Pictures share one calm look, so no colour pairs a picture with a word tile.
-    bg = selected ? colors.primaryContainer : colors.surface;
-    border = selected ? colors.primary : colors.borderStrong;
-    edge = border;
-    ink = selected ? colors.onPrimaryContainer : colors.text;
+    // Every picture shares one soft candy tint (teal, which no word row uses), so no colour pairs a picture with a word.
+    const pic = theme.candy.teal;
+    bg = selected ? pic.fill : pic.container;
+    border = pic.edge;
+    edge = pic.edge;
+    ink = selected ? pic.onFill : pic.onContainer;
   } else if (kids) {
     bg = selected ? candy.fill : candy.container;
     border = candy.edge;

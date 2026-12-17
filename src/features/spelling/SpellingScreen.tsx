@@ -20,6 +20,7 @@ import { AppBar, AudioButton, Button, Card, Dialog, EmptyState, HeroPill, HeroSu
 import { useTheme } from '@/design/theme';
 import { Icon } from '@/icons/Icon';
 import { TileBuilder } from '@/exercises/TilesExercises';
+import { optionTint } from '@/exercises/parts';
 import { useHaptics } from '@/exercises/feedback';
 import { PictureById } from '@/exercises/pictures';
 import { usePrefs, useSpelling } from '@/state/hooks';
@@ -130,25 +131,31 @@ function Hub({ sp, kids, onBack, onStart }: { sp: ReturnType<typeof useSpelling>
         const known = stage.words.filter((w) => isWordKnown(sp.records[spellingKey(sp.lang, w.word)])).length;
         const candy = theme.candy[(['sun', 'berry', 'sky', 'grass', 'rose', 'teal'] as const)[i % 6]];
         return (
-          <Card key={stage.id} onPress={() => onStart({ stage })} accessibilityLabel={`${stage.title}. ${stage.tip}. ${copy.stageKnown(known, stage.words.length)}`} style={{ gap: theme.spacing.sm }}>
+          <Card
+            key={stage.id}
+            onPress={() => onStart({ stage })}
+            accessibilityLabel={`${stage.title}. ${stage.tip}. ${copy.stageKnown(known, stage.words.length)}`}
+            // Each word list is filled with its own candy colour; the badge sits on the plain surface.
+            style={{ gap: theme.spacing.sm, backgroundColor: candy.container, borderColor: kids ? candy.edge : candy.container }}
+          >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-              <View style={{ width: 44, height: 44, borderRadius: kids ? 22 : theme.radius.md, backgroundColor: candy.container, borderWidth: kids ? 2 : 0, borderColor: candy.edge, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 44, height: 44, borderRadius: kids ? 22 : theme.radius.md, backgroundColor: theme.colors.surface, borderWidth: kids ? 2 : 0, borderColor: candy.edge, alignItems: 'center', justifyContent: 'center' }}>
                 <Text variant="title" color={candy.onContainer}>
                   {stage.words[0]?.word.slice(0, scriptOf(stage.words[0]?.word ?? '') === 'latin' ? 1 : 2) ?? ''}
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="title">{stage.title}</Text>
-                <Text variant="caption" color="textMuted">
+                <Text variant="caption" color={candy.onContainer}>
                   {copy.stageKnown(known, stage.words.length)}
                 </Text>
               </View>
-              <Icon name="chevron" size={22} color="textSubtle" />
+              <Icon name="chevron" size={22} color={candy.onContainer} />
             </View>
             <Text variant="bodySm" color="textMuted">
               {stage.tip}
             </Text>
-            <ProgressBar value={stage.words.length ? known / stage.words.length : 0} height={6} color={candy.fill} label={stage.title} />
+            <ProgressBar value={stage.words.length ? known / stage.words.length : 0} height={6} color={candy.edge} trackColor={theme.colors.surface} label={stage.title} />
           </Card>
         );
       })}
@@ -278,7 +285,8 @@ function Typed({ kids, locked, correct, onAnswer, onSubmit }: { kids: boolean; l
   const theme = useTheme();
   const [text, setText] = useState('');
   const ref = useRef<TextInput>(null);
-  const border = locked ? (correct ? theme.colors.success : theme.colors.danger) : theme.colors.borderStrong;
+  const tint = optionTint(theme, 0, kids);
+  const border = locked ? (correct ? theme.colors.success : theme.colors.danger) : tint.edge;
   return (
     <TextInput
       ref={ref}
@@ -291,7 +299,7 @@ function Typed({ kids, locked, correct, onAnswer, onSubmit }: { kids: boolean; l
       }}
       onSubmitEditing={onSubmit}
       placeholder={copy.typeHere}
-      placeholderTextColor={theme.colors.textSubtle}
+      placeholderTextColor={theme.colors.textMuted}
       autoCapitalize="none"
       autoCorrect={false}
       spellCheck={false}
@@ -303,7 +311,7 @@ function Typed({ kids, locked, correct, onAnswer, onSubmit }: { kids: boolean; l
         borderRadius: theme.radius.md,
         borderWidth: 2,
         borderColor: border,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: locked ? (correct ? theme.colors.successContainer : theme.colors.dangerContainer) : tint.bg,
         color: theme.colors.text,
         paddingHorizontal: theme.spacing.base,
         fontSize: kids ? 30 : 26,
@@ -321,14 +329,17 @@ function Choose({ item, kids, locked, onAnswer }: { item: SpellingItem; kids: bo
   const [picked, setPicked] = useState<string | null>(null);
   return (
     <View style={{ gap: theme.spacing.sm }}>
-      {(item.options ?? []).map((opt) => {
+      {(item.options ?? []).map((opt, i) => {
         const isPick = picked === opt;
+        const tint = optionTint(theme, i, kids);
         const isRight = opt === item.word.word;
         const showRight = locked && isRight;
         const showWrong = locked && isPick && !isRight;
-        const bg = showRight ? theme.colors.successContainer : showWrong ? theme.colors.dangerContainer : isPick ? theme.colors.primaryContainer : theme.colors.surface;
-        const edge = showRight ? theme.colors.success : showWrong ? theme.colors.danger : isPick ? theme.colors.primary : theme.colors.borderStrong;
-        const ink = showRight ? 'onSuccessContainer' : showWrong ? 'onDangerContainer' : isPick ? 'onPrimaryContainer' : 'text';
+        // Options sit on soft tints; the pick is solid with a target mark, right and wrong pair colour with an icon.
+        const bg = showRight ? theme.colors.successContainer : showWrong ? theme.colors.dangerContainer : isPick ? tint.solid : tint.bg;
+        const edge = showRight ? theme.colors.success : showWrong ? theme.colors.danger : isPick ? (kids ? tint.edge : theme.colors.primaryPressed) : tint.bg;
+        const lip = showRight || showWrong || isPick ? edge : tint.edge;
+        const ink = showRight ? 'onSuccessContainer' : showWrong ? 'onDangerContainer' : isPick ? tint.onSolid : 'text';
         return (
           <PressableScale
             key={opt}
@@ -341,12 +352,12 @@ function Choose({ item, kids, locked, onAnswer }: { item: SpellingItem; kids: bo
               setPicked(opt);
               onAnswer(opt);
             }}
-            style={{ minHeight: kids ? 72 : 60, borderRadius: theme.radius.md, borderWidth: 2, borderBottomWidth: kids ? 5 : 2, borderColor: edge, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.base, flexDirection: 'row', gap: theme.spacing.sm }}
+            style={{ minHeight: kids ? 72 : 60, borderRadius: theme.radius.md, borderWidth: 2, borderBottomWidth: kids ? 5 : 3, borderColor: edge, borderBottomColor: lip, backgroundColor: bg, opacity: locked && !showRight && !showWrong ? 0.6 : 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.base, flexDirection: 'row', gap: theme.spacing.sm }}
           >
             <Text variant={kids ? 'h2' : 'h3'} color={ink} style={{ letterSpacing: 1 }}>
               {opt}
             </Text>
-            {showRight ? <Icon name="check-circle" size={22} color="success" /> : showWrong ? <Icon name="close-circle" size={22} color="danger" /> : null}
+            {showRight ? <Icon name="check-circle" size={22} color="onSuccessContainer" /> : showWrong ? <Icon name="close-circle" size={22} color="onDangerContainer" /> : isPick ? <Icon name="target" size={22} color={tint.onSolid} /> : null}
           </PressableScale>
         );
       })}
@@ -387,7 +398,7 @@ function Gaps({ item, kids, locked, correct, onAnswer }: { item: SpellingItem; k
               accessibilityRole="button"
               accessibilityLabel={pick ? `Letter ${pick}. Tap to clear.` : 'Missing letter'}
               onPress={() => update(picks.map((p, k) => (k === g ? null : p)))}
-              style={{ minWidth: size, height: size, paddingHorizontal: 4, borderRadius: theme.radius.sm, borderWidth: 2, borderStyle: pick ? 'solid' : 'dashed', borderColor: edge, backgroundColor: pick ? theme.colors.primaryContainer : theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}
+              style={{ minWidth: size, height: size, paddingHorizontal: 4, borderRadius: theme.radius.sm, borderWidth: 2, borderStyle: pick ? 'solid' : 'dashed', borderColor: edge, backgroundColor: pick ? theme.colors.primaryContainer : kids ? theme.colors.surfaceAlt : theme.colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text variant={kids ? 'h1' : 'h2'} color={pick ? 'onPrimaryContainer' : 'textSubtle'}>
                 {pick ?? '?'}
@@ -398,7 +409,9 @@ function Gaps({ item, kids, locked, correct, onAnswer }: { item: SpellingItem; k
       </View>
       {!locked && active >= 0 ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.md }}>
-          {(item.gapOptions?.[active] ?? []).map((opt) => (
+          {(item.gapOptions?.[active] ?? []).map((opt, i) => {
+            const tint = optionTint(theme, i, kids);
+            return (
             <PressableScale
               key={opt}
               accessibilityRole="button"
@@ -407,11 +420,12 @@ function Gaps({ item, kids, locked, correct, onAnswer }: { item: SpellingItem; k
                 h.tap();
                 update(picks.map((p, k) => (k === active ? opt : p)));
               }}
-              style={{ minWidth: kids ? 72 : 60, height: kids ? 72 : 60, borderRadius: theme.radius.md, borderWidth: 2, borderBottomWidth: kids ? 5 : 3, borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}
+              style={{ minWidth: kids ? 72 : 60, height: kids ? 72 : 60, borderRadius: theme.radius.md, borderWidth: 2, borderBottomWidth: kids ? 5 : 3, borderColor: tint.bg, borderBottomColor: tint.edge, backgroundColor: tint.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}
             >
               <Text variant={kids ? 'h1' : 'h2'}>{opt}</Text>
             </PressableScale>
-          ))}
+            );
+          })}
         </View>
       ) : null}
     </View>
@@ -481,11 +495,11 @@ function Result({ summary, missed, kids, onAgain, onDone }: { summary: SpellingS
         </View>
       </HeroSurface>
       {missed.length > 0 ? (
-        <Card style={{ gap: theme.spacing.sm }}>
+        <Card tint="warning" style={{ gap: theme.spacing.sm }}>
           <Text variant="title">{copy.toPractise}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
             {missed.map((w) => (
-              <View key={w} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.warningContainer }}>
+              <View key={w} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surface }}>
                 <Text variant={kids ? 'h3' : 'title'} color="onWarningContainer">
                   {w}
                 </Text>

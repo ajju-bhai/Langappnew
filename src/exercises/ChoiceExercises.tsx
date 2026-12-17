@@ -54,7 +54,7 @@ export function PictureMatchView({ exercise, variant, locale, locked, onAnswer }
       </View>
       <View style={grid}>
         {exercise.options.map((o, i) => (
-          <PictureOption key={`${o.imageId}-${i}`} imageId={o.imageId} label={o.label} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} size={kids ? 96 : 80} />
+          <PictureOption key={`${o.imageId}-${i}`} index={i} imageId={o.imageId} label={o.label} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} size={kids ? 96 : 80} />
         ))}
       </View>
     </View>
@@ -72,7 +72,7 @@ export function ListenTapView({ exercise, variant, locale, locked, onAnswer }: E
       </View>
       <View style={grid}>
         {exercise.options.map((o, i) => (
-          <PictureOption key={`${o.imageId}-${i}`} imageId={o.imageId} label={o.label} showLabel={locked || !kids} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} size={kids ? 96 : 80} />
+          <PictureOption key={`${o.imageId}-${i}`} index={i} imageId={o.imageId} label={o.label} showLabel={locked || !kids} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} size={kids ? 96 : 80} />
         ))}
       </View>
     </View>
@@ -90,7 +90,7 @@ export function SoundDiscriminationView({ exercise, variant, locale, locked, onA
       </View>
       <View style={grid}>
         {exercise.options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '46%', flexGrow: 1 }} />
+          <OptionButton key={`${o}-${i}`} index={i} label={o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '46%', flexGrow: 1 }} />
         ))}
       </View>
     </View>
@@ -111,7 +111,7 @@ export function MultipleChoiceView({ exercise, variant, locale, locked, onAnswer
       </View>
       <View style={{ gap: 12 }}>
         {exercise.options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={o} variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} />
+          <OptionButton key={`${o}-${i}`} index={i} label={o} variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} />
         ))}
       </View>
     </View>
@@ -131,7 +131,7 @@ export function PrepositionChoiceView({ exercise, variant, locale, locked, onAns
         <PictureById id={exercise.imageId} size={kids ? 140 : 96} />
         {kids ? <Listen text={full} locale={locale} variant={variant} autoPlay withSlow={false} /> : <Caption>{copy.prompts.fillBlank}</Caption>}
       </View>
-      <Card variant="filled">
+      <Card variant="filled" tint={kids ? undefined : 'primary'}>
         <Text variant={kids ? 'h2' : 'h3'} accessibilityLabel={`${before} blank ${after}`}>
           {before}
           <Text variant={kids ? 'h2' : 'h3'} color="primaryText" style={{ textDecorationLine: 'underline' }}>
@@ -142,7 +142,7 @@ export function PrepositionChoiceView({ exercise, variant, locale, locked, onAns
       </Card>
       <View style={grid}>
         {exercise.options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1 }} />
+          <OptionButton key={`${o}-${i}`} index={i} label={o} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex)} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1 }} />
         ))}
       </View>
       <View style={{ height: theme.spacing.xs }} />
@@ -206,7 +206,7 @@ export function PhonicsSoundView({ exercise, variant, locale, locked, onAnswer }
       </View>
       <View style={grid}>
         {options.map((o, i) => (
-          <OptionButton key={`${o}-${i}`} label={letterFace(o)} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
+          <OptionButton key={`${o}-${i}`} index={i} label={letterFace(o)} center variant={variant} state={optionState(i, selected, locked, exercise.answerIndex ?? options.indexOf(exercise.grapheme))} onPress={() => pick(i)} disabled={locked} style={{ flexBasis: '30%', flexGrow: 1, minHeight: kids ? 88 : 64 }} />
         ))}
       </View>
     </View>

@@ -21,29 +21,31 @@ export interface ListItemProps {
   disabled?: boolean;
   divider?: boolean;
   accessibilityHint?: string;
+  /** Ink for the subtitle, leading icon and chevron when the row sits on a tinted card (from `toneColors`). */
+  ink?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-export function ListItem({ title, subtitle, leadingIcon, leading, trailing, chevron, onPress, selected, disabled, divider, accessibilityHint, style, testID }: ListItemProps) {
+export function ListItem({ title, subtitle, leadingIcon, leading, trailing, chevron, onPress, selected, disabled, divider, accessibilityHint, ink, style, testID }: ListItemProps) {
   const theme = useTheme();
   const { colors } = theme;
   const showChevron = chevron ?? (!!onPress && !trailing);
   const body = (
     <View style={[{ minHeight: theme.minTarget + 8, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.md, paddingHorizontal: theme.spacing.base }, style]}>
-      {leading ?? (leadingIcon ? <Icon name={leadingIcon} size={24} color={disabled ? colors.disabledText : colors.primaryText} /> : null)}
+      {leading ?? (leadingIcon ? <Icon name={leadingIcon} size={24} color={disabled ? colors.disabledText : ink ?? colors.primaryText} /> : null)}
       <View style={{ flex: 1 }}>
         <Text variant="title" color={disabled ? 'disabledText' : 'text'}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySm" color="textMuted">
+          <Text variant="bodySm" color={ink ?? 'textMuted'}>
             {subtitle}
           </Text>
         ) : null}
       </View>
       {trailing}
-      {showChevron ? <Icon name="chevron" size={22} color={colors.textSubtle} /> : null}
+      {showChevron ? <Icon name="chevron" size={22} color={ink ?? colors.textSubtle} /> : null}
     </View>
   );
   const content = (

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../design/theme';
 import { Icon, type IconName } from '../icons/Icon';
-import { IconBadge } from './IconBadge';
+import { IconBadge, toneColors } from './IconBadge';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -41,6 +41,8 @@ export function StatTile({ label, value, unit, icon, tone = 'primary', style, on
   const a11y = `${label}: ${value}${unit ? ` ${unit}` : ''}`;
   const minHeight = onPress ? theme.minTarget : undefined;
   if (!theme.isKids) {
+    // Teens and adults: the tile is filled with its tone's container; the unit, label and chevron use the tone's ink.
+    const pair = toneColors(theme, tone === 'streak' ? 'warning' : tone);
     return (
       <TileRoot
         onPress={onPress}
@@ -48,25 +50,25 @@ export function StatTile({ label, value, unit, icon, tone = 'primary', style, on
         label={a11y}
         testID={testID}
         style={[
-          { flex: 1, minWidth: 140, minHeight, flexDirection: 'row', alignItems: 'center', padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: theme.spacing.md, ...theme.elevation.e1 },
+          { flex: 1, minWidth: 140, minHeight, flexDirection: 'row', alignItems: 'center', padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: pair.bg, borderWidth: 1, borderColor: pair.bg, gap: theme.spacing.md },
           style,
         ]}
       >
-        {icon ? <IconBadge icon={icon} tone={tone} size={40} /> : null}
+        {icon ? <IconBadge icon={icon} tone={tone} size={40} onTint /> : null}
         <View style={{ gap: 0, flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.xs }}>
             <Text variant="stat">{String(value)}</Text>
             {unit ? (
-              <Text variant="bodySm" color="textMuted">
+              <Text variant="bodySm" color={pair.fg}>
                 {unit}
               </Text>
             ) : null}
           </View>
-          <Text variant="caption" color="textMuted" numberOfLines={2}>
+          <Text variant="caption" color={pair.fg} numberOfLines={2}>
             {label}
           </Text>
         </View>
-        {onPress ? <Icon name="chevron" size={20} color="textSubtle" /> : null}
+        {onPress ? <Icon name="chevron" size={20} color={pair.fg} /> : null}
       </TileRoot>
     );
   }

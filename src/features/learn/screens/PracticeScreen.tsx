@@ -19,18 +19,18 @@ function WritingCard({ task, onPress }: { task: WritingTaskItem; onPress: () => 
   const theme = useTheme();
   const status = task.lastScore !== undefined ? copy.practice.lastScore.replace('{n}', String(task.lastScore)) : task.hasDraft ? copy.practice.draft : copy.practice.notStarted;
   return (
-    <Card onPress={onPress} accessibilityLabel={`${task.title}. ${task.prompt}. ${status}`} style={{ gap: theme.spacing.sm }}>
+    <Card onPress={onPress} tint="writing" accessibilityLabel={`${task.title}. ${task.prompt}. ${status}`} style={{ gap: theme.spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-        <IconBadge icon={task.kind === 'essay' ? 'essay' : 'writing'} tone="writing" size={44} />
+        <IconBadge icon={task.kind === 'essay' ? 'essay' : 'writing'} tone="writing" size={44} onTint />
         <View style={{ flex: 1 }}>
           <Text variant="title">{task.title}</Text>
-          <Text variant="caption" color="textMuted">
+          <Text variant="caption" color={theme.skills.writing.fg}>
             {[task.levelCode, task.genre ? genreLabel(task.genre) : null, copy.practice.words.replace('{min}', String(task.minWords)).replace('{max}', String(task.maxWords))].filter(Boolean).join('  ·  ')}
           </Text>
         </View>
-        <Icon name="chevron" size={22} color="textSubtle" />
+        <Icon name="chevron" size={22} color={theme.skills.writing.fg} />
       </View>
-      <Text variant="bodySm" color="textMuted" numberOfLines={2}>
+      <Text variant="bodySm" color={theme.skills.writing.fg} numberOfLines={2}>
         {task.prompt}
       </Text>
       <View style={{ flexDirection: 'row' }}>

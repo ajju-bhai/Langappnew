@@ -132,13 +132,13 @@ export default function WritingStudioScreen() {
             {essay ? <Chip variant="status" icon="list" label={copy.writing.paragraphs(exercise.paragraphs[0], exercise.paragraphs[1])} /> : null}
           </View>
           {tips.length > 0 ? (
-            <Card variant="filled" style={{ gap: 8 }}>
-              <Text variant="overline" color="textMuted">
+            <Card variant="filled" tint="phonics" style={{ gap: 8 }}>
+              <Text variant="overline" color={theme.skills.phonics.fg}>
                 Tips
               </Text>
               {tips.map((tip, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-                  <Icon name="bulb" size={18} color="primaryText" />
+                  <Icon name="bulb" size={18} color={theme.skills.phonics.fg} />
                   <Text variant="bodySm" style={{ flex: 1 }}>
                     {tip}
                   </Text>
@@ -147,8 +147,8 @@ export default function WritingStudioScreen() {
             </Card>
           ) : null}
           {outline.length > 0 ? (
-            <Card variant="outlined" style={{ gap: 8 }}>
-              <Text variant="overline" color="textMuted">
+            <Card variant="outlined" tint="vocabulary" style={{ gap: 8 }}>
+              <Text variant="overline" color={theme.skills.vocabulary.fg}>
                 Outline
               </Text>
               {outline.map((o, i) => (
@@ -225,9 +225,9 @@ export default function WritingStudioScreen() {
           {checking ? <Text variant="body" color="textMuted">{t('writing.grading')}</Text> : null}
           {failed ? <Banner tone="danger" message={t('writing.gradingFailed')} /> : null}
           {report ? (
-            <Card variant="outlined" style={{ gap: theme.spacing.base }}>
+            <Card variant="outlined" tint="grammar" style={{ gap: theme.spacing.base }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-                <ProgressRing value={report.score / 100} size={88} tone={report.score >= 60 ? 'success' : 'warning'} label={t('writing.feedback.score', { score: report.score })}>
+                <ProgressRing trackColor={theme.colors.surface} value={report.score / 100} size={88} tone={report.score >= 60 ? 'success' : 'warning'} label={t('writing.feedback.score', { score: report.score })}>
                   <Text variant="stat">{`${report.score}`}</Text>
                 </ProgressRing>
                 <View style={{ flex: 1, gap: 4 }}>
@@ -239,7 +239,7 @@ export default function WritingStudioScreen() {
               </View>
               {report.issues.slice(0, 3).map((is, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-                  <Icon name={is.severity === 'error' ? 'close-circle' : is.severity === 'warn' ? 'warning' : 'bulb'} size={18} color={is.severity === 'error' ? 'danger' : is.severity === 'warn' ? 'warning' : 'info'} />
+                  <Icon name={is.severity === 'error' ? 'close-circle' : is.severity === 'warn' ? 'warning' : 'bulb'} size={18} color={theme.skills.grammar.fg} />
                   <Text variant="bodySm" style={{ flex: 1 }}>
                     {is.message}
                   </Text>

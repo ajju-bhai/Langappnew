@@ -434,3 +434,62 @@ test('pro tinted tiles: body text >= 4.5:1 on every tint, and tint ink still rea
       check('onSecondary on secondary', c.onSecondary, c.secondary, 4.5, ctx);
     }
 });
+
+test('colourful screens: every tint the lesson, course, profile and settings screens fill with keeps its text readable', () => {
+  for (const t of TRACKS)
+    for (const s of SCHEMES) {
+      const theme = buildTheme({ track: t, scheme: s });
+      const c = theme.colors;
+      const ctx = `${t}/${s}`;
+      const kids = t === 'kids';
+      // Soft fills used by cards, rows and answer options on this track.
+      const tints: [string, string][] = kids
+        ? []
+        : [
+            ['primary', c.primaryContainer],
+            ['secondary', c.secondaryContainer],
+            ['success', c.successContainer],
+            ['warning', c.warningContainer],
+            ['info', c.infoContainer],
+            ['danger', c.dangerContainer],
+            ['surfaceAlt (locked)', c.surfaceAlt],
+            ...Object.entries(theme.skills).map(([k, v]) => [`skill ${k}`, v.container] as [string, string]),
+            ...(['kids', 'teen', 'adult'] as const).map((lt) => [`learner ${lt}`, learnerColors[lt][s].container] as [string, string]),
+          ];
+      // Candy fills: kids answer options, word lists, language rows and units of the colourful languages (all tracks).
+      for (const k of CANDY_ORDER) tints.push([`candy ${k}`, candyPalette[k][s].container]);
+      for (const [k, bg] of tints) {
+        check(`text on ${k}`, c.text, bg, 4.5, ctx);
+        check(`textMuted on ${k}`, c.textMuted, bg, 4.5, ctx);
+      }
+      if (kids) continue;
+      // The cloze sentence card and grammar notes are primary-tinted: the blank and headings use primaryText, a wrong blank danger.
+      check('primaryText on primaryContainer', c.primaryText, c.primaryContainer, 4.5, ctx);
+      check('onDangerContainer on primaryContainer', c.onDangerContainer, c.primaryContainer, 4.5, ctx);
+      check('onPrimaryContainer on primaryContainer', c.onPrimaryContainer, c.primaryContainer, 4.5, ctx);
+      // Badges, pills and chips that sit on the plain surface inside a tinted card use the status inks.
+      for (const ink of ['onSuccessContainer', 'onWarningContainer', 'onInfoContainer', 'onDangerContainer', 'onSecondaryContainer', 'onPrimaryContainer'] as const)
+        check(`${ink} on surface`, c[ink], c.surface, 4.5, ctx);
+      // Matched pairs are solid fills with their own icon.
+      check('onInfo on info', c.onInfo, c.info, 4.5, ctx);
+      check('onWarning on warning', c.onWarning, c.warning, 4.5, ctx);
+      check('surface on text (fifth pair)', c.surface, c.text, 4.5, ctx);
+      // The lesson results ring and lesson header sit on the hero: its ink stays readable.
+      for (const stop of theme.hero.stops) check('hero ink on hero', theme.hero.on, stop, 4.5, ctx);
+    }
+});
+
+test('colourful screens: kids answer options and the Quick match pictures keep their ink and solid picks readable', () => {
+  for (const s of SCHEMES) {
+    const theme = buildTheme({ track: 'kids', scheme: s });
+    const ctx = `kids/${s}`;
+    for (const k of ['sky', 'berry', 'sun', 'teal'] as const) {
+      const cc = candyPalette[k][s];
+      check(`${k} onFill on fill (picked option)`, cc.onFill, cc.fill, 4.5, ctx);
+      check(`${k} onContainer on container`, cc.onContainer, cc.container, 4.5, ctx);
+      check(`${k} edge on surface`, cc.edge, theme.colors.surface, 3, ctx);
+    }
+    // Conversation bubbles from the other speaker use the secondary tint.
+    check('text on secondaryContainer', theme.colors.text, theme.colors.secondaryContainer, 4.5, ctx);
+  }
+});

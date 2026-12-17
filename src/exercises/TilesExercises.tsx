@@ -10,7 +10,7 @@ import { useTts } from '@/speech/tts';
 import { useHaptics } from './feedback';
 import { bankTiles, hashString, makeTiles, placedLabels, placeTile, removeTile, type Tile } from './logic/tiles';
 import { copy } from './copy';
-import { Caption, Listen, PromptText, useTileEntering } from './parts';
+import { Caption, Listen, PromptText, optionTint, useTileEntering } from './parts';
 import { PictureById } from './pictures';
 import type { ExerciseViewProps, Variant } from './types';
 
@@ -27,11 +27,15 @@ interface BuilderProps {
   onChange: (labels: string[] | null) => void;
 }
 
-function TileChip({ label, onPress, variant, disabled, placed, letter }: { label: string; onPress: () => void; variant: Variant; disabled: boolean; placed?: boolean; letter?: boolean }) {
+/**
+ * A word or letter tile. In the bank it sits on a soft tint picked by its own position in the shuffled set (so it keeps
+ * its colour wherever it goes and colour never hints at the order); once placed it turns solid.
+ */
+function TileChip({ label, onPress, variant, disabled, placed, letter, index }: { label: string; onPress: () => void; variant: Variant; disabled: boolean; placed?: boolean; letter?: boolean; index: number }) {
   const theme = useTheme();
-  const { colors } = theme;
   const entering = useTileEntering();
   const kids = variant === 'kids';
+  const tint = optionTint(theme, index, kids);
   return (
     <Animated.View entering={entering}>
       <PressableScale
@@ -47,11 +51,13 @@ function TileChip({ label, onPress, variant, disabled, placed, letter }: { label
           justifyContent: 'center',
           borderRadius: theme.radius.md,
           borderWidth: 2,
-          borderColor: placed ? colors.primary : colors.borderStrong,
-          backgroundColor: placed ? colors.primaryContainer : colors.surface,
+          borderColor: placed ? (kids ? tint.edge : theme.colors.primaryPressed) : tint.bg,
+          borderBottomWidth: kids ? 5 : 3,
+          borderBottomColor: placed ? (kids ? tint.edge : theme.colors.primaryPressed) : tint.edge,
+          backgroundColor: placed ? tint.solid : tint.bg,
         }}
       >
-        <Text variant={kids ? 'h2' : 'title'} color={placed ? 'onPrimaryContainer' : 'text'}>
+        <Text variant={kids ? 'h2' : 'title'} color={placed ? tint.onSolid : 'text'}>
           {label}
         </Text>
       </PressableScale>
@@ -86,13 +92,14 @@ export function TileBuilder({ tiles, variant, locked, correct, need, slots, spea
           borderRadius: theme.radius.md,
           borderWidth: locked ? 2.5 : 1.5,
           borderColor: border,
-          backgroundColor: theme.colors.surfaceAlt,
+          // Teens and adults: the answer strip is a soft primary tint; placed tiles are solid on it.
+          backgroundColor: kids ? theme.colors.surfaceAlt : theme.colors.primaryContainer,
           alignItems: 'center',
           alignContent: 'flex-start',
         }}
       >
         {placed.length === 0 && !slots ? (
-          <Text variant="bodySm" color="textMuted" style={{ flex: 1 }}>
+          <Text variant="bodySm" color={kids ? 'textMuted' : 'onPrimaryContainer'} style={{ flex: 1 }}>
             {hint}
           </Text>
         ) : null}
@@ -101,6 +108,7 @@ export function TileBuilder({ tiles, variant, locked, correct, need, slots, spea
           return tile ? (
             <TileChip
               key={id}
+              index={tiles.indexOf(tile)}
               label={tile.label}
               placed
               letter={!!slots}
@@ -122,6 +130,7 @@ export function TileBuilder({ tiles, variant, locked, correct, need, slots, spea
         {bankTiles(tiles, placed).map((tile) => (
           <TileChip
             key={tile.id}
+            index={tiles.indexOf(tile)}
             label={tile.label}
             letter={!!slots}
             variant={variant}

@@ -38,8 +38,9 @@ export function TrackOptions({ current, onPick, testPrefix = 'track' }: { curren
               padding: theme.spacing.sm,
               borderRadius: theme.radius.lg,
               borderWidth: selected ? 2 : 1,
-              borderColor: selected ? lc.accent : colors.border,
-              backgroundColor: selected ? lc.container : colors.surface,
+              // Every track row wears its learner tint; the current one is outlined in its accent and says "Now".
+              borderColor: selected ? lc.accent : lc.container,
+              backgroundColor: lc.container,
             }}
           >
             <GradientPanel stops={hero.stops} bloom={false} style={{ width: 48, height: 48, borderRadius: 14 }}>
@@ -61,7 +62,7 @@ export function TrackOptions({ current, onPick, testPrefix = 'track' }: { curren
                 </Text>
               </View>
             ) : (
-              <Icon name="chevron" size={22} color={colors.textMuted} />
+              <Icon name="chevron" size={22} color={lc.accent} />
             )}
           </PressableScale>
         );

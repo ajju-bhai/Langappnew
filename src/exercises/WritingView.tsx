@@ -6,13 +6,15 @@ import type { EssayExercise, GuidedWritingExercise } from '@/core';
 import { Button, Card, Chip, Text } from '@/components';
 import { Icon } from '@/icons/Icon';
 import { useWritingDraft } from '@/state/hooks';
+import { useTheme } from '@/design/theme';
 import { copy, genreLabel } from './copy';
 import { Caption } from './parts';
 import type { ExerciseViewProps } from './types';
 
 /** guided_writing / essay inside a lesson: summary card plus a button that opens the writing studio. */
-export function WritingTaskView({ exercise, locked, onAnswer }: ExerciseViewProps<GuidedWritingExercise | EssayExercise>) {
+export function WritingTaskView({ exercise, variant, locked, onAnswer }: ExerciseViewProps<GuidedWritingExercise | EssayExercise>) {
   const router = useRouter();
+  const theme = useTheme();
   const rec = useWritingDraft(exercise.id);
   const draft = rec.draft ?? '';
   const words = countWords(draft);
@@ -36,13 +38,13 @@ export function WritingTaskView({ exercise, locked, onAnswer }: ExerciseViewProp
         <Chip variant="status" icon="pencil" label={copy.writing.range(exercise.minWords, exercise.maxWords)} />
         {essay ? <Chip variant="status" icon="list" label={copy.writing.paragraphs(exercise.paragraphs[0], exercise.paragraphs[1])} /> : null}
       </View>
-      <Card variant="filled" style={{ gap: 8 }}>
-        <Text variant="overline" color="textMuted">
+      <Card variant="filled" tint={variant === 'kids' ? undefined : 'writing'} style={{ gap: 8 }}>
+        <Text variant="overline" color={variant === 'kids' ? 'textMuted' : theme.skills.writing.fg}>
           {copy.writing.checklist}
         </Text>
         {exercise.checklist.map((c, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-            <Icon name="circle" size={18} color="textMuted" />
+            <Icon name="circle" size={18} color={variant === 'kids' ? 'textMuted' : theme.skills.writing.fg} />
             <Text variant="bodySm" style={{ flex: 1 }}>
               {c}
             </Text>
