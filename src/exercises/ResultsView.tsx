@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { AppBar, Banner, Button, Card, Chip, ProgressRing, Screen, Text } from '@/components';
-import { Icon } from '@/icons/Icon';
+import { Icon, type IconName } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { Confetti } from './Confetti';
 import { useHaptics } from './feedback';
@@ -33,6 +33,14 @@ export interface ResultsViewProps {
   /** Names of units that were marked as done. */
   unlocked?: string[];
   celebrate?: boolean;
+  /** Replaces the ring's percent and "3/4" (e.g. Quick match: matches, and the ring fill). */
+  score?: { ring: number; big: string; small: string; label: string };
+  /** Replaces the kids cheer line under the stars (e.g. "You matched 14!"). */
+  cheer?: string;
+  /** Extra status chips after XP and streak (e.g. best combo). */
+  chips?: Array<{ icon: IconName; label: string; tone: 'primary' | 'success' | 'warning' | 'info' }>;
+  /** Hide the "Mistakes to review" section (rounds without questions). */
+  showMistakes?: boolean;
   primary: ResultAction;
   secondary?: ResultAction;
 }
@@ -55,7 +63,7 @@ export function Sunburst({ size, color }: { size: number; color: string }) {
 }
 
 /** Accuracy ring, stars, XP and the mistakes to review. Shared by lessons and test-outs. */
-export function ResultsView({ title, accuracy, stars, xp, correct, total, mistakes, streak, sticker, banner, unlocked, celebrate = true, primary, secondary }: ResultsViewProps) {
+export function ResultsView({ title, accuracy, stars, xp, correct, total, mistakes, streak, sticker, banner, unlocked, celebrate = true, score, cheer, chips, showMistakes = true, primary, secondary }: ResultsViewProps) {
   const theme = useTheme();
   const kids = theme.isKids;
   const h = useHaptics();
@@ -84,10 +92,10 @@ export function ResultsView({ title, accuracy, stars, xp, correct, total, mistak
         <View style={{ alignItems: 'center', justifyContent: 'center', width: kids ? 260 : undefined, height: kids ? 220 : undefined }}>
           {kids && stars > 0 ? <Sunburst size={260} color={theme.colors.primaryContainer} /> : null}
           <View style={kids ? { backgroundColor: theme.colors.surface, borderRadius: 100, padding: 10 } : undefined}>
-            <ProgressRing value={accuracy} size={kids ? 160 : 144} tone={accuracy >= 0.7 ? 'success' : 'warning'} label={copy.results.accuracy(pct)}>
+            <ProgressRing value={score ? score.ring : accuracy} size={kids ? 160 : 144} tone={(score ? score.ring : accuracy) >= 0.7 ? 'success' : 'warning'} label={score ? score.label : copy.results.accuracy(pct)}>
               <View style={{ alignItems: 'center' }}>
-                <Text variant="statLg">{`${pct}%`}</Text>
-                <Text variant="caption" color="textMuted">{`${correct}/${total}`}</Text>
+                <Text variant="statLg">{score ? score.big : `${pct}%`}</Text>
+                <Text variant="caption" color="textMuted">{score ? score.small : `${correct}/${total}`}</Text>
               </View>
             </ProgressRing>
           </View>
@@ -102,10 +110,13 @@ export function ResultsView({ title, accuracy, stars, xp, correct, total, mistak
         <Animated.View entering={FadeInUp.delay(700)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: theme.spacing.sm }}>
           {xp !== undefined ? <Chip variant="status" tone="primary" icon="sparkles" label={copy.results.xp(xp)} /> : null}
           {streak && streak > 0 ? <Chip variant="status" tone="warning" icon="flame" label={`${streak}`} /> : null}
+          {(chips ?? []).map((c) => (
+            <Chip key={c.label} variant="status" tone={c.tone} icon={c.icon} label={c.label} />
+          ))}
         </Animated.View>
-        {kids ? (
+        {kids || cheer ? (
           <Text variant="h3" align="center">
-            {copy.results.cheer[Math.max(0, Math.min(3, stars))]}
+            {cheer ?? copy.results.cheer[Math.max(0, Math.min(3, stars))]}
           </Text>
         ) : null}
       </View>
@@ -137,6 +148,7 @@ export function ResultsView({ title, accuracy, stars, xp, correct, total, mistak
         </Card>
       ) : null}
 
+      {showMistakes ? (
       <View style={{ gap: theme.spacing.md }}>
         <Text variant="h3" accessibilityRole="header">
           {copy.results.mistakes}
@@ -163,6 +175,7 @@ export function ResultsView({ title, accuracy, stars, xp, correct, total, mistak
           ))
         )}
       </View>
+      ) : null}
     </Screen>
   );
 }

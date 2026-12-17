@@ -47,6 +47,10 @@ import type { QuestRow } from '@/core/play/quests';
 import { StreakCalendarBody } from '@/features/play/StreakCalendarSheet';
 import { QuestsView } from '@/features/play/QuestsCard';
 import { ChestButton, ChestRewardSheet } from '@/features/play/ChestButton';
+import { startSpeed, tapSpeed, type SpeedPair, type SpeedSide } from '@/core/play/speed';
+import { SpeedBoard } from '@/features/play/SpeedBoard';
+import { ToolGrid } from '@/features/play/PracticeTools';
+import { practiceTools } from '@/features/play/logic';
 
 /** Dev-only component gallery. Open /dev/gallery in a development build. Renders nothing in release builds. */
 export default function GalleryRoute() {
@@ -108,6 +112,42 @@ const SAMPLE_QUESTS: QuestRow[] = [
   { kind: 'spell', target: 5, value: 3, done: false },
   { kind: 'perfect', target: 1, value: 0, done: false },
 ];
+
+const SAMPLE_PAIRS: SpeedPair[] = [
+  { word: 'la pomme', match: 'apple', kind: 'text' },
+  { word: 'le fromage', match: 'cheese', kind: 'text' },
+  { word: "l'orange", match: 'orange (the fruit)', kind: 'text' },
+  { word: 'le pain', match: 'bread', kind: 'text' },
+  { word: 'la fraise', match: 'strawberry', kind: 'text' },
+  { word: 'le gâteau', match: 'cake, a sweet baked dessert', kind: 'text' },
+  { word: 'le lait', match: 'milk', kind: 'text' },
+  { word: 'le riz', match: 'rice', kind: 'text' },
+];
+const SAMPLE_PICTURES = ['apple', 'cheese', 'orange', 'bread', 'strawberry', 'cake', 'milk', 'rice'];
+
+/** Quick match board (one tile picked) and the Practice tools grid with a locked speed round. */
+function MatchBlock() {
+  const theme = useTheme();
+  const kids = theme.isKids;
+  const deck = React.useMemo<SpeedPair[]>(() => (kids ? SAMPLE_PAIRS.map((p, i) => ({ word: p.word, match: SAMPLE_PICTURES[i]!, kind: 'picture' as const })) : SAMPLE_PAIRS), [kids]);
+  const [game, setGame] = useState(() => startSpeed(deck, { boardSize: kids ? 4 : 5, durationMs: 60_000, seed: 3, now: 0 }));
+  React.useEffect(() => setGame(startSpeed(deck, { boardSize: kids ? 4 : 5, durationMs: 60_000, seed: 3, now: 0 })), [deck, kids]);
+  const tiles = practiceTools({ spelling: { due: 2, known: 18, total: 40 }, speed: { ready: false, need: 3, best: 0 }, words: { count: 26, weak: 4 }, mistakes: 7 });
+  return (
+    <>
+      {!kids ? (
+        <Block title="Practice tools">
+          <ToolGrid tiles={tiles} onPress={() => undefined} />
+        </Block>
+      ) : null}
+      <Block title={kids ? 'Quick match board' : 'Speed round board'}>
+        <View style={{ height: kids ? 380 : 360 }}>
+          <SpeedBoard state={game} onTap={(side: SpeedSide, slot: number) => setGame((g) => tapSpeed(g, side, slot, 1))} />
+        </View>
+      </Block>
+    </>
+  );
+}
 
 function PlayBlock() {
   const theme = useTheme();
@@ -315,6 +355,7 @@ function GalleryBody({ track, setTrack, scheme, setScheme, scale, setScale }: Bo
       </Block>
 
       <PlayBlock />
+      <MatchBlock />
 
       <Block title="Loading and empty">
         <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>

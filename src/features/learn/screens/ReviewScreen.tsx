@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { Grade } from '@/core';
 import { AppBar, AudioButton, Button, Card, EmptyState, PressableScale, ProgressBar, Screen, Text, useTheme } from '../components/ui';
 import { useCourseSrs, usePrefs } from '@/state/hooks';
 import { ListSkeleton } from '../components/Skeletons';
 import { copy } from '../copy';
+import { wordsCopy } from '@/features/play/copy';
 import { nextIntervalLabel } from '../logic/path';
 import { reviewCardView } from '../logic/practice';
 import { useLearn, useLearnNav } from '../useLearn';
@@ -25,21 +27,39 @@ export function ReviewScreen() {
   const nav = useLearnNav();
   const { prefs } = usePrefs();
   // This course's cards only, so other languages' words never show up here without a meaning.
-  const { cards, review, getDue } = useCourseSrs();
+  const { cards, review, getDue, weak } = useCourseSrs();
+  // ?set=weak practises the 10 weakest words of this course once each (from My words), due or not.
+  const weakSet = useLocalSearchParams<{ set?: string }>().set === 'weak';
+  const [weakIds] = useState<string[]>(() => (weakSet ? weak(10).map((c) => c.id) : []));
   const [flipped, setFlipped] = useState(false);
   const [reviewed, setReviewed] = useState(0);
-  const [startTotal] = useState(() => getDue(Date.now()).length);
+  const [startTotal] = useState(() => (weakSet ? weakIds.length : getDue(Date.now()).length));
 
   const now = Date.now();
-  const due = getDue(now);
+  const due = weakSet ? weakIds.slice(reviewed).map((id) => cards.find((c) => c.id === id)).filter((c): c is (typeof cards)[number] => !!c) : getDue(now);
   const card = due[0];
   const view = useMemo(() => (card ? reviewCardView(info?.course, card.id) : undefined), [card, info]);
-  const bar = <AppBar title={copy.review.title} subtitle={card ? copy.review.due.replace('{n}', String(due.length)) : undefined} onBack={nav.back} />;
+  const bar = <AppBar title={weakSet ? wordsCopy.weakTitle : copy.review.title} subtitle={card ? copy.review.due.replace('{n}', String(due.length)) : undefined} onBack={nav.back} />;
 
   if (loading) {
     return (
       <Screen appBar={bar}>
         <ListSkeleton rows={2} height={200} />
+      </Screen>
+    );
+  }
+
+  if (weakSet && (!card || !view)) {
+    const none = weakIds.length === 0;
+    return (
+      <Screen appBar={bar}>
+        <EmptyState
+          icon={none ? 'cards' : 'trophy'}
+          title={none ? wordsCopy.weakEmptyTitle : copy.review.caughtTitle}
+          message={none ? wordsCopy.weakEmptyBody : wordsCopy.weakDone(reviewed)}
+          actionLabel={wordsCopy.toWords}
+          onAction={nav.back}
+        />
       </Screen>
     );
   }

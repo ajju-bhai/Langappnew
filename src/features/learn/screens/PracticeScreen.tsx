@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { AppBar, Banner, Button, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, LessonRow, Screen, Tabs, Text, useTheme } from '../components/ui';
-import { useCourseSrs, usePrefs, useSpelling, useTesterMode } from '@/state/hooks';
-import { useRouter } from 'expo-router';
+import { useCourseSrs, usePrefs, useTesterMode } from '@/state/hooks';
+import { PracticeTools } from '@/features/play/PracticeTools';
 import { t } from '@/i18n/ui.en';
 import { ListSkeleton } from '../components/Skeletons';
 import { Reveal } from '../components/Reveal';
@@ -48,8 +48,6 @@ export function PracticeScreen() {
   const { prefs } = usePrefs();
   const { unlockOptions } = useTesterMode();
   const { cards, getDue } = useCourseSrs();
-  const spelling = useSpelling();
-  const router = useRouter();
   const [tab, setTab] = useState<PracticeTab>('speak');
   const [expanded, setExpanded] = useState(false);
 
@@ -98,25 +96,9 @@ export function PracticeScreen() {
         </HeroSurface>
       </Reveal>
 
-      {spelling.words.length > 0 ? (
-        <Reveal index={1}>
-          <Card onPress={() => router.push('/spelling')} accessibilityLabel={`${copy.practice.spellingTitle}. ${copy.practice.spellingKnown(spelling.overview.known, spelling.overview.total)}`} testID="practice-spelling" style={{ gap: theme.spacing.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-              <IconBadge icon="pencil" tone="vocabulary" size={48} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="title">{copy.practice.spellingTitle}</Text>
-                <Text variant="caption" color="textMuted">
-                  {spelling.overview.due > 0 ? copy.practice.spellingDue(spelling.overview.due) : copy.practice.spellingKnown(spelling.overview.known, spelling.overview.total)}
-                </Text>
-              </View>
-              <Icon name="chevron" size={22} color="textSubtle" />
-            </View>
-            <Text variant="bodySm" color="textMuted">
-              {copy.practice.spellingBody}
-            </Text>
-          </Card>
-        </Reveal>
-      ) : null}
+      <Reveal index={1}>
+        <PracticeTools />
+      </Reveal>
 
       <Tabs
         items={[

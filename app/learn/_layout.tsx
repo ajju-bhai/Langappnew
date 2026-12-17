@@ -15,6 +15,7 @@ export default function LearnLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="unit/[unitId]" />
       <Stack.Screen name="review" />
+      <Stack.Screen name="words" />
       <Stack.Screen name="settings" />
     </Stack>
   );

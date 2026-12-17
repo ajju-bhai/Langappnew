@@ -180,3 +180,150 @@ export const playCopy = { pro, kids } as const;
 export function playCopyFor(isKids: boolean): PlayCopy {
   return isKids ? kids : pro;
 }
+
+/** Quick match (kids) and Speed round (teens and adults). */
+export interface MatchCopy {
+  title: string;
+  intro: string;
+  start: string;
+  wordTile: string;
+  matchTile: string;
+  selected: string;
+  secondsLeft: (n: number) => string;
+  timeLeftLabel: (n: number) => string;
+  hurry: string;
+  matched: (n: number) => string;
+  combo: (n: number) => string;
+  headline: (n: number) => string;
+  matchedSmall: string;
+  percentRight: (pct: number) => string;
+  newBest: string;
+  newBestBody: (n: number, prev: number) => string;
+  best: (n: number) => string;
+  bestCombo: (n: number) => string;
+  locked: (need: number) => string;
+  lockedTitle: string;
+  lockedBody: string;
+  toLessons: string;
+  again: string;
+  back: string;
+  stop: string;
+  howTo: string;
+  xpNote: string;
+}
+
+const matchPro: MatchCopy = {
+  title: 'Speed round',
+  intro: 'Match each word to its meaning before the 60 seconds run out. Matched pairs are replaced with new ones.',
+  start: 'Start',
+  wordTile: 'Word',
+  matchTile: 'Meaning',
+  selected: 'selected',
+  secondsLeft: (n) => `${n} s`,
+  timeLeftLabel: (n) => plural(n, '1 second left', '{n} seconds left'),
+  hurry: '10 seconds left',
+  matched: (n) => `${n} matched`,
+  combo: (n) => `Combo x${n}`,
+  headline: (n) => plural(n, 'You matched 1 pair.', 'You matched {n} pairs.'),
+  matchedSmall: 'matched',
+  percentRight: (pct) => `${pct}% right`,
+  newBest: 'New best!',
+  newBestBody: (n, prev) => (prev > 0 ? `${n} matches beats your best of ${prev}.` : `${n} matches is your first best. Try to beat it.`),
+  best: (n) => `Best: ${n}`,
+  bestCombo: (n) => `Best combo x${n}`,
+  locked: (need) => plural(need, 'Learn 1 more word to unlock', 'Learn {n} more words to unlock'),
+  lockedTitle: 'Speed round is locked',
+  lockedBody: 'Speed rounds use words you have met in lessons. Finish a few more lessons to open it.',
+  toLessons: 'Go to the course',
+  again: 'Play again',
+  back: 'Back to practice',
+  stop: 'Stop',
+  howTo: 'Tap a word, then tap its meaning.',
+  xpNote: 'One XP per match, up to 20 a round and 60 a day.',
+};
+
+const matchKids: MatchCopy = {
+  title: 'Quick match',
+  intro: 'Find the picture for each word. Tap a word to hear it!',
+  start: "Let's go!",
+  wordTile: 'Word',
+  matchTile: 'Picture',
+  selected: 'picked',
+  secondsLeft: (n) => `${n}`,
+  timeLeftLabel: (n) => plural(n, '1 second left', '{n} seconds left'),
+  hurry: 'Nearly done!',
+  matched: (n) => `${n}`,
+  combo: (n) => `x${n}`,
+  headline: (n) => (n === 0 ? 'Good try!' : plural(n, 'You matched 1!', 'You matched {n}!')),
+  matchedSmall: 'matched',
+  percentRight: (pct) => `${pct}%`,
+  newBest: 'New best!',
+  newBestBody: (n) => `${n} is your best ever. Hooray!`,
+  best: (n) => `Best: ${n}`,
+  bestCombo: (n) => `Best run: ${n}`,
+  locked: (need) => plural(need, 'Learn 1 more word to unlock', 'Learn {n} more words to unlock'),
+  lockedTitle: 'Quick match is nearly ready!',
+  lockedBody: 'Play more lessons to meet new words. Then you can match them here.',
+  toLessons: 'Back to the map',
+  again: 'Play again!',
+  back: 'Back to the map',
+  stop: 'Stop',
+  howTo: 'Tap a word, then its picture.',
+  xpNote: '',
+};
+
+export const matchCopy = { pro: matchPro, kids: matchKids } as const;
+
+export function matchCopyFor(isKids: boolean): MatchCopy {
+  return isKids ? matchKids : matchPro;
+}
+
+/** Practice tools grid (teens and adults only). */
+export const toolsCopy = {
+  heading: 'Practice tools',
+  spelling: 'Spelling',
+  spellingDue: (n: number) => plural(n, '1 word to redo', '{n} words to redo'),
+  spellingKnown: (k: number, n: number) => `${k} of ${n} known`,
+  speed: 'Speed round',
+  speedNew: 'Match words in 60 seconds',
+  speedBest: (n: number) => `Best: ${n} matches`,
+  words: 'My words',
+  wordsCount: (n: number) => plural(n, '1 word', '{n} words'),
+  wordsWeak: (n: number) => plural(n, '1 weak word', '{n} weak words'),
+  mistakes: 'Fix mistakes',
+  mistakesCount: (n: number) => plural(n, '1 mistake to fix', '{n} mistakes to fix'),
+  mistakesNone: 'Nothing to fix',
+};
+
+/** My words, weak-word review and Fix mistakes (teens and adults only). */
+export const wordsCopy = {
+  title: 'My words',
+  subtitle: (n: number) => plural(n, '1 word in this course', '{n} words in this course'),
+  search: 'Search words',
+  filterLabel: 'Show',
+  all: 'All',
+  weak: 'Weak',
+  known: 'Known',
+  counts: (weak: number, known: number) => `${weak} weak · ${known} known`,
+  strength: { new: 'New', learning: 'Learning', strong: 'Strong', known: 'Known' },
+  play: (w: string) => `Play ${w}`,
+  practiseWeak: 'Practise weak words',
+  noWeak: 'No weak words right now',
+  emptyTitle: 'No words yet',
+  emptyBody: 'Words you meet in lessons show up here with how well you know them.',
+  noMatchTitle: 'Nothing matches',
+  noMatchBody: 'Try another word or switch the filter.',
+  noMeaning: 'No meaning saved',
+  weakTitle: 'Weak words',
+  weakEmptyTitle: 'No weak words',
+  weakEmptyBody: 'Words you find hard in review show up here. Keep it up.',
+  weakDone: (n: number) => plural(n, 'You practised 1 weak word.', 'You practised {n} weak words.'),
+  toWords: 'Back to my words',
+  mistakesTitle: 'Fix mistakes',
+  mistakesEmptyTitle: 'Nothing to fix',
+  mistakesEmptyBody: 'Questions you get wrong in lessons in this course come back here so you can try them again.',
+  fixed: (n: number) => (n === 0 ? 'Not fixed yet' : plural(n, 'You fixed 1 mistake', 'You fixed {n} mistakes')),
+  stillToFix: (n: number) => (n === 0 ? 'Your mistakes list is clear.' : plural(n, '1 is still on your list.', '{n} are still on your list.')),
+  backToPractice: 'Back to practice',
+  fixMore: 'Fix more',
+};

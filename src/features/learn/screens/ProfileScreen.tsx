@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
 import { useActivity, useContinue } from '@/state/hooks';
 import { useStreakCalendar } from '@/features/play/StreakCalendarSheet';
-import { playCopy } from '@/features/play/copy';
+import { playCopy, wordsCopy } from '@/features/play/copy';
+import { metWords } from '@/core';
+import { useRouter } from 'expo-router';
 import { t } from '@/i18n/ui.en';
 import { ActivityChart } from '../components/ActivityChart';
 import { ListSkeleton } from '../components/Skeletons';
@@ -21,6 +23,7 @@ export function ProfileScreen() {
   const theme = useTheme();
   const { loading, profile, info, progress, streakNow } = useLearn();
   const calendar = useStreakCalendar();
+  const router = useRouter();
   const nav = useLearnNav();
   const act = useActivity();
   const cont = useContinue();
@@ -28,6 +31,8 @@ export function ProfileScreen() {
 
   const course = info?.course;
   const bars = useMemo(() => activityBars(act.last7, metric, metric === 'minutes' ? 5 : 10), [act.last7, metric]);
+  // Words met in this language only (wordsKnown holds every language the learner studies).
+  const wordCount = useMemo(() => (info ? metWords(info.course, progress).length : 0), [info, progress]);
   const certs = useMemo(() => (course ? levelCertificates(course, progress) : []), [course, progress]);
   const level = cont?.level ?? course?.levels.find((l) => l.units.some((u) => u.lessons.some((x) => progress.completedLessons[x.id])));
   const lessonsDone = Object.keys(progress.completedLessons).length;
@@ -98,7 +103,7 @@ export function ProfileScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
           <StatTile label={copy.profile.streak} value={streakNow} unit={streakNow === 1 ? 'day' : 'days'} icon="flame" tone="streak" style={{ flexBasis: 140 }} onPress={calendar.open} accessibilityHint={playCopy.pro.calendarHint} testID="profile-streak" />
           <StatTile label={copy.profile.xp} value={progress.xp} unit="XP" icon="star" tone="warning" style={{ flexBasis: 140 }} />
-          <StatTile label={copy.profile.words} value={progress.wordsKnown.length} icon="vocabulary" tone="vocabulary" style={{ flexBasis: 140 }} />
+          <StatTile label={copy.profile.words} value={wordCount} icon="vocabulary" tone="vocabulary" style={{ flexBasis: 140 }} onPress={() => router.push('/learn/words')} accessibilityHint={wordsCopy.title} testID="profile-words" />
           <StatTile label={copy.profile.lessons} value={lessonsDone} icon="check-circle" tone="success" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.accuracy} value={lessonsDone === 0 ? '-' : `${accuracy}%`} icon="target" tone="info" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.minutes} value={act.week.minutes} unit="min" icon="clock" tone="secondary" style={{ flexBasis: 140 }} />

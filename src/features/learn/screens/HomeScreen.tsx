@@ -1,12 +1,13 @@
 import React from 'react';
 import { View } from 'react-native';
-import { AppBar, Button, Card, EmptyState, HeroPill, HeroSurface, Icon, IconBadge, IconButton, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
+import { AppBar, Button, Card, EmptyState, HeroPill, PressableScale, HeroSurface, Icon, IconBadge, IconButton, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
 import { useActivity, useContinue, useCourseSrs, useStreak, useTesterMode } from '@/state/hooks';
 import { useStreakCalendar } from '@/features/play/StreakCalendarSheet';
 import { QuestsCard } from '@/features/play/QuestsCard';
 import { TesterChip } from '@/features/tester/TesterChip';
 import { useRouter } from 'expo-router';
 import { metWords, unitCompletion } from '@/core';
+import { wordsCopy } from '@/features/play/copy';
 import { t } from '@/i18n/ui.en';
 import { GoalCard, StreakCard } from '../components/GoalCards';
 import { Reveal } from '../components/Reveal';
@@ -97,12 +98,22 @@ export function HomeScreen() {
                   {copy.home.statXp.replace('{n}', String(progress.xp))}
                 </Text>
               </HeroPill>
-              <HeroPill>
-                <Icon name="vocabulary" size={14} color={theme.hero.on} />
-                <Text variant="label" color={theme.hero.on}>
-                  {copy.home.statWords.replace('{n}', String(wordCount))}
-                </Text>
-              </HeroPill>
+              <PressableScale
+                onPress={() => router.push('/learn/words')}
+                accessibilityRole="button"
+                accessibilityLabel={copy.home.statWords.replace('{n}', String(wordCount))}
+                accessibilityHint={wordsCopy.title}
+                hitSlop={9}
+                testID="home-words"
+              >
+                <HeroPill>
+                  <Icon name="vocabulary" size={14} color={theme.hero.on} />
+                  <Text variant="label" color={theme.hero.on}>
+                    {copy.home.statWords.replace('{n}', String(wordCount))}
+                  </Text>
+                  <Icon name="chevron" size={14} color={theme.hero.onMuted} />
+                </HeroPill>
+              </PressableScale>
             </View>
             <Text variant="overline" color={theme.hero.onMuted}>
               {cont.lessonNumber === 1 && unitCompletion(cont.unit, progress, cont.level.id) === 0 ? copy.home.startOverline : copy.home.continueOverline}

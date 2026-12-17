@@ -106,3 +106,5 @@ export function chestPreview(reward: ChestReward, kids: boolean): string {
   const c = playCopyFor(kids);
   return `${reward.freeze ? c.holdsFreeze : c.holdsXp(reward.bonusXp)}${reward.stickerId ? c.holdsSticker : ''}`;
 }
+
+export * from './match';
