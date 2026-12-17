@@ -57,7 +57,7 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
   const reduce = useReducedMotion();
   const kids = theme.isKids;
   const { colors } = theme;
-  const candy = candyAt(side === 'left' ? slot : slot + 2, theme.scheme);
+  const candy = candyAt(slot, theme.scheme);
 
   let bg: string;
   let border: string;
@@ -73,6 +73,12 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
     border = colors.danger;
     edge = colors.danger;
     ink = colors.onDangerContainer;
+  } else if (kids && kind === 'picture') {
+    // Pictures share one calm look, so no colour pairs a picture with a word tile.
+    bg = selected ? colors.primaryContainer : colors.surface;
+    border = selected ? colors.primary : colors.borderStrong;
+    edge = border;
+    ink = selected ? colors.onPrimaryContainer : colors.text;
   } else if (kids) {
     bg = selected ? candy.fill : candy.container;
     border = candy.edge;
@@ -86,7 +92,7 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
   }
 
   const label = matchTileLabel(kind === 'picture' ? pictureLabel(text) : text, { side, selected, kids });
-  const pictureSize = kids ? 52 : 40;
+  const pictureSize = kids ? 60 : 40;
   return (
     <Wobble trigger={wobble}>
       <PressableScale
@@ -115,7 +121,7 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
         <Animated.View key={itemKey} entering={reduce || look !== 'idle' ? undefined : FadeIn.duration(220)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, alignSelf: 'stretch' }}>
           {look !== 'idle' ? <Icon name={look === 'match' ? 'check-circle' : 'close-circle'} size={kids ? 22 : 18} color={ink} /> : null}
           {kind === 'picture' ? (
-            <PictureById id={text} size={pictureSize} />
+            <PictureById id={text} size={pictureSize} style={{ backgroundColor: 'transparent' }} />
           ) : (
             <Text variant={kids ? 'title' : side === 'left' ? 'label' : 'bodySm'} color={ink} align="center" style={{ flexShrink: 1 }}>
               {text}
@@ -130,7 +136,8 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
 
 /**
  * The Quick match board: words on the left, meanings (teens/adults) or pictures (kids) on the right. Rows share the
- * height they are given (flex) and never drop below the touch target, so the board fits a 640dp phone without scrolling.
+ * height they are given (flex, up to a roomy cap so meanings can wrap to three lines) and never drop below the touch
+ * target, so the board fits a 640dp phone without scrolling and fills a taller one.
  */
 export function SpeedBoard({ state, onTap, flash, onSpeak }: SpeedBoardProps) {
   const theme = useTheme();
@@ -144,7 +151,7 @@ export function SpeedBoard({ state, onTap, flash, onSpeak }: SpeedBoardProps) {
   };
 
   return (
-    <View style={{ flex: 1, gap, maxHeight: rows * (theme.minTarget + 40) }} testID="match-board">
+    <View style={{ flex: 1, gap, maxHeight: rows * (theme.minTarget + 96) }} testID="match-board">
       {Array.from({ length: rows }, (_, slot) => (
         <View key={slot} style={{ flex: 1, flexDirection: 'row', gap }}>
           {(['left', 'right'] as const).map((side) => {

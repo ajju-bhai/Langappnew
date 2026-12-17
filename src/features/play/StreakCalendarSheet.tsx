@@ -10,15 +10,22 @@ import { CandyBubble } from '@/features/kids/parts';
 import { playCopyFor, WEEKDAY_SHORT } from './copy';
 import { CALENDAR_GAP, CALENDAR_MONTHS_BACK, calendarCellLabel, calendarCellSize, monthTitle, practisedInMonth } from './logic';
 
+/** The ring that marks today: thicker than a played day's outline and in another colour (kids: candy berry). */
+function useTodayRing() {
+  const theme = useTheme();
+  return theme.isKids ? { borderWidth: 4, borderColor: theme.candy.berry.edge } : { borderWidth: 3, borderColor: theme.colors.primary };
+}
+
 /** Colours of one day cell, from theme roles only. Kids use candy sun (played) and sky (shield). */
 function useCellLook() {
   const theme = useTheme();
   const { colors } = theme;
   const sun = theme.candy.sun;
   const sky = theme.candy.sky;
+  const todayRing = useTodayRing();
   return useCallback(
     (cell: CalendarCell) => {
-      const ring = cell.isToday ? { borderWidth: 2, borderColor: colors.primary } : null;
+      const ring = cell.isToday ? todayRing : null;
       switch (cell.state) {
         case 'practised':
           return theme.isKids
@@ -36,7 +43,7 @@ function useCellLook() {
             iconColor: theme.isKids ? sky.onContainer : colors.onInfoContainer,
           };
         case 'today':
-          return { bg: colors.surface, border: { borderWidth: 2, borderColor: colors.primary }, ink: colors.text };
+          return { bg: colors.surface, border: todayRing, ink: colors.text, bold: true };
         case 'missed':
           return { bg: 'transparent', border: null, ink: colors.textMuted };
         case 'future':
@@ -45,7 +52,7 @@ function useCellLook() {
           return { bg: 'transparent', border: null };
       }
     },
-    [theme, colors, sun, sky],
+    [theme, colors, sun, sky, todayRing],
   );
 }
 
@@ -89,10 +96,12 @@ export function StreakCalendarBody({ status, weeks, year, month0, offset, onOffs
   const count = practisedInMonth(weeks);
   const title = monthTitle(year, month0);
   const sky = theme.candy.sky;
+  const todayRing = useTodayRing();
 
-  const shields = Array.from({ length: MAX_FREEZES }, (_, i) => i < status.freezes);
+  // With no shields held, one dim shield stands beside "No shields" (not a row of empty ones).
+  const shields = status.freezes > 0 ? Array.from({ length: MAX_FREEZES }, (_, i) => i < status.freezes) : [];
   return (
-    <View style={{ gap: theme.spacing.base }}>
+    <View style={{ gap: theme.spacing.base, paddingBottom: theme.spacing.md }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexGrow: 1, flexBasis: 150 }}>
           {kids ? (
@@ -110,6 +119,7 @@ export function StreakCalendarBody({ status, weeks, year, month0, offset, onOffs
           </View>
         </View>
         <View accessible accessibilityLabel={c.freezeOf(status.freezes, MAX_FREEZES)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexShrink: 1 }}>
+          {shields.length === 0 ? <Icon name="shield" size={kids ? 24 : 20} color={colors.textSubtle} /> : null}
           {shields.map((on, i) =>
             kids ? (
               <CandyBubble key={i} candy={sky} size={40} dim={!on}>
@@ -171,7 +181,7 @@ export function StreakCalendarBody({ status, weeks, year, month0, offset, onOffs
                     {d.state === 'outside' ? null : 'icon' in l && l.icon ? (
                       <Icon name={l.icon} size={iconSize} color={l.iconColor} />
                     ) : (
-                      <Text variant="caption" color={'ink' in l ? l.ink : undefined} maxFontSizeMultiplier={1.3}>
+                      <Text variant="caption" color={'ink' in l ? l.ink : undefined} style={'bold' in l && l.bold ? { fontWeight: '800' } : undefined} maxFontSizeMultiplier={1.3}>
                         {d.date}
                       </Text>
                     )}
@@ -185,7 +195,7 @@ export function StreakCalendarBody({ status, weeks, year, month0, offset, onOffs
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.base, rowGap: theme.spacing.xs }}>
           <LegendItem {...look({ day: 0, date: 1, state: 'practised', isToday: false })} label={c.legendPractised} />
           <LegendItem {...look({ day: 0, date: 1, state: 'frozen', isToday: false })} label={c.legendFrozen} />
-          <LegendItem bg={colors.surface} border={{ borderWidth: 2, borderColor: colors.primary }} label={c.legendToday} />
+          <LegendItem bg={colors.surface} border={{ ...todayRing, borderWidth: Math.min(3, todayRing.borderWidth) }} label={c.legendToday} />
         </View>
       </View>
 

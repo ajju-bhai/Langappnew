@@ -320,6 +320,7 @@ export const wordsCopy = {
   weakDone: (n: number) => plural(n, 'You practised 1 weak word.', 'You practised {n} weak words.'),
   toWords: 'Back to my words',
   mistakesTitle: 'Fix mistakes',
+  toFix: (n: number) => `${n} to fix`,
   mistakesEmptyTitle: 'Nothing to fix',
   mistakesEmptyBody: 'Questions you get wrong in lessons in this course come back here so you can try them again.',
   fixed: (n: number) => (n === 0 ? 'Not fixed yet' : plural(n, 'You fixed 1 mistake', 'You fixed {n} mistakes')),

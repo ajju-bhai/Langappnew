@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  getCourse, courseWordList, emptyProgress, speedDeck, speedReadiness, speedConfig, shortMeaning, startSpeed, tapSpeed, tickSpeed, speedXp, speedRemainingMs,
+  getCourse, courseWordList, emptyProgress, speedDeck, speedReadiness, speedConfig, shortMeaning, isGenericMeaning, isAbstractPicture, SPEED_MEANING_MAX, startSpeed, tapSpeed, tickSpeed, speedXp, speedRemainingMs,
   SPEED_MIN_PAIRS, getPicture, type SpeedPair, type SpeedState,
 } from '../src/core';
 
@@ -13,7 +13,8 @@ const knowAll = (c = fr) => ({ ...emptyProgress(), wordsKnown: courseWordList(c)
 test('deck from the French course: short meanings, no duplicate match text, shuffled by seed', () => {
   const deck = speedDeck(fr, knowAll(), 'adult', 7);
   assert.ok(deck.length >= SPEED_MIN_PAIRS);
-  assert.ok(deck.every((p) => p.kind === 'text' && p.match.length <= 32 && p.match.length > 0));
+  assert.ok(deck.every((p) => p.kind === 'text' && p.match.length <= SPEED_MEANING_MAX && p.match.length > 0));
+  assert.ok(deck.every((p) => !p.match.endsWith('.') && !p.match.endsWith('…')), 'no trailing stop, no ellipsis');
   assert.equal(new Set(deck.map((p) => p.match.toLowerCase())).size, deck.length);
   assert.equal(new Set(deck.map((p) => p.word.toLowerCase())).size, deck.length);
   assert.deepEqual(speedDeck(fr, knowAll(), 'adult', 7), deck);
@@ -37,14 +38,56 @@ test('fewer than 8 met words: empty deck and how many more are needed', () => {
   assert.equal(speedReadiness(fr, knowAll(), 'adult').need, 0);
 });
 
-test('shortMeaning keeps the first sense and cuts long text on a word boundary', () => {
+test('shortMeaning keeps a whole first sense, drops trailing stops, and never cuts mid-thought', () => {
   assert.equal(shortMeaning('hello; hi (informal)'), 'hello');
-  assert.equal(shortMeaning('to go, to leave, to depart from a place'), 'to go', 'a long list keeps its first item');
+  assert.equal(shortMeaning('Saturday and Sunday.'), 'Saturday and Sunday');
+  assert.equal(shortMeaning('Most of the time; in most cases.'), 'Most of the time');
   assert.equal(shortMeaning('to go, to leave'), 'to go, to leave', 'short text is kept whole');
-  const long = shortMeaning('a very long explanation of a word that goes on and on without a break', 32);
-  assert.ok(long.length <= 32);
-  assert.ok(long.endsWith('…'));
+  assert.equal(shortMeaning('to go, to leave, to depart from a place, to set off on a long trip', 32), 'to go', 'a long list keeps its first item');
+  assert.equal(shortMeaning('The short form of cannot: not able to or not allowed to.'), 'The short form of cannot');
+  assert.equal(shortMeaning('A greeting used from waking up until about noon.'), undefined, 'too long and no clause: skipped');
+  assert.equal(shortMeaning('a very long explanation of a word that goes on and on without a break', 32), undefined);
   assert.equal(shortMeaning('cat'), 'cat');
+  assert.equal(shortMeaning('   '), undefined);
+});
+
+test('generic meanings and abstract pictures are spotted', () => {
+  assert.equal(isGenericMeaning('Used in questions and negatives'), true);
+  assert.equal(isGenericMeaning('Used to say that one thing exists'), true);
+  assert.equal(isGenericMeaning('A word used to make a request polite'), true);
+  assert.equal(isGenericMeaning('A word that makes a request polite'), false);
+  assert.equal(isGenericMeaning('Most of the time'), false);
+  assert.equal(isAbstractPicture('num1'), true);
+  assert.equal(isAbstractPicture('red'), true);
+  assert.equal(isAbstractPicture('lion'), false);
+  assert.equal(isAbstractPicture('orange'), false, 'orange is the fruit picture');
+});
+
+test('decks prefer clear meanings and pictures of things when there are enough', () => {
+  const en = getCourse('en-adult')!;
+  const deck = speedDeck(en, knowAll(en), 'adult', 3);
+  assert.ok(deck.length >= SPEED_MIN_PAIRS);
+  assert.ok(deck.every((p) => !isGenericMeaning(p.match)), deck.filter((p) => isGenericMeaning(p.match)).map((p) => p.match).join(' | '));
+  const hi = getCourse('hi-kids')!;
+  const kd = speedDeck(hi, knowAll(hi), 'kids', 3);
+  assert.ok(kd.length >= SPEED_MIN_PAIRS);
+  assert.ok(kd.every((p) => !isAbstractPicture(p.match)));
+});
+
+test('vague entries only top a short deck up to the minimum', () => {
+  const en = getCourse('en-adult')!;
+  const all = courseWordList(en);
+  // The first few words: mostly clear meanings plus "Used to..." ones; the deck still opens with 8 pairs.
+  for (let n = 8; n <= 30; n++) {
+    const p = { ...emptyProgress(), wordsKnown: all.slice(0, n) };
+    const r = speedReadiness(en, p, 'adult');
+    const deck = speedDeck(en, p, 'adult', 1);
+    if (r.ready) {
+      assert.ok(deck.length >= SPEED_MIN_PAIRS);
+      const clear = deck.filter((x) => !isGenericMeaning(x.match)).length;
+      if (clear < SPEED_MIN_PAIRS) assert.equal(deck.length, SPEED_MIN_PAIRS, `n=${n}`);
+    } else assert.deepEqual(deck, []);
+  }
 });
 
 const mini: SpeedPair[] = Array.from({ length: 8 }, (_, i) => ({ word: `w${i}`, match: `m${i}`, kind: 'text' }));

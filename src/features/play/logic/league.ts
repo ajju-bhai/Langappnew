@@ -41,6 +41,15 @@ export function lastWeekLine(winners: readonly Pick<LeagueRow, 'name'>[], kids: 
   return anyoneLastWeek ? c.lastWeekNobody : undefined;
 }
 
+/**
+ * Joins short sentences into one line: "You are 2nd! Last week: Ajay won" (no "!." or ".." doubling). Parts that are
+ * empty are skipped; a part that already ends in . ! or ? keeps its own mark.
+ */
+export function leagueFootLine(parts: readonly (string | undefined)[]): string {
+  const xs = parts.map((p) => (p ?? '').trim()).filter((p) => p.length > 0);
+  return xs.map((p, i) => (i < xs.length - 1 && !/[.!?]$/.test(p) ? `${p}.` : p)).join(' ');
+}
+
 /** A row as the screen reader reads it: "1st, Mia, you, Adult, 240 XP, 4 days active, trophy". */
 export function leagueRowLabel(row: LeagueRow, kids: boolean, trackName: string): string {
   const c = leagueCopyFor(kids);

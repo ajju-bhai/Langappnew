@@ -44,6 +44,12 @@ export function SegmentedControl<T extends string = string>({ options, value, on
   const indicator = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const h = theme.minTarget;
+  // Light: a white pill on the grey track. Dark: surfaceRaised is darker than the track, so the pill takes the
+  // primary container with a primary outline (and its ink) to stand out clearly.
+  const dark = theme.scheme === 'dark';
+  const pill = dark
+    ? { backgroundColor: theme.colors.primaryContainer, borderWidth: 1, borderColor: theme.colors.primary }
+    : { backgroundColor: theme.colors.surfaceRaised, ...theme.elevation.e1 };
 
   return (
     <View
@@ -55,7 +61,7 @@ export function SegmentedControl<T extends string = string>({ options, value, on
       {width > 0 ? (
         <Animated.View
           pointerEvents="none"
-          style={[{ position: 'absolute', top: PAD, left: PAD, width: segW, height: h, borderRadius: theme.radius.md, backgroundColor: theme.colors.surfaceRaised, ...theme.elevation.e1 }, indicator]}
+          style={[{ position: 'absolute', top: PAD, left: PAD, width: segW, height: h, borderRadius: theme.radius.md, ...pill }, indicator]}
         />
       ) : null}
       {options.map((o) => {
@@ -70,7 +76,7 @@ export function SegmentedControl<T extends string = string>({ options, value, on
             scaleTo={0.98}
             style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
           >
-            <Text variant="label" color={selected ? 'text' : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
+            <Text variant="label" color={selected ? (dark ? 'onPrimaryContainer' : 'text') : 'textMuted'} align="center" numberOfLines={1} style={{ fontFamily: selected ? theme.fonts.bodyBold : theme.fonts.bodyMedium }}>
               {o.label}
             </Text>
           </PressableScale>

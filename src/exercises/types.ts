@@ -49,4 +49,8 @@ export interface LessonPlayerProps {
   allowDontKnow?: boolean;
   /** Extra exercise types to leave out. */
   exclude?: readonly ExerciseType[];
+  /** Optional heading under the progress bar (e.g. "Fix mistakes"), for practice rounds that are not a lesson. */
+  title?: string;
+  /** Short status beside the heading (e.g. "6 to fix"). */
+  subtitle?: string;
 }

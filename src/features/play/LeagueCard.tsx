@@ -11,7 +11,7 @@ import { CandyBubble } from '@/features/kids/parts';
 import { TRACK_TINT } from '@/features/profiles/parts';
 import { avatarEmoji, trackLabel } from '@/features/profiles/logic/learners';
 import { leagueCopyFor } from './copy';
-import { lastWeekLine, leagueCardMode, leagueCardRows, leagueRowLabel } from './logic';
+import { lastWeekLine, leagueCardMode, leagueCardRows, leagueFootLine, leagueRowLabel } from './logic';
 import { PlaceBadge, YouPill, useAddFamilyMember } from './LeagueScreen';
 
 /** One compact row on the card: place, face, name (up to two lines) and XP. */
@@ -37,7 +37,7 @@ function MiniRow({ row, index }: { row: LeagueRow; index: number }) {
         <Text variant="label" color={ink} numberOfLines={2}>
           {row.name}
         </Text>
-        {row.isActive ? <YouPill /> : null}
+        {row.isActive ? <YouPill candy={kids ? candy : undefined} /> : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text variant="statSm" color={ink}>
@@ -130,7 +130,7 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
   const { top, me } = leagueCardRows(board);
   const mine = board.rows.find((r) => r.isActive);
   const lastWeek = lastWeekLine(lastWeekWinners, kids);
-  const footLine = [mine ? c.yourRank(mine.rank, board.rows.length) : undefined, lastWeek].filter(Boolean).join('. ');
+  const footLine = leagueFootLine([mine ? c.yourRank(mine.rank, board.rows.length) : undefined, lastWeek]);
   const rows = (
     <View style={{ gap: theme.spacing.sm }}>
       {top.map((r, i) => (

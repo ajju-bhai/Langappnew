@@ -12,7 +12,7 @@ import {
   startSession,
   type Answer,
 } from '@/core';
-import { AudioButton, Button, Dialog, FeedbackSheet, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { AudioButton, Button, Chip, Dialog, FeedbackSheet, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
 import { useCourse, useGradeContext, useParental, usePrefs } from '@/state/hooks';
@@ -28,7 +28,7 @@ import type { LessonPlayerProps } from './types';
 const NO_SPEAK_ANSWER = new Set(['guided_writing', 'essay', 'conversation_scenario', 'letter_trace', 'grammar_note']);
 
 /** Shared lesson / quiz player: top progress + close, one exercise at a time, sticky Check / Continue, feedback sheet. */
-export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClose, allowDontKnow, exclude }: LessonPlayerProps) {
+export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClose, allowDontKnow, exclude, title, subtitle }: LessonPlayerProps) {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -148,14 +148,24 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
         padded={false}
         edges={['top', 'left', 'right']}
         appBar={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs }}>
-            <IconButton icon="close" label={copy.closeLesson} onPress={() => setConfirm(true)} />
-            <ProgressBar value={sessionProgress(s)} height={kids ? 20 : 10} label="Lesson progress" style={{ flex: 1 }} />
-            {kids ? null : (
-              <Text variant="caption" color="textMuted" style={{ minWidth: 40, textAlign: 'right' }}>
-                {`${active.index + 1}/${active.exercises.length}`}
-              </Text>
-            )}
+          <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs }}>
+              <IconButton icon="close" label={copy.closeLesson} onPress={() => setConfirm(true)} />
+              <ProgressBar value={sessionProgress(s)} height={kids ? 20 : 10} label="Lesson progress" style={{ flex: 1 }} />
+              {kids ? null : (
+                <Text variant="caption" color="textMuted" style={{ minWidth: 40, textAlign: 'right' }}>
+                  {`${active.index + 1}/${active.exercises.length}`}
+                </Text>
+              )}
+            </View>
+            {title ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing.sm, rowGap: theme.spacing.xxs, paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
+                <Text variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
+                  {title}
+                </Text>
+                {subtitle ? <Chip variant="status" tone="warning" icon="repeat" label={subtitle} /> : null}
+              </View>
+            ) : null}
           </View>
         }
       >

@@ -29,25 +29,49 @@ export interface SpeedPair {
   kind: 'text' | 'picture';
 }
 
-/** A meaning cut to its first sense and at most `max` characters (on a word boundary, with an ellipsis). */
-export function shortMeaning(meaning: string, max = 32): string {
-  let s = meaning.trim();
-  const first = s.split(/[;(]/)[0]!.trim();
-  if (first) s = first;
-  if (s.length > max) {
-    const comma = s.split(',')[0]!.trim();
-    if (comma && comma.length <= max) s = comma;
+/** Longest meaning shown on a Speed round tile: about three wrapped lines on a small phone. */
+export const SPEED_MEANING_MAX = 44;
+
+const stripStops = (s: string): string => s.replace(/\s*\.+$/, '').trim();
+
+/**
+ * A meaning short enough for a tile, never cut mid-thought: the first sense (before ";" or "("), else the part before
+ * ":" or the first comma item when that is short enough. Trailing full stops are dropped. Undefined when no whole
+ * clause fits in `max` characters (the entry is then left out of the deck).
+ */
+export function shortMeaning(meaning: string, max = SPEED_MEANING_MAX): string | undefined {
+  const whole = meaning.trim();
+  const first = stripStops(whole.split(/[;(]/)[0]!.trim()) || stripStops(whole);
+  if (!first) return undefined;
+  if (first.length <= max) return first;
+  for (const sep of [':', ',']) {
+    const head = stripStops(first.split(sep)[0]!.trim());
+    if (head && head.length <= max && head.split(/\s+/).length >= 2) return head;
   }
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max - 1);
-  const space = cut.lastIndexOf(' ');
-  return `${(space > max / 2 ? cut.slice(0, space) : cut).trim()}…`;
+  return undefined;
+}
+
+/** Meanings that open with vague phrasing ("Used to say...", "A word used...") say little on a small tile. */
+const GENERIC_MEANING = /^(used\b|an? (word|phrase|way) used\b|words used\b)/i;
+
+/** Does a short meaning open with generic phrasing? Such pairs only fill a deck that is short of clear ones. */
+export function isGenericMeaning(text: string): boolean {
+  return GENERIC_MEANING.test(text.trim());
+}
+
+/** Colour pictures are paint blobs or plain discs: hard to tell apart at tile size. */
+const COLOUR_PICTURES = new Set(['red', 'blue', 'green', 'yellow', 'black', 'white', 'purple', 'pink', 'brown', 'grey']);
+
+/** Number dots and colour swatches are abstract; Quick match prefers pictures of things (animals, food, toys...). */
+export function isAbstractPicture(id: string): boolean {
+  return /^num\d+$/.test(id) || COLOUR_PICTURES.has(id);
 }
 
 const lower = (s: string): string => s.trim().toLowerCase();
 
 function deckPairs(course: Course, progress: Pick<Progress, 'wordsKnown'>, track: AgeTrack): SpeedPair[] {
-  const pairs: SpeedPair[] = [];
+  const clear: SpeedPair[] = [];
+  const vague: SpeedPair[] = [];
   const seenMatch = new Set<string>();
   const seenWord = new Set<string>();
   for (const g of metEntries(course, progress)) {
@@ -55,14 +79,18 @@ function deckPairs(course: Course, progress: Pick<Progress, 'wordsKnown'>, track
     if (!match || lower(match) === lower(g.word) || seenMatch.has(lower(match)) || seenWord.has(lower(g.word))) continue;
     seenMatch.add(lower(match));
     seenWord.add(lower(g.word));
-    pairs.push({ word: g.word, match, kind: track === 'kids' ? 'picture' : 'text' });
+    const pair: SpeedPair = { word: g.word, match, kind: track === 'kids' ? 'picture' : 'text' };
+    const unclear = track === 'kids' ? isAbstractPicture(match) : isGenericMeaning(match);
+    (unclear ? vague : clear).push(pair);
   }
-  return pairs;
+  // Clear meanings (and pictures of things) first; vague ones only top the deck up to the minimum.
+  return clear.length >= SPEED_MIN_PAIRS ? clear : [...clear, ...vague.slice(0, SPEED_MIN_PAIRS - clear.length)];
 }
 
 /**
  * Pairs for a round from words met in this course, shuffled by `seed`. Kids get only words with a picture; others get
- * a short meaning. No two pairs share the same match text or picture. Empty when fewer than SPEED_MIN_PAIRS.
+ * a short, whole meaning (clear ones preferred over "Used to..." ones). No two pairs share the same match text or
+ * picture. Empty when fewer than SPEED_MIN_PAIRS.
  */
 export function speedDeck(course: Course, progress: Pick<Progress, 'wordsKnown'>, track: AgeTrack, seed = 1): SpeedPair[] {
   const pairs = deckPairs(course, progress, track);

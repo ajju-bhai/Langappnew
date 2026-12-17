@@ -68,13 +68,17 @@ export function TrackPill({ track }: { track: LeagueRow['track'] }) {
   );
 }
 
-/** "You" marker on the active learner's row. */
-export function YouPill() {
+/**
+ * "You" marker on the active learner's row. It hugs its text (never stretches across the row). Kids pass the row's
+ * candy family so the pill matches the tile (fill + onFill, a contrast-tested pair); teens and adults use primary.
+ */
+export function YouPill({ candy }: { candy?: CandyColor }) {
   const theme = useTheme();
   const c = leagueCopyFor(theme.isKids);
+  const bg = candy ? candy.fill : theme.colors.primaryContainer;
   return (
-    <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: theme.colors.primaryContainer }}>
-      <Text variant="caption" color="onPrimaryContainer" style={{ fontWeight: '700' }}>
+    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: bg }}>
+      <Text variant="caption" color={candy ? candy.onFill : 'onPrimaryContainer'} style={{ fontWeight: '700' }}>
         {c.you}
       </Text>
     </View>
@@ -105,7 +109,7 @@ function BoardRow({ row, index }: { row: LeagueRow; index: number }) {
             {row.name}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-            {row.isActive ? <YouPill /> : null}
+            {row.isActive ? <YouPill candy={candy} /> : null}
             <TrackPill track={row.track} />
           </View>
           <Text variant="caption" color={candy.onContainer} style={{ fontWeight: '700' }}>

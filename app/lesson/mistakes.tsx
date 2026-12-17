@@ -87,5 +87,5 @@ export default function MistakesRoute() {
     );
   }
 
-  return <LessonPlayer key={`${quiz.id}:${round}`} lesson={quiz} mode="lesson" onFinish={onFinish} onClose={leave} />;
+  return <LessonPlayer key={`${quiz.id}:${round}`} lesson={quiz} mode="lesson" onFinish={onFinish} onClose={leave} title={wordsCopy.mistakesTitle} subtitle={wordsCopy.toFix(quiz.exercises.length)} />;
 }

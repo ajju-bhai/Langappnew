@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { familyLeague, localDay, emptyProgress, type LeagueEntry, type Progress } from '../src/core';
 import { ICONS } from '../src/icons/names';
-import { lastWeekLine, leagueAward, leagueCardMode, leagueCardRows, leagueRowLabel } from '../src/features/play/logic';
+import { lastWeekLine, leagueAward, leagueCardMode, leagueCardRows, leagueFootLine, leagueRowLabel } from '../src/features/play/logic';
 import { leagueCopy } from '../src/features/play/copy';
 
 const WED = Date.UTC(2026, 5, 10, 12);
@@ -55,4 +55,12 @@ test('card mode: hidden when opted out, asks for a second learner, else the boar
   assert.equal(leagueCopy.pro.daysLeft(1), 'Last day');
   assert.equal(leagueCopy.kids.yourRank(12, 14), 'You are 12th!');
   assert.equal(leagueCopy.pro.yourRank(22, 30), 'You are 22nd of 30');
+});
+
+test('foot line joins sentences without doubled punctuation', () => {
+  assert.equal(leagueFootLine(['You are 2nd!', 'Last week: Ajay won']), 'You are 2nd! Last week: Ajay won');
+  assert.equal(leagueFootLine(['You are 1st of 3', 'Last week: Ajay won']), 'You are 1st of 3. Last week: Ajay won');
+  assert.equal(leagueFootLine([undefined, 'Last week: nobody played']), 'Last week: nobody played');
+  assert.equal(leagueFootLine(['Done.', '', 'Next']), 'Done. Next');
+  assert.equal(leagueFootLine([]), '');
 });
