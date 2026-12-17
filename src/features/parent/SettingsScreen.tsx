@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { AppBar, Button, Card, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text } from '@/components';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
-import { useActiveProfile, usePrefs, useProgress, useTesterMode } from '@/state/hooks';
+import { useActiveProfile, useFamilyLeague, usePrefs, useProgress, useTesterMode } from '@/state/hooks';
+import { leagueCopy } from '@/features/play/copy';
 import { TesterSwitch } from '@/features/tester/TesterSwitch';
 import { testerCopy } from '@/features/tester/copy';
 import { revokeParentAccess } from './parentSession';
@@ -27,6 +28,7 @@ export function SettingsScreen() {
   const { prefs, updatePrefs } = usePrefs();
   const { resetProgress } = useProgress();
   const { testerMode } = useTesterMode();
+  const league = useFamilyLeague();
   const [confirm, setConfirm] = useState(false);
   if (!allowed || !profile) return null;
 
@@ -105,6 +107,20 @@ export function SettingsScreen() {
               router.push('/onboarding');
             }}
             testID="parent-add-learner"
+          />
+        </Card>
+      </View>
+
+      <View style={{ gap: theme.spacing.sm }}>
+        <SectionHeader title={leagueCopy.kids.settingLabel} />
+        <Card padding="sm">
+          <SwitchRow
+            icon="trophy"
+            label={`${profile.name} joins the family cup`}
+            description={leagueCopy.kids.settingDesc(profile.name)}
+            value={league.takingPart}
+            onValueChange={league.setTakingPart}
+            testID="parent-family-cup"
           />
         </Card>
       </View>

@@ -99,6 +99,26 @@ Test-out: `buildTestOut({ kind:'unit'|'level', id }, course, seed)` -> plan; `te
 - Stickers: `STICKERS` still has the 11 original entries; `awardNextSticker(progress)` picks the next one.
 - `parentGate` (`engine/parentGate.ts`) is unchanged.
 
+## Practice and play (`@/core` play helpers, `@/state` hooks)
+Pure logic is in `src/core/play/` (exported from `@/core`); streak, quest and practice rules are in `engine/progress.ts`. All new persisted fields are optional; `STATE_VERSION` stays 2 and old states load unchanged.
+- **Data.** `Progress.freezes?` (0..`MAX_FREEZES` 2), `frozenDays?` (newest 120), `bestStreak?`, `quests?` (`{ day, items: [{ kind, target }], claimedAt? }`), `speedBest?` (per course id), `mistakes?` (`exerciseId -> missedAt`, newest 80). `ActivityDay` gains optional counters `perfect`, `reviews`, `reviewXp`, `spelled`, `rounds`, `roundXp`, `fixed`, `fixXp`, `bonusXp`. `Prefs.familyLeague?` (undefined = taking part).
+- **Streak.** `streakStatus(p, now, tz)` -> `{ days, practisedToday, freezes, usingFreezes, best }`; `streakMilestone(before, after)`; `STREAK_MILESTONES`; `streakCalendar(p, year, month0, now, tz)` -> Monday-first weeks of `CalendarCell` (`practised | frozen | pending_freeze | missed | today | future | outside`); `monthOf(now, tz, offset)`.
+- **Quests.** `generateQuests(profileId, day, ctx)` (deterministic per learner and day), `questBoard(progress, profileId, now, tz, ctx)` -> `{ day, rows, doneCount, chest }`, `chestState`, `chestReward(progress, track)` -> `{ freeze, bonusXp, stickerId? }`, `claimChest`. `QuestContext` = `{ track, dailyMinutes?, limitMinutes?, hasReviewCards, hasSpelling, canMatch, mistakeCount }`.
+- **League.** `LEAGUE_DAILY_CAP` 300, `weekStartDay(day)`, `leagueXp(progress, weekStart)`, `familyLeague(entries, now, tz, activeId, weekOffset?)` -> `{ weekStart, daysLeft, rows: LeagueRow[] }` (rank shared on ties, opted-out learners hidden), `leagueWinners(board)`, `weeksWon(profileId, entries, now, tz, maxWeeks?)`, `inLeague(profile)`.
+- **Quick match.** `speedConfig(track)`, `speedReadiness(course, progress, track)` -> `{ ready, have, need }` (8 met words), `speedDeck`, `startSpeed`, `tapSpeed`, `tickSpeed`, `speedRemainingMs`, `speedXp(matches, roundXpToday)`.
+- **Words and mistakes.** `courseCards(cards, course)`, `courseDueCards`, `metWords`, `metEntries`, `courseWords(course, progress, cards)` -> `WordRow[]`, `wordStrength`, `filterWords(rows, query, filter, lang)`, `weakCards(cards, course, n)`; `courseMistakes`, `courseMistakeCount`, `mistakesQuiz(course, progress, max, seed)`, `fixedIds(summary)`, `trimMistakes`.
+- **XP.** `lessonXpAwarded(summaryXp, prevRecord)` (3-star replays pay half), `practiceXpAllowed(progress, kind, xp, now, tz)` (daily ceilings), `recordPracticeResult`, `recordReviewTick`.
+- **Reducer actions.** `recordPractice { profileId, kind: 'speed' | 'mistakes', courseId, xp, minutes, matches?, fixedIds?, now, tzOffsetMinutes }` (outbox op `progress.practice`); `srsReview` takes optional `tzOffsetMinutes` and counts toward the day (reviews, review XP, minutes, the 5th review moves the streak); `ensureQuests { profileId, quests, day }` (no-op for the same day); `claimChest { profileId, track, now, tzOffsetMinutes }` (once a day; kids also get a sticker). `updatePrefs` with `{ familyLeague }` opts in or out. `mergeProgress` adds day counters, keeps the most freezes (max 2), joins frozen days, mistakes and best speed rounds.
+- **Selectors.** `courseDueCount(cards, course, now)`, `courseWordsCount(course, progress)`, `streakInfo(progress, now, tz)`.
+- **Hooks.**
+  - `useStreak()` -> `{ status, calendar(year, month0), month(offset) }`.
+  - `useDailyQuests()` -> `{ rows, doneCount, chest, reward, claim(), track }`; stores the day's quests from an effect the first time it is used each day.
+  - `useFamilyLeague(weekOffset = 0)` -> `{ board, lastWeekWinners, weeksWon, players, takingPart, setTakingPart(on) }`.
+  - `usePractice()` -> `{ save(kind, xp, minutes, { matches?, fixedIds? }) /* returns XP paid */, allowed(kind, xp), speedBest, roundXpToday, mistakeCount }`.
+  - `useCourseSrs()` -> `{ cards /* this course only */, allCards, getDue(now?), weak(n), review, addWords }`. Use it instead of `useSrs()` for badges, due counts and review.
+- **UI pieces** (`src/features/play/`): `StreakCalendarSheet` / `useStreakCalendar()` -> `{ open, ui }`, `QuestsCard` / `QuestsView`, `ChestButton`, `ChestRewardSheet`, `PracticeTools` / `ToolGrid`, `KidsGamesRow`, `MatchScreen`, `SpeedBoard`, `LeagueCard` / `LeagueCardView`, `LeagueScreen` / `LeagueBoardView`. Pure UI helpers are in `src/features/play/logic` (tested in `tests/playUi`, `tests/playTools`, `tests/leagueUi`).
+- **Routes.** `/league`, `/match` (inside `DailyLimitGuard`), `/learn/words`, `/learn/review?set=weak`, `/lesson/mistakes`. The lesson route passes `xp` (actually paid) and `prevStreak` to `/lesson/results`.
+
 ## UI copy (`@/i18n/ui.en`)
 `t(key, params?)` with keys grouped as `common.*`, `onboarding.*`, `kids.*`, `learn.*`, `testout.*`, `placement.*`, `writing.*`, `speaking.*`, `settings.*`, `parent.*`, `errors.*`. Add keys there instead of hard-coding strings. Placeholders look like `{n}`; unknown keys return the key.
 

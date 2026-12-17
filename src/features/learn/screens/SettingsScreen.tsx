@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { AppBar, Banner, Button, Card, Chip, Dialog, ListItem, Screen, SectionHeader, SegmentedControl, SwitchRow, Text, useTheme, useToast } from '../components/ui';
-import { useCourse, usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
+import { useCourse, useFamilyLeague, usePrefs, useProfiles, useProgress, useTesterMode } from '@/state/hooks';
+import { leagueCopy } from '@/features/play/copy';
 import { LanguageSwitch } from '@/features/profiles/LanguageSwitch';
 import { TrackSwitch } from '@/features/profiles/TrackSwitch';
 import { homeFor } from '@/features/profiles/logic/learners';
@@ -29,6 +30,7 @@ export function SettingsScreen() {
   const { prefs, updatePrefs } = usePrefs();
   const { updateProfile } = useProfiles();
   const { resetProgress } = useProgress();
+  const league = useFamilyLeague();
   const [confirmReset, setConfirmReset] = useState(false);
   const info = useCourse();
   const langName = languageName(info?.course.targetLang);
@@ -166,6 +168,20 @@ export function SettingsScreen() {
               <Banner tone="info" title={copy.settings.onDeviceNote} message={ON_DEVICE_NOTE} />
             </View>
           </>,
+        )}
+      </View>
+
+      <View>
+        <SectionHeader title={leagueCopy.pro.settingLabel} />
+        {section(
+          <SwitchRow
+            icon="trophy"
+            label={leagueCopy.pro.settingLabel}
+            description={leagueCopy.pro.settingDesc(profile.name)}
+            value={league.takingPart}
+            onValueChange={league.setTakingPart}
+            testID="settings-family-league"
+          />,
         )}
       </View>
 

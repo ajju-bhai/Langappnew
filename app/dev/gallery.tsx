@@ -51,6 +51,9 @@ import { startSpeed, tapSpeed, type SpeedPair, type SpeedSide } from '@/core/pla
 import { SpeedBoard } from '@/features/play/SpeedBoard';
 import { ToolGrid } from '@/features/play/PracticeTools';
 import { practiceTools } from '@/features/play/logic';
+import { familyLeague, leagueWinners, type LeagueEntry } from '@/core/play/league';
+import { LeagueBoardView } from '@/features/play/LeagueScreen';
+import { LeagueCardView } from '@/features/play/LeagueCard';
 
 /** Dev-only component gallery. Open /dev/gallery in a development build. Renders nothing in release builds. */
 export default function GalleryRoute() {
@@ -169,6 +172,49 @@ function PlayBlock() {
         <ChestButton state="ready" reward={{ freeze: false, bonusXp: 20 }} onOpen={() => setOpened(true)} />
         <ChestButton state="claimed" reward={{ freeze: false, bonusXp: 20 }} onOpen={() => undefined} />
         <ChestRewardSheet reward={opened ? { freeze: true, bonusXp: 0, ...(kids ? { stickerId: 'sticker-sun' } : {}) } : null} onClose={() => setOpened(false)} />
+      </Block>
+    </>
+  );
+}
+
+/** A family of four with a long name: this week, last week and one learner on their own. */
+function sampleLeague(): { entries: LeagueEntry[]; now: number } {
+  const now = Date.now();
+  const today = localDay(now, 0);
+  const days = (xps: number[]): Progress => {
+    const activity: Progress['activity'] = {};
+    xps.forEach((xp, i) => {
+      if (xp > 0) activity[String(today - i)] = { xp, lessons: 1, minutes: 6 };
+    });
+    return { ...emptyProgress(), activity };
+  };
+  const p = (id: string, name: string, track: Track, avatar: string, xps: number[]): LeagueEntry => ({ profile: { id, name, track, avatar }, progress: days(xps) });
+  return {
+    now,
+    entries: [
+      p('g-1', 'Ajaai', 'adult', 'initial', [40, 60, 0, 30, 0, 0, 0, 120, 80]),
+      p('g-2', 'Meenakshi Sundaram Ramaswamy', 'teen', 'initial', [80, 0, 50, 0, 0, 0, 0, 30]),
+      p('g-3', 'Chinnu', 'kids', '\u{1F431}', [10, 10, 10, 0, 0, 0, 0, 10, 10]),
+      p('g-4', 'Minnu', 'kids', '\u{1F98A}', [0, 0, 0, 0, 0, 0, 0, 20]),
+    ],
+  };
+}
+
+/** Family league card and page, the "add a family member" card, and the opted-out banner. */
+function LeagueBlock() {
+  const { entries, now } = React.useMemo(sampleLeague, []);
+  const board = familyLeague(entries, now, 0, 'g-1');
+  const last = leagueWinners(familyLeague(entries, now, 0, 'g-1', 1));
+  const alone = familyLeague(entries.slice(0, 1), now, 0, 'g-1');
+  return (
+    <>
+      <Block title="Family league card">
+        <LeagueCardView board={board} lastWeekWinners={last} players={entries.length} takingPart onSeeAll={() => undefined} onAddMember={() => undefined} />
+        <LeagueCardView board={alone} lastWeekWinners={[]} players={1} takingPart onSeeAll={() => undefined} onAddMember={() => undefined} />
+      </Block>
+      <Block title="Family league page">
+        <LeagueBoardView board={board} lastWeekWinners={last} weeksWon={2} players={entries.length} takingPart onAddMember={() => undefined} />
+        <LeagueBoardView board={familyLeague(entries.slice(1), now, 0, 'g-1')} lastWeekWinners={[]} weeksWon={0} players={3} takingPart={false} onJoin={() => undefined} onAddMember={() => undefined} />
       </Block>
     </>
   );
@@ -356,6 +402,7 @@ function GalleryBody({ track, setTrack, scheme, setScheme, scale, setScale }: Bo
 
       <PlayBlock />
       <MatchBlock />
+      <LeagueBlock />
 
       <Block title="Loading and empty">
         <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>

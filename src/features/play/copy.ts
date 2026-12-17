@@ -327,3 +327,102 @@ export const wordsCopy = {
   backToPractice: 'Back to practice',
   fixMore: 'Fix more',
 };
+
+/** Family league (teens and adults) and Family cup (kids). */
+export interface LeagueCopy {
+  title: string;
+  subtitle: string;
+  unit: string;
+  points: (n: number) => string;
+  activeDays: (n: number) => string;
+  daysLeft: (n: number) => string;
+  you: string;
+  yourRank: (rank: number, of: number) => string;
+  seeAll: string;
+  lastWeekWon: (names: string[]) => string;
+  lastWeekNobody: string;
+  weeksWon: (n: number) => string;
+  needTwo: string;
+  needTwoBody: string;
+  addMember: string;
+  notTakingPart: string;
+  notTakingPartBody: string;
+  join: string;
+  placeName: (rank: number) => string;
+  steady: string;
+  howItWorks: string;
+  board: string;
+  settingLabel: string;
+  settingDesc: (name: string) => string;
+  gateReason: string;
+}
+
+const ORDINALS = ['1st', '2nd', '3rd'];
+const ordinal = (n: number): string => {
+  if (n <= 3) return ORDINALS[n - 1]!;
+  const tens = n % 100;
+  return `${n}${tens >= 11 && tens <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th'}`;
+};
+const joinNames = (names: string[]): string => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+const leaguePro: LeagueCopy = {
+  title: 'Family league',
+  subtitle: 'Everyone learning on this phone, this week',
+  unit: 'XP',
+  points: (n) => `${n} XP`,
+  activeDays: (n) => plural(n, '1 day active', '{n} days active'),
+  daysLeft: (n) => (n <= 1 ? 'Last day' : `${n} days left`),
+  you: 'You',
+  yourRank: (rank, of) => `You are ${ordinal(rank)} of ${of}`,
+  seeAll: 'See all',
+  lastWeekWon: (names) => (names.length > 1 ? `Last week: ${joinNames(names)} shared first` : `Last week: ${names[0]} won`),
+  lastWeekNobody: 'Last week: nobody practised',
+  weeksWon: (n) => `Weeks won: ${n}`,
+  needTwo: 'Add a family member to start a league',
+  needTwoBody: 'The league compares the weekly XP of everyone learning on this phone.',
+  addMember: 'Add a family member',
+  notTakingPart: 'You are not in the league',
+  notTakingPartBody: 'Your XP is hidden from the board. Turn the league back on to join this week.',
+  join: 'Join the league',
+  placeName: (rank) => ordinal(rank),
+  steady: 'Steady',
+  howItWorks: 'Weeks run Monday to Sunday. Up to 300 XP a day counts, so steady practice beats one long session.',
+  board: 'This week',
+  settingLabel: 'Family league',
+  settingDesc: (name) => `Show ${name}'s weekly XP on a board with the other learners on this phone.`,
+  gateReason: 'A grown-up must approve opening the learners page.',
+};
+
+const leagueKids: LeagueCopy = {
+  title: 'Family cup',
+  subtitle: 'Who played most this week?',
+  unit: 'points',
+  points: (n) => plural(n, '1 point', '{n} points'),
+  activeDays: (n) => plural(n, 'Played 1 day', 'Played {n} days'),
+  daysLeft: (n) => (n <= 1 ? 'Last day!' : `${n} days to go`),
+  you: 'You',
+  yourRank: (rank) => `You are ${ordinal(rank)}!`,
+  seeAll: 'See the cup',
+  lastWeekWon: (names) => (names.length > 1 ? `Last week: ${joinNames(names)} won together` : `Last week: ${names[0]} won`),
+  lastWeekNobody: 'Last week: nobody played',
+  weeksWon: (n) => `Cups won: ${n}`,
+  needTwo: 'Add a family member to start a league',
+  needTwoBody: 'Ask a grown-up to add someone. Then you can play for the cup together!',
+  addMember: 'Add someone',
+  notTakingPart: 'The cup is turned off',
+  notTakingPartBody: 'A grown-up can turn it on in Settings.',
+  join: 'Turn it on',
+  placeName: (rank) => ordinal(rank),
+  steady: 'Medal for 3 days!',
+  howItWorks: 'Play on 3 days this week to win a medal. Everyone can get one!',
+  board: 'This week',
+  settingLabel: 'Family cup',
+  settingDesc: (name) => `Show ${name}'s weekly points on a board with the other learners on this phone.`,
+  gateReason: 'A grown-up must approve opening the learners page.',
+};
+
+export const leagueCopy = { pro: leaguePro, kids: leagueKids } as const;
+
+export function leagueCopyFor(isKids: boolean): LeagueCopy {
+  return isKids ? leagueKids : leaguePro;
+}

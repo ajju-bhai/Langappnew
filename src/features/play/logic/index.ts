@@ -108,3 +108,4 @@ export function chestPreview(reward: ChestReward, kids: boolean): string {
 }
 
 export * from './match';
+export * from './league';

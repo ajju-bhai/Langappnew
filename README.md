@@ -11,6 +11,12 @@ Three tracks, one engine. All lessons are data, so a new language is content plu
 - **German for every track.** Everyone starts from the alphabet, ä, ö, ü and ß and the German letter teams, then words with der, die and das, then first conversations, with slate, red and gold colours. Typed answers also take ae, oe, ue and ss.
 - **Japanese for every track.** Everyone starts from hiragana, then katakana, then first kanji, then words and everyday sentences, with indigo, crimson and plum colours. Typed answers work in kana, kanji or romaji, with or without spaces.
 - **Spelling practice.** A Spelling bee for kids (hear the word, build it from letter tiles) and spelling practice for students and adults (type it, pick the right spelling, fill the gaps), in every language, with spaced review of missed words, stars and streaks.
+- **Streaks with freezes.** A streak calendar shows every day practised; a streak freeze (a shield for kids) saves the streak on a missed day, and milestones like 7 days in a row are celebrated.
+- **Daily quests.** Three small quests a day and a reward chest that holds a streak freeze or bonus XP (and a sticker for kids).
+- **Family league.** A weekly board of everyone learning on the phone, with a trophy and medals, last week's winner and weeks won ("Family cup" for kids, where anyone who plays on 3 days gets a medal). Each learner can leave it in Settings.
+- **Quick match and Speed round.** Match words to pictures (kids) or meanings (teens and adults) against the clock, using words met in lessons.
+- **My words and Fix mistakes.** Teens and adults can search every word met in a course, see how well they know each one, practise the weakest, and replay recent wrong answers until they are fixed.
+- **Fair XP.** Replays of a 3-star lesson pay half, practice has daily XP ceilings, and the league counts at most 300 XP a day.
 - **One learner, many languages.** Each learner card holds all their languages, each with its own progress and level check. Add or switch a language from the home screen, the learner card or Settings. Learners can move between Kids, Young learner and Adult, and duplicate records can be joined.
 - Three tracks with their own look, pace and content
   - **Kids (about 4 to 10):** letters and sounds (K1), blending (K2), sight words and first vocabulary (K3), simple sentences (K4). Picture and audio led, letter tracing, stickers (40 to collect), a grown-up area behind a parent gate with a daily time limit and skip controls.

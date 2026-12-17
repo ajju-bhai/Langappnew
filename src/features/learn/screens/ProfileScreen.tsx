@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
 import { useActivity, useContinue } from '@/state/hooks';
 import { useStreakCalendar } from '@/features/play/StreakCalendarSheet';
+import { LeagueCard } from '@/features/play/LeagueCard';
 import { playCopy, wordsCopy } from '@/features/play/copy';
 import { metWords } from '@/core';
 import { useRouter } from 'expo-router';
@@ -97,6 +98,8 @@ export function ProfileScreen() {
           <ListItem leadingIcon="swap" title="Switch learner" subtitle="Change to another learner or add one" chevron onPress={nav.switchLearner} testID="profile-switch-learner" />
         </Card>
       </Reveal>
+
+      <LeagueCard />
 
       <Reveal index={1}>
         <SectionHeader title={copy.profile.stats} />

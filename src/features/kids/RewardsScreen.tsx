@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../../icons/Icon';
 import { useProgress } from '../../state/hooks';
 import { playCopy } from '../play/copy';
 import { QuestsCard } from '../play/QuestsCard';
+import { LeagueCard } from '../play/LeagueCard';
 import { useStreakCalendar } from '../play/StreakCalendarSheet';
 import { kidsCopy as copy } from './copy';
 import { KidsPicture } from './KidsPicture';
@@ -80,6 +81,8 @@ export function RewardsScreen() {
       </HeroSurface>
 
       <QuestsCard />
+
+      <LeagueCard />
 
       <View style={{ gap: theme.spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
