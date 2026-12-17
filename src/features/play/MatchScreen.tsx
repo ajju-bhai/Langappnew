@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { speedConfig, speedDeck, speedReadiness, speedRemainingMs, speedXp, startSpeed, tapSpeed, tickSpeed, type SpeedSide, type SpeedState } from '../../core/play/speed';
-import { AppBar, Button, Chip, EmptyState, HeroSurface, ProgressBar, Screen, Text } from '../../components';
+import { AppBar, Button, EmptyState, HeroPill, HeroSurface, ProgressBar, Screen, Text } from '../../components';
 import { useTheme } from '../../design/theme';
 import { Icon } from '../../icons/Icon';
 import { ResultsView } from '../../exercises/ResultsView';
@@ -157,31 +157,51 @@ export function MatchScreen() {
   if (phase.name === 'play' && game) {
     const secs = secondsLeft(remaining);
     return (
-      <Screen scroll={false} appBar={<AppBar title={c.title} onBack={leave} backLabel={c.stop} />} gap={theme.spacing.md} testID="match-play">
-        <View style={{ gap: theme.spacing.xs }}>
-          <View accessible accessibilityRole="timer" accessibilityLabel={c.timeLeftLabel(secs)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-            <Icon name="timer" size={kids ? 26 : 22} color={warning ? 'warning' : 'textMuted'} />
-            <ProgressBar value={remaining / config.durationMs} tone={warning ? 'warning' : 'primary'} height={kids ? 14 : 10} style={{ flex: 1 }} />
-            <Text variant="statSm" color="text" style={{ minWidth: 40, textAlign: 'right' }}>
-              {c.secondsLeft(secs)}
-            </Text>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm }}>
-            {kids ? (
-              <KidsStatPill compact icon="star" value={game.matches} label={c.headline(game.matches)} bg={theme.candy.sun.container} edge={theme.candy.sun.edge} ink={theme.candy.sun.onContainer} iconColor={theme.colors.star} />
-            ) : (
-              <Text variant="label" color="textMuted" accessibilityLiveRegion="polite">
-                {c.matched(game.matches)}
+      <Screen scroll={false} appBar={<AppBar title={c.title} onBack={leave} backLabel={c.stop} />} gap={kids ? theme.spacing.md : theme.spacing.sm} testID="match-play">
+        {kids ? (
+          <View style={{ gap: theme.spacing.xs }}>
+            <View accessible accessibilityRole="timer" accessibilityLabel={c.timeLeftLabel(secs)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <Icon name="timer" size={26} color={warning ? 'warning' : 'textMuted'} />
+              <ProgressBar value={remaining / config.durationMs} tone={warning ? 'warning' : 'primary'} height={14} style={{ flex: 1 }} />
+              <Text variant="statSm" color="text" style={{ minWidth: 40, textAlign: 'right' }}>
+                {c.secondsLeft(secs)}
               </Text>
-            )}
-            {!kids && game.combo >= 2 ? <Chip variant="status" tone="warning" icon="flame" label={c.combo(game.combo)} /> : null}
-            {kids ? (
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm }}>
+              <KidsStatPill compact icon="star" value={game.matches} label={c.headline(game.matches)} bg={theme.candy.sun.container} edge={theme.candy.sun.edge} ink={theme.candy.sun.onContainer} iconColor={theme.colors.star} />
               <Text variant="caption" color="textMuted" style={{ flexShrink: 1 }}>
                 {c.howTo}
               </Text>
-            ) : null}
+            </View>
           </View>
-        </View>
+        ) : (
+          <HeroSurface radius={theme.radius.lg} padding={theme.spacing.sm} style={{ paddingHorizontal: theme.spacing.xs }} testID="match-hero">
+            {/* One slim row (matched, combo, time bar, seconds) so the board keeps its room on small phones. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <HeroPill>
+                <Icon name="check-circle" size={16} color={theme.hero.on} />
+                <Text variant="label" color={theme.hero.on} accessibilityLabel={c.matched(game.matches)} accessibilityLiveRegion="polite">
+                  {String(game.matches)}
+                </Text>
+              </HeroPill>
+              {game.combo >= 2 ? (
+                <HeroPill>
+                  <Icon name="flame" size={16} color={theme.colors.star} />
+                  <Text variant="label" color={theme.hero.on}>
+                    {c.combo(game.combo)}
+                  </Text>
+                </HeroPill>
+              ) : null}
+              <View accessible accessibilityRole="timer" accessibilityLabel={c.timeLeftLabel(secs)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                <Icon name="timer" size={20} color={warning ? theme.colors.star : theme.hero.on} />
+                <ProgressBar value={remaining / config.durationMs} height={10} color={warning ? theme.colors.star : theme.hero.on} trackColor={theme.hero.glass} style={{ flex: 1 }} />
+                <Text variant="statSm" color={theme.hero.on} style={{ minWidth: 40, textAlign: 'right' }}>
+                  {c.secondsLeft(secs)}
+                </Text>
+              </View>
+            </View>
+          </HeroSurface>
+        )}
         <SpeedBoard state={game} onTap={onTap} flash={flash} onSpeak={kids ? speak : undefined} />
       </Screen>
     );

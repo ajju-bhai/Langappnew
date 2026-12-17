@@ -405,3 +405,32 @@ test('Japanese heroes: ink and muted ink >= 4.5:1 on every stop, used only when 
       assert.equal(ja.colourful, true);
     }
 });
+
+test('pro tinted tiles: body text >= 4.5:1 on every tint, and tint ink still reads (>= 3:1) on plain surface', () => {
+  for (const t of ['adult', 'teen'] as const)
+    for (const s of SCHEMES) {
+      const theme = buildTheme({ track: t, scheme: s });
+      const c = theme.colors;
+      const ctx = `${t}/${s}`;
+      // Tiles and rows filled with a tone's container: the title is plain text, the second line is the tone's ink.
+      const pairs: [string, string, string][] = [
+        ['primary', c.onPrimaryContainer, c.primaryContainer],
+        ['secondary', c.onSecondaryContainer, c.secondaryContainer],
+        ['success', c.onSuccessContainer, c.successContainer],
+        ['warning', c.onWarningContainer, c.warningContainer],
+        ['info', c.onInfoContainer, c.infoContainer],
+        ['danger', c.onDangerContainer, c.dangerContainer],
+        ...Object.entries(theme.skills).map(([k, v]) => [`skill ${k}`, v.fg, v.container] as [string, string, string]),
+        ...(['kids', 'teen', 'adult'] as const).map((lt) => [`learner ${lt}`, learnerColors[lt][s].accent, learnerColors[lt][s].container] as [string, string, string]),
+      ];
+      for (const [k, ink, bg] of pairs) {
+        check(`text on ${k} tint`, c.text, bg, 4.5, ctx);
+        check(`${k} ink on its tint`, ink, bg, 4.5, ctx);
+        // Badges and pills on a tinted tile sit on the plain surface with the tone's ink.
+        check(`${k} ink on surface`, ink, c.surface, 3, ctx);
+      }
+      // Speed round: the picked word and meaning tiles are solid primary and secondary.
+      check('onPrimary on primary', c.onPrimary, c.primary, 4.5, ctx);
+      check('onSecondary on secondary', c.onSecondary, c.secondary, 4.5, ctx);
+    }
+});

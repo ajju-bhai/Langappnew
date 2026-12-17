@@ -12,7 +12,8 @@ import {
   startSession,
   type Answer,
 } from '@/core';
-import { AudioButton, Button, Chip, Dialog, FeedbackSheet, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { AudioButton, Button, Chip, Dialog, FeedbackSheet, HeroPill, HeroSurface, IconButton, ProgressBar, Screen, Text, useToast } from '@/components';
+import { Icon } from '@/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
 import { useCourse, useGradeContext, useParental, usePrefs } from '@/state/hooks';
@@ -158,7 +159,27 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
                 </Text>
               )}
             </View>
-            {title ? (
+            {title && !kids ? (
+              <View style={{ paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
+                <HeroSurface radius={theme.radius.lg} padding={theme.spacing.md} testID="player-hero">
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm }}>
+                    <View style={{ width: 36, height: 36, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="repeat" size={20} color={theme.hero.on} />
+                    </View>
+                    <Text variant="title" color={theme.hero.on} accessibilityRole="header" style={{ flexShrink: 1, flexGrow: 1 }}>
+                      {title}
+                    </Text>
+                    {subtitle ? (
+                      <HeroPill>
+                        <Text variant="label" color={theme.hero.on}>
+                          {subtitle}
+                        </Text>
+                      </HeroPill>
+                    ) : null}
+                  </View>
+                </HeroSurface>
+              </View>
+            ) : title ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing.sm, rowGap: theme.spacing.xxs, paddingHorizontal: theme.layout.gutter, paddingBottom: theme.spacing.sm }}>
                 <Text variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
                   {title}

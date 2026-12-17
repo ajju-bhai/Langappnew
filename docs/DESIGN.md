@@ -74,6 +74,9 @@ All exported from `@/components`.
 - `IconBadge` is an icon on a tinted rounded tile; `tone` takes a status role or a skill key. `skillToneForIcon()` maps a lesson skill icon to its colour.
 - Used on Home (continue hero), Course (`LevelHeader`), Unit, Practice (review), Profile (header) and the placement intro. Outlined cards, stat tiles, skill tiles and lesson rows carry a soft `e1` shadow; the tab bar shows the active tab on a pill.
 - Every change is gated on `!theme.isKids`: the kids track keeps its own look.
+- **Tinted tiles.** `toneColors(theme, tone)` (from `IconBadge`) gives a tone's container and ink. Practice tools, daily quest rows, the reward chest (orange, green once opened), Home's goal and streak cards, My words rows (by strength) and family league rows (by the learner's `learnerColors`, yours outlined in its accent) are filled with that container; the title stays `text`, the second line uses the tone's ink, and badges and pills on a tint sit on the plain surface (`IconBadge onTint`). Medals keep a white ring on tinted rows. Contrast pairs are tested in `tests/tokens.test.ts`.
+- **Hero strips.** Speed round (one slim row: matched, combo, time bar, seconds), the streak calendar summary, My words and Fix mistakes put their header on `HeroSurface` in the track or language hero.
+- **Speed round tiles.** Every word tile uses the primary family and every meaning tile the secondary family (solid when picked), so colour never pairs a word with its meaning. With enlarged text, meanings over 30 characters use the caption size so five rows still fit a 320dp phone.
 
 ## Kids polish
 - `theme.candy` holds six bright colour families (sun, berry, sky, grass, rose, teal), each with `fill`/`onFill`, `edge` (3D lip and outline), `container`/`onContainer`. `candyAt(i, scheme)` cycles them. All pairs are contrast-tested in `tests/tokens.test.ts`.

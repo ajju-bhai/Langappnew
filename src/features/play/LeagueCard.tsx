@@ -1,9 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Avatar, Button, Card, Divider, IconBadge, Text } from '@/components';
+import { Avatar, Button, Card, IconBadge, Text } from '@/components';
 import { useTheme } from '@/design/theme';
-import { candyAt } from '@/design/tokens';
+import { candyAt, learnerColors } from '@/design/tokens';
 import { Icon } from '@/icons/Icon';
 import type { LeagueBoard, LeagueRow } from '@/core/play/league';
 import { useFamilyLeague } from '@/state/hooks';
@@ -20,6 +20,7 @@ function MiniRow({ row, index }: { row: LeagueRow; index: number }) {
   const kids = theme.isKids;
   const c = leagueCopyFor(kids);
   const candy = candyAt(index, theme.scheme);
+  const lc = learnerColors[row.track][theme.scheme];
   const ink = kids ? candy.onContainer : theme.colors.text;
   return (
     <View
@@ -28,22 +29,24 @@ function MiniRow({ row, index }: { row: LeagueRow; index: number }) {
       testID={`league-card-row-${row.name}`}
       style={[
         { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
-        kids ? { padding: theme.spacing.sm, borderRadius: theme.radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: candy.edge, backgroundColor: candy.container } : null,
+        kids
+          ? { padding: theme.spacing.sm, borderRadius: theme.radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: candy.edge, backgroundColor: candy.container }
+          : { padding: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: lc.container, borderWidth: row.isActive ? 2 : 0, borderColor: lc.accent },
       ]}
     >
-      <PlaceBadge row={row} size={kids ? 40 : 30} />
-      <Avatar name={row.name} emoji={avatarEmoji(row.avatar)} size={kids ? 40 : 32} tint={TRACK_TINT[row.track]} />
+      <PlaceBadge row={row} size={kids ? 40 : 30} onTint={!kids} />
+      <Avatar name={row.name} emoji={avatarEmoji(row.avatar)} size={kids ? 40 : 32} tint={TRACK_TINT[row.track]} style={kids ? undefined : { borderWidth: 2, borderColor: theme.colors.surface }} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="label" color={ink} numberOfLines={2}>
           {row.name}
         </Text>
-        {row.isActive ? <YouPill candy={kids ? candy : undefined} /> : null}
+        {row.isActive ? <YouPill candy={kids ? candy : undefined} accent={kids ? undefined : lc.accent} /> : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text variant="statSm" color={ink}>
           {row.xp}
         </Text>
-        <Text variant="caption" color={kids ? ink : 'textMuted'}>
+        <Text variant="caption" color={kids ? ink : lc.accent}>
           {c.unit}
         </Text>
       </View>
@@ -138,7 +141,6 @@ export function LeagueCardView({ board, lastWeekWinners, players, takingPart, on
       ))}
       {me ? (
         <>
-          {kids ? null : <Divider />}
           <MiniRow row={me} index={board.rows.indexOf(me)} />
         </>
       ) : null}

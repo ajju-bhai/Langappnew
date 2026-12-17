@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import type { SpeedSide, SpeedState } from '../../core/play/speed';
 import { PressableScale, Text } from '../../components';
@@ -36,6 +36,9 @@ function Wobble({ trigger, children, style }: { trigger: number; children: React
   const anim = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return <Animated.View style={[{ flex: 1 }, style, anim]}>{children}</Animated.View>;
 }
+
+/** Meanings longer than this (characters) use the caption size when text is enlarged. */
+const LONG_MEANING = 30;
 
 interface TileProps {
   side: SpeedSide;
@@ -84,13 +87,23 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
     border = candy.edge;
     edge = candy.edge;
     ink = selected ? candy.onFill : candy.onContainer;
+  } else if (side === 'left') {
+    // Teens and adults: every word tile shares the primary family and every meaning tile the secondary one, so the
+    // colour tells the columns apart and never pairs a word with its meaning.
+    bg = selected ? colors.primary : colors.primaryContainer;
+    border = selected ? colors.primaryPressed : colors.primaryContainer;
+    edge = selected ? colors.primaryPressed : colors.primary;
+    ink = selected ? colors.onPrimary : colors.onPrimaryContainer;
   } else {
-    bg = selected ? colors.primaryContainer : colors.surface;
-    border = selected ? colors.primary : colors.borderStrong;
-    edge = border;
-    ink = selected ? colors.onPrimaryContainer : colors.text;
+    bg = selected ? colors.secondary : colors.secondaryContainer;
+    border = selected ? colors.secondary : colors.secondaryContainer;
+    edge = colors.secondary;
+    ink = selected ? colors.onSecondary : colors.onSecondaryContainer;
   }
 
+  const { fontScale } = useWindowDimensions();
+  // With bigger text, a long meaning steps down to the caption size so it still fits its tile without scrolling.
+  const longMeaning = !kids && side === 'right' && text.length > LONG_MEANING && theme.textScale * fontScale > 1.1;
   const label = matchTileLabel(kind === 'picture' ? pictureLabel(text) : text, { side, selected, kids });
   const pictureSize = kids ? 60 : 40;
   return (
@@ -107,11 +120,12 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
           minHeight: theme.minTarget,
           borderRadius: kids ? theme.radius.lg : theme.radius.md,
           backgroundColor: bg,
-          borderWidth: kids ? 3 : selected || look !== 'idle' ? 2 : 1.5,
+          borderWidth: kids ? 3 : look !== 'idle' ? 2 : 1.5,
           borderColor: border,
-          borderBottomWidth: kids ? 6 : selected || look !== 'idle' ? 2 : 1.5,
+          borderBottomWidth: kids ? 6 : look !== 'idle' ? 2 : 3,
           borderBottomColor: edge,
-          paddingHorizontal: theme.spacing.sm,
+          // Teens and adults: slim side padding so a long meaning wraps to fewer lines on a 320dp phone.
+          paddingHorizontal: kids ? theme.spacing.sm : theme.spacing.xs,
           paddingVertical: theme.spacing.xs,
           alignItems: 'center',
           justifyContent: 'center',
@@ -123,7 +137,7 @@ function Tile({ side, slot, text, kind, selected, look, itemKey, wobble, disable
           {kind === 'picture' ? (
             <PictureById id={text} size={pictureSize} style={{ backgroundColor: 'transparent' }} />
           ) : (
-            <Text variant={kids ? 'title' : side === 'left' ? 'label' : 'bodySm'} color={ink} align="center" style={{ flexShrink: 1 }}>
+            <Text variant={kids ? 'title' : side === 'left' ? 'label' : longMeaning ? 'caption' : 'bodySm'} color={ink} align="center" style={{ flexShrink: 1 }}>
               {text}
             </Text>
           )}

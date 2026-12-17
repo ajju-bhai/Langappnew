@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AppBar, Avatar, Banner, Card, Divider, EmptyState, IconBadge, Screen, Text } from '@/components';
+import { AppBar, Avatar, Banner, Card, EmptyState, IconBadge, Screen, Text } from '@/components';
 import { useTheme } from '@/design/theme';
 import { candyAt, familyHero, learnerColors, type CandyColor } from '@/design/tokens';
 import { Icon } from '@/icons/Icon';
@@ -17,15 +17,15 @@ import { leagueCopyFor } from './copy';
 import { lastWeekLine, leagueAward, leagueRowLabel, type LeagueAward } from './logic';
 
 /** IconBadge tone (teens and adults) for each award. */
-const AWARD_TONE = { gold: 'warning', silver: 'neutral', bronze: 'streak', steady: 'success' } as const;
+const AWARD_TONE = { gold: 'warning', silver: 'neutral', bronze: 'speaking', steady: 'success' } as const;
 
 /** Candy family (kids) for each award. */
 function awardCandy(award: LeagueAward, candy: ReturnType<typeof useTheme>['candy']): CandyColor {
   return award.kind === 'gold' ? candy.sun : award.kind === 'silver' ? candy.sky : award.kind === 'bronze' ? candy.rose : candy.grass;
 }
 
-/** The place marker at the start of a row: the award icon, or the rank number. */
-export function PlaceBadge({ row, size }: { row: LeagueRow; size: number }) {
+/** The place marker at the start of a row: the award icon, or the rank number. `onTint`: the row is tinted (pro). */
+export function PlaceBadge({ row, size, onTint = false }: { row: LeagueRow; size: number; onTint?: boolean }) {
   const theme = useTheme();
   const award = leagueAward(row, theme.isKids);
   if (theme.isKids) {
@@ -45,9 +45,13 @@ export function PlaceBadge({ row, size }: { row: LeagueRow; size: number }) {
       </View>
     );
   }
-  if (award) return <IconBadge icon={award.icon} tone={AWARD_TONE[award.kind]} size={size} shape="circle" />;
+  if (award) {
+    const badge = <IconBadge icon={award.icon} tone={AWARD_TONE[award.kind]} size={onTint ? size - 4 : size} shape="circle" />;
+    // On a tinted row a white ring keeps the medal apart from the row colour.
+    return onTint ? <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>{badge}</View> : badge;
+  }
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: onTint ? theme.colors.surface : theme.colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
       <Text variant="statSm" color="textMuted" maxFontSizeMultiplier={1.1}>
         {row.rank}
       </Text>
@@ -56,11 +60,11 @@ export function PlaceBadge({ row, size }: { row: LeagueRow; size: number }) {
 }
 
 /** The learner's track as a small pill in their track colours. */
-export function TrackPill({ track }: { track: LeagueRow['track'] }) {
+export function TrackPill({ track, onTint = false }: { track: LeagueRow['track']; onTint?: boolean }) {
   const theme = useTheme();
   const lc = learnerColors[track][theme.scheme];
   return (
-    <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: lc.container }}>
+    <View style={{ paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: onTint ? theme.colors.surface : lc.container }}>
       <Text variant="caption" style={{ color: lc.accent, fontWeight: '700' }}>
         {trackLabel(track)}
       </Text>
@@ -72,13 +76,14 @@ export function TrackPill({ track }: { track: LeagueRow['track'] }) {
  * "You" marker on the active learner's row. It hugs its text (never stretches across the row). Kids pass the row's
  * candy family so the pill matches the tile (fill + onFill, a contrast-tested pair); teens and adults use primary.
  */
-export function YouPill({ candy }: { candy?: CandyColor }) {
+export function YouPill({ candy, accent }: { candy?: CandyColor; accent?: string }) {
   const theme = useTheme();
   const c = leagueCopyFor(theme.isKids);
-  const bg = candy ? candy.fill : theme.colors.primaryContainer;
+  // On a tinted pro row (`accent` given) the pill is the plain surface with the learner's accent ink.
+  const bg = candy ? candy.fill : accent ? theme.colors.surface : theme.colors.primaryContainer;
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, minHeight: 22, justifyContent: 'center', borderRadius: 999, backgroundColor: bg }}>
-      <Text variant="caption" color={candy ? candy.onFill : 'onPrimaryContainer'} style={{ fontWeight: '700' }}>
+      <Text variant="caption" color={candy ? candy.onFill : accent ?? 'onPrimaryContainer'} style={{ fontWeight: '700' }}>
         {c.you}
       </Text>
     </View>
@@ -119,21 +124,27 @@ function BoardRow({ row, index }: { row: LeagueRow; index: number }) {
       </View>
     );
   }
+  // Teens and adults: each row is tinted in the learner's own track colour (as on the learners page); yours is outlined.
   return (
-    <View accessible accessibilityLabel={label} testID={`league-row-${row.name}`} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.md, paddingRight: theme.spacing.base, paddingLeft: theme.spacing.base - 4, borderLeftWidth: 4, borderLeftColor: row.isActive ? lc.accent : 'transparent' }}>
-      <PlaceBadge row={row} size={36} />
-      <Avatar name={row.name} emoji={emoji} size={40} tint={TRACK_TINT[row.track]} />
+    <View
+      accessible
+      accessibilityLabel={label}
+      testID={`league-row-${row.name}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: lc.container, borderWidth: row.isActive ? 2 : 0, borderColor: lc.accent }}
+    >
+      <PlaceBadge row={row} size={36} onTint />
+      <Avatar name={row.name} emoji={emoji} size={40} tint={TRACK_TINT[row.track]} style={{ borderWidth: 2, borderColor: theme.colors.surface }} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text variant="title" numberOfLines={2}>
           {row.name}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-          {row.isActive ? <YouPill /> : null}
-          <TrackPill track={row.track} />
+          {row.isActive ? <YouPill accent={lc.accent} /> : null}
+          <TrackPill track={row.track} onTint />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: theme.spacing.md, rowGap: 2 }}>
           <Text variant="statSm">{c.points(row.xp)}</Text>
-          <Text variant="caption" color="textMuted">
+          <Text variant="caption" color={lc.accent}>
             {c.activeDays(row.activeDays)}
           </Text>
         </View>
@@ -221,14 +232,11 @@ export function LeagueBoardView({ board, lastWeekWinners, weeksWon, players, tak
           ))}
         </View>
       ) : (
-        <Card padding="none" testID="league-board" style={{ overflow: 'hidden' }}>
+        <View style={{ gap: theme.spacing.sm }} testID="league-board">
           {board.rows.map((r, i) => (
-            <View key={r.profileId}>
-              {i > 0 ? <Divider /> : null}
-              <BoardRow row={r} index={i} />
-            </View>
+            <BoardRow key={r.profileId} row={r} index={i} />
           ))}
-        </Card>
+        </View>
       )}
 
       {enough ? (

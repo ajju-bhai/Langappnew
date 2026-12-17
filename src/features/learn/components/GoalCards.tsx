@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Card, Icon, IconBadge, ProgressRing, StreakFlame, Text, useTheme } from './ui';
+import { Card, Icon, IconBadge, ProgressRing, StreakFlame, Text, toneColors, useTheme } from './ui';
 import { copy } from '../copy';
 import { playCopy } from '@/features/play/copy';
 
@@ -8,23 +8,25 @@ import { playCopy } from '@/features/play/copy';
 export function GoalCard({ minutes, goal, ratio, reached, xp }: { minutes: number; goal: number; ratio: number; reached: boolean; xp: number }) {
   const theme = useTheme();
   const label = reached ? copy.home.goalReached : copy.home.goalProgress.replace('{done}', String(minutes)).replace('{goal}', String(goal));
+  const tone = reached ? 'success' : 'primary';
+  const pair = toneColors(theme, tone);
   return (
-    <Card style={{ flexGrow: 1, flexBasis: 140, gap: theme.spacing.md }} accessibilityLabel={`${copy.home.goalTitle}. ${label}. ${copy.home.xpToday.replace('{n}', String(xp))}`}>
+    <Card style={{ flexGrow: 1, flexBasis: 140, gap: theme.spacing.md, backgroundColor: pair.bg, borderColor: pair.bg }} accessibilityLabel={`${copy.home.goalTitle}. ${label}. ${copy.home.xpToday.replace('{n}', String(xp))}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-        <IconBadge icon="target" tone={reached ? 'success' : 'primary'} size={28} />
-        <Text variant="overline" color="textMuted">
+        <IconBadge icon="target" tone={tone} size={28} onTint />
+        <Text variant="overline" color={pair.fg}>
           {copy.home.goalTitle}
         </Text>
       </View>
       <View style={{ gap: theme.spacing.sm }}>
-        <ProgressRing value={ratio} size={64} tone={reached ? 'success' : 'primary'} label={copy.home.goalTitle}>
+        <ProgressRing value={ratio} size={64} tone={tone} trackColor={theme.colors.surface} label={copy.home.goalTitle}>
           {reached ? <Icon name="check" size={28} color="success" /> : <Text variant="statSm">{`${Math.round(ratio * 100)}%`}</Text>}
         </ProgressRing>
         <View>
           <Text variant="label">
             {label}
           </Text>
-          <Text variant="caption" color="textMuted">
+          <Text variant="caption" color={pair.fg}>
             {copy.home.xpToday.replace('{n}', String(xp))}
           </Text>
         </View>
@@ -39,20 +41,21 @@ export function StreakCard({ days, practisedToday, freezes, onPress }: { days: n
   const sub = days === 0 ? copy.home.streakStart : practisedToday ? copy.home.streakDone : copy.home.streakKeep;
   const title = days === 1 ? copy.home.streakDay : copy.home.streakDays.replace('{n}', String(days));
   const held = freezes === undefined ? undefined : freezes === 0 ? playCopy.pro.freezesNone : playCopy.pro.freezes(freezes);
+  const pair = toneColors(theme, 'warning');
   return (
     <Card
-      style={{ flexGrow: 1, flexBasis: 140, gap: theme.spacing.md }}
+      style={{ flexGrow: 1, flexBasis: 140, gap: theme.spacing.md, backgroundColor: pair.bg, borderColor: pair.bg }}
       onPress={onPress}
       accessibilityLabel={[copy.home.streakTitle, title, sub, held].filter(Boolean).join('. ')}
       accessibilityHint={onPress ? playCopy.pro.calendarHint : undefined}
       testID="home-streak-card"
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-        <IconBadge icon="flame" tone="streak" size={28} />
-        <Text variant="overline" color="textMuted" style={{ flex: 1 }}>
+        <IconBadge icon="flame" tone="streak" size={28} onTint />
+        <Text variant="overline" color={pair.fg} style={{ flex: 1 }}>
           {copy.home.streakTitle}
         </Text>
-        {onPress ? <Icon name="calendar" size={18} color="textSubtle" /> : null}
+        {onPress ? <Icon name="calendar" size={18} color={pair.fg} /> : null}
       </View>
       <View style={{ gap: theme.spacing.sm }}>
         <StreakFlame days={days} lit={practisedToday && days > 0} size="lg" style={{ height: 64 }} />
@@ -60,14 +63,14 @@ export function StreakCard({ days, practisedToday, freezes, onPress }: { days: n
           <Text variant="label">
             {title}
           </Text>
-          <Text variant="caption" color="textMuted">
+          <Text variant="caption" color={pair.fg}>
             {sub}
           </Text>
         </View>
         {held !== undefined ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
-            <Icon name="shield" size={16} color={freezes ? 'info' : 'textSubtle'} />
-            <Text variant="caption" color={freezes ? 'text' : 'textMuted'} style={{ flexShrink: 1 }}>
+            <Icon name="shield" size={16} color={freezes ? 'info' : pair.fg} />
+            <Text variant="caption" color={freezes ? 'text' : pair.fg} style={{ flexShrink: 1 }}>
               {held}
             </Text>
           </View>

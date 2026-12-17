@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { BottomSheet, Button, IconBadge, Text } from '@/components';
+import { BottomSheet, Button, IconBadge, Text, toneColors } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon } from '@/icons/Icon';
 import { STICKERS } from '@/core/engine/stickers';
@@ -82,19 +82,25 @@ export function ChestButton({ state, reward, onOpen }: ChestButtonProps) {
     );
   }
 
+  // Teens and adults: a warm orange row (green once opened today), the icon on a plain badge.
+  const tone = state === 'claimed' ? 'success' : 'speaking';
+  const pair = toneColors(theme, tone);
   return (
-    <View testID={`chest-${state}`} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md }}>
+    <View
+      testID={`chest-${state}`}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md, padding: theme.spacing.sm, paddingRight: theme.spacing.md, borderRadius: theme.radius.md, backgroundColor: pair.bg }}
+    >
       <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, flexGrow: 1, flexBasis: 180 }}>
         <Animated.View style={wobble}>
-          <IconBadge icon={state === 'claimed' ? 'check' : 'gift'} tone={state === 'claimed' ? 'success' : state === 'ready' ? 'warning' : 'neutral'} size={44} />
+          <IconBadge icon={state === 'claimed' ? 'check' : 'gift'} tone={tone} size={44} onTint />
         </Animated.View>
         <View style={{ flex: 1 }}>
           <Text variant="title">{c.chestTitle}</Text>
-          <Text variant="bodySm" color="textMuted">
+          <Text variant="bodySm" color={pair.fg}>
             {line}
           </Text>
           {preview ? (
-            <Text variant="caption" color="textMuted">
+            <Text variant="caption" color={pair.fg}>
               {preview}
             </Text>
           ) : null}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Card, Divider, IconBadge, ProgressBar, Text } from '@/components';
+import { Card, IconBadge, ProgressBar, Text, toneColors } from '@/components';
 import { useTheme } from '@/design/theme';
 import { candyAt } from '@/design/tokens';
 import { Icon } from '@/icons/Icon';
@@ -24,7 +24,7 @@ function ProQuests({ rows, doneCount, chest, reward, onOpenChest }: QuestsViewPr
   const theme = useTheme();
   const c = playCopyFor(false);
   return (
-    <Card style={{ gap: theme.spacing.md }} testID="quests-card">
+    <Card style={{ gap: theme.spacing.sm }} testID="quests-card">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm }}>
         <IconBadge icon="flag" tone={doneCount === rows.length ? 'success' : 'primary'} size={28} />
         <Text variant="overline" color="textMuted" accessibilityRole="header" style={{ flexGrow: 1 }}>
@@ -34,17 +34,26 @@ function ProQuests({ rows, doneCount, chest, reward, onOpenChest }: QuestsViewPr
           {c.questsCount(doneCount, rows.length)}
         </Text>
       </View>
-      {rows.map((q) => (
-        <View key={q.kind} accessible accessibilityLabel={questRowLabel(q.kind, q.target, q.value, q.done, false)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }} testID={`quest-${q.kind}`}>
-          <IconBadge icon={q.done ? 'check' : QUEST_ICON[q.kind]} tone={q.done ? 'success' : QUEST_TONE[q.kind]} size={36} />
-          <View style={{ flex: 1, gap: theme.spacing.xs }}>
-            <Text variant="label">{c.quest(q.kind, q.target)}</Text>
-            <ProgressBar value={q.target ? q.value / q.target : 0} tone={q.done ? 'success' : 'primary'} height={6} />
+      {rows.map((q) => {
+        const tone = q.done ? 'success' : QUEST_TONE[q.kind];
+        const pair = toneColors(theme, tone);
+        return (
+          <View
+            key={q.kind}
+            accessible
+            accessibilityLabel={questRowLabel(q.kind, q.target, q.value, q.done, false)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, padding: theme.spacing.sm, paddingRight: theme.spacing.md, borderRadius: theme.radius.md, backgroundColor: pair.bg }}
+            testID={`quest-${q.kind}`}
+          >
+            <IconBadge icon={q.done ? 'check' : QUEST_ICON[q.kind]} tone={tone} size={36} onTint />
+            <View style={{ flex: 1, gap: theme.spacing.xs }}>
+              <Text variant="label">{c.quest(q.kind, q.target)}</Text>
+              <ProgressBar value={q.target ? q.value / q.target : 0} height={6} color={pair.fg} trackColor={theme.colors.surface} />
+            </View>
+            {q.done ? <Icon name="check-circle" size={22} color={pair.fg} /> : <Text variant="statSm" color={pair.fg}>{`${q.value}/${q.target}`}</Text>}
           </View>
-          {q.done ? <Icon name="check-circle" size={22} color="success" /> : <Text variant="statSm" color="textMuted">{`${q.value}/${q.target}`}</Text>}
-        </View>
-      ))}
-      <Divider />
+        );
+      })}
       <ChestButton state={chest} reward={reward} onOpen={onOpenChest} />
     </Card>
   );

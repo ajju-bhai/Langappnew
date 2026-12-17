@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { Banner, BottomSheet, Button, IconBadge, IconButton, Text } from '@/components';
+import { Banner, BottomSheet, Button, HeroSurface, IconBadge, IconButton, Text } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
 import { MAX_FREEZES, type StreakStatus } from '@/core/engine/progress';
@@ -102,40 +102,70 @@ export function StreakCalendarBody({ status, weeks, year, month0, offset, onOffs
   const shields = status.freezes > 0 ? Array.from({ length: MAX_FREEZES }, (_, i) => i < status.freezes) : [];
   return (
     <View style={{ gap: theme.spacing.base, paddingBottom: theme.spacing.md }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexGrow: 1, flexBasis: 150 }}>
-          {kids ? (
-            <CandyBubble candy={theme.candy.rose} size={52}>
-              <Icon name="flame" size={30} color={status.days > 0 ? colors.streak : colors.textSubtle} />
-            </CandyBubble>
-          ) : (
-            <IconBadge icon="flame" tone={status.days > 0 ? 'streak' : 'neutral'} size={48} />
-          )}
-          <View style={{ flex: 1 }}>
-            <Text variant={kids ? 'h3' : 'title'}>{c.streakDays(status.days)}</Text>
-            <Text variant="caption" color="textMuted">
-              {c.best(status.best)}
+      {kids ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexGrow: 1, flexBasis: 150 }}>
+            {kids ? (
+              <CandyBubble candy={theme.candy.rose} size={52}>
+                <Icon name="flame" size={30} color={status.days > 0 ? colors.streak : colors.textSubtle} />
+              </CandyBubble>
+            ) : (
+              <IconBadge icon="flame" tone={status.days > 0 ? 'streak' : 'neutral'} size={48} />
+            )}
+            <View style={{ flex: 1 }}>
+              <Text variant={kids ? 'h3' : 'title'}>{c.streakDays(status.days)}</Text>
+              <Text variant="caption" color="textMuted">
+                {c.best(status.best)}
+              </Text>
+            </View>
+          </View>
+          <View accessible accessibilityLabel={c.freezeOf(status.freezes, MAX_FREEZES)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexShrink: 1 }}>
+            {shields.length === 0 ? <Icon name="shield" size={kids ? 24 : 20} color={colors.textSubtle} /> : null}
+            {shields.map((on, i) =>
+              kids ? (
+                <CandyBubble key={i} candy={sky} size={40} dim={!on}>
+                  <Icon name="shield" size={22} color={on ? sky.onContainer : colors.textSubtle} />
+                </CandyBubble>
+              ) : (
+                <View key={i} style={{ width: 32, height: 32, borderRadius: theme.radius.sm, backgroundColor: on ? colors.infoContainer : colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="shield" size={18} color={on ? colors.onInfoContainer : colors.textSubtle} />
+                </View>
+              ),
+            )}
+            <Text variant="label" color="textMuted" style={{ flexShrink: 1 }}>
+              {status.freezes === 0 ? c.freezesNone : c.freezes(status.freezes)}
             </Text>
           </View>
         </View>
-        <View accessible accessibilityLabel={c.freezeOf(status.freezes, MAX_FREEZES)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexShrink: 1 }}>
-          {shields.length === 0 ? <Icon name="shield" size={kids ? 24 : 20} color={colors.textSubtle} /> : null}
-          {shields.map((on, i) =>
-            kids ? (
-              <CandyBubble key={i} candy={sky} size={40} dim={!on}>
-                <Icon name="shield" size={22} color={on ? sky.onContainer : colors.textSubtle} />
-              </CandyBubble>
-            ) : (
-              <View key={i} style={{ width: 32, height: 32, borderRadius: theme.radius.sm, backgroundColor: on ? colors.infoContainer : colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="shield" size={18} color={on ? colors.onInfoContainer : colors.textSubtle} />
+      ) : (
+        <HeroSurface radius={theme.radius.lg} padding={theme.spacing.md} testID="streak-hero">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.md }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexGrow: 1, flexBasis: 150 }}>
+              <View style={{ width: 48, height: 48, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="flame" size={28} color={status.days > 0 ? colors.star : theme.hero.onMuted} />
               </View>
-            ),
-          )}
-          <Text variant="label" color="textMuted" style={{ flexShrink: 1 }}>
-            {status.freezes === 0 ? c.freezesNone : c.freezes(status.freezes)}
-          </Text>
-        </View>
-      </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="h3" color={theme.hero.on}>
+                  {c.streakDays(status.days)}
+                </Text>
+                <Text variant="caption" color={theme.hero.onMuted}>
+                  {c.best(status.best)}
+                </Text>
+              </View>
+            </View>
+            <View accessible accessibilityLabel={c.freezeOf(status.freezes, MAX_FREEZES)} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexShrink: 1 }}>
+              {(shields.length === 0 ? [false] : shields).map((on, i) => (
+                <View key={i} style={{ width: 32, height: 32, borderRadius: theme.radius.sm, backgroundColor: on ? theme.hero.glass : 'transparent', borderWidth: 1, borderColor: theme.hero.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="shield" size={18} color={on ? theme.hero.on : theme.hero.onMuted} />
+                </View>
+              ))}
+              <Text variant="label" color={theme.hero.on} style={{ flexShrink: 1 }}>
+                {status.freezes === 0 ? c.freezesNone : c.freezes(status.freezes)}
+              </Text>
+            </View>
+          </View>
+        </HeroSurface>
+      )}
 
       {status.usingFreezes > 0 && !status.practisedToday ? <Banner tone="info" title={c.pendingTitle} message={c.pending(status.usingFreezes)} /> : null}
 

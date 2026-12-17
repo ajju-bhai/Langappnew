@@ -13,13 +13,15 @@ export interface ProgressRingProps {
   size?: number;
   strokeWidth?: number;
   tone?: Exclude<ChipTone, 'neutral'> | 'secondary' | 'streak';
+  /** Colour of the empty ring (default surfaceAlt; pass surface on a tinted card). */
+  trackColor?: string;
   /** Content rendered in the centre (number, icon, text). */
   children?: React.ReactNode;
   label?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-export function ProgressRing({ value, size = 96, strokeWidth, tone = 'primary', children, label, style }: ProgressRingProps) {
+export function ProgressRing({ value, size = 96, strokeWidth, tone = 'primary', trackColor, children, label, style }: ProgressRingProps) {
   const theme = useTheme();
   const reduce = useReducedMotion();
   const clamped = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
@@ -41,7 +43,7 @@ export function ProgressRing({ value, size = 96, strokeWidth, tone = 'primary', 
       style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}
     >
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={theme.colors.surfaceAlt} strokeWidth={sw} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={trackColor ?? theme.colors.surfaceAlt} strokeWidth={sw} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
