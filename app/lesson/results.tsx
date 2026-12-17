@@ -15,10 +15,14 @@ const num = (v: string | string[] | undefined, fallback = 0): number => {
 };
 const str = (v: string | string[] | undefined): string => (Array.isArray(v) ? (v[0] ?? '') : (v ?? ''));
 
-/** Shown after a lesson. recordLesson was already called by the lesson route; this screen only awards a kids sticker. */
+/**
+ * Shown after a lesson. recordLesson was already called by the lesson route; this screen only awards a kids sticker.
+ * `xp` is the XP actually paid (replays of a 3-star lesson pay half). `prevStreak` is the streak before the lesson,
+ * for a milestone banner: `streakMilestone(prevStreak, streakNow)`.
+ */
 export default function LessonResultsRoute() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ lessonId?: string; stars?: string; xp?: string; accuracy?: string; correct?: string; total?: string; prevBest?: string; mistakes?: string }>();
+  const params = useLocalSearchParams<{ lessonId?: string; stars?: string; xp?: string; accuracy?: string; correct?: string; total?: string; prevBest?: string; prevStreak?: string; mistakes?: string }>();
   const info = useCourse();
   const profile = useActiveProfile();
   const { progress, awardSticker, streakNow } = useProgress();

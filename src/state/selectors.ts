@@ -4,7 +4,8 @@ import { SKILLS } from '../core/content/types';
 import { findLevel, isPlayableUnit, locateLesson } from '../core/content/query';
 import { glossaryEntry } from '../core/content/query';
 import type { GlossaryEntry } from '../core/content/types';
-import { continueLesson, currentStreak, isTestedOut, localDay, placementLevelIndex, unitCompletion, type Parental, type Progress, type UserProfile } from '../core/engine';
+import { continueLesson, currentStreak, isTestedOut, localDay, placementLevelIndex, streakStatus, unitCompletion, type Parental, type Progress, type StreakStatus, type UserProfile } from '../core/engine';
+import { courseDueCards, metWords } from '../core/play/words';
 import { dueCards, type SrsCard } from '../core/srs';
 
 export function streak(progress: Progress, now: number, tzOffsetMinutes: number): number {
@@ -18,7 +19,8 @@ export interface DayStats {
 }
 
 export function todayStats(progress: Progress, now: number, tzOffsetMinutes: number): DayStats {
-  return progress.activity[String(localDay(now, tzOffsetMinutes))] ?? { xp: 0, minutes: 0, lessons: 0 };
+  const a = progress.activity[String(localDay(now, tzOffsetMinutes))];
+  return a ? { xp: a.xp, minutes: a.minutes, lessons: a.lessons } : { xp: 0, minutes: 0, lessons: 0 };
 }
 export const todayMinutes = (p: Progress, now: number, tz: number): number => todayStats(p, now, tz).minutes;
 export const todayXp = (p: Progress, now: number, tz: number): number => todayStats(p, now, tz).xp;
@@ -114,7 +116,22 @@ export function dueReviewCount(cards: readonly SrsCard[], now: number): number {
   return dueCards(cards, now).length;
 }
 
-/** Number of distinct words/phrases the learner has met and passed. */
+/** Review cards of this course due now (cards of the learner's other languages are not counted). */
+export function courseDueCount(cards: readonly SrsCard[], course: Course, now: number): number {
+  return courseDueCards(cards, course, now).length;
+}
+
+/** Words of this course the learner has met and passed. */
+export function courseWordsCount(course: Course, progress: Progress): number {
+  return metWords(course, progress).length;
+}
+
+/** Streak now: days, practised today, freezes held / about to be used, best ever. */
+export function streakInfo(progress: Progress, now: number, tzOffsetMinutes: number): StreakStatus {
+  return streakStatus(progress, now, tzOffsetMinutes);
+}
+
+/** Number of distinct words/phrases the learner has met and passed (all languages; prefer `courseWordsCount`). */
 export function wordsKnownCount(progress: Progress): number {
   return progress.wordsKnown.length;
 }

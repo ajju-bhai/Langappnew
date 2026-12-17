@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   flattenUnits,
   getCourse,
@@ -31,6 +31,20 @@ import {
   type WritingRecord,
 } from '../core/engine';
 import { dueCards, type Grade, type SrsCard } from '../core/srs';
+import {
+  activityOn,
+  localDay,
+  practiceXpAllowed,
+  streakStatus,
+  type PracticeKind,
+  type StreakStatus,
+} from '../core/engine/progress';
+import { monthOf, streakCalendar, type CalendarCell } from '../core/play/calendar';
+import { chestReward, generateQuests, questBoard, type ChestReward, type ChestState, type QuestContext, type QuestRow } from '../core/play/quests';
+import { familyLeague, inLeague, leagueWinners, weeksWon, type LeagueBoard, type LeagueEntry, type LeagueRow } from '../core/play/league';
+import { courseCards, weakCards } from '../core/play/words';
+import { speedReadiness } from '../core/play/speed';
+import { courseMistakeCount } from '../core/play/mistakes';
 import { spellingOverview, spellingStages, spellingWordList, type SpellingResult, type SpellingSummary } from '../core/spelling';
 import { useAppStore } from './AppStore';
 import {
@@ -331,12 +345,160 @@ export function useSrs() {
   );
   const reviewCard = useCallback(
     (cardId: string, grade: Grade) => {
-      if (profileId) dispatch({ type: 'srsReview', profileId, cardId, grade, now: Date.now() });
+      if (profileId) dispatch({ type: 'srsReview', profileId, cardId, grade, now: Date.now(), tzOffsetMinutes: tzOffsetMinutesEast() });
     },
     [dispatch, profileId],
   );
   const getDue = useCallback((now: number = Date.now()) => dueCards(cards, now), [cards]);
   return { cards, addWords, review: reviewCard, getDue };
+}
+
+/**
+ * Review cards of the active profile's current course only (cards are stored per learner across all their languages,
+ * so badges, due counts and the review screen use this). `weak(n)` gives the n weakest cards of this course.
+ */
+export function useCourseSrs() {
+  const srs = useSrs();
+  const info = useCourse();
+  const course = info?.course;
+  const cards = useMemo(() => (course ? courseCards(srs.cards, course) : []), [srs.cards, course]);
+  const getDue = useCallback((now: number = Date.now()) => dueCards(cards, now), [cards]);
+  const weak = useCallback((n = 10) => (course ? weakCards(srs.cards, course, n) : []), [srs.cards, course]);
+  return { cards, allCards: srs.cards, getDue, weak, review: srs.review, addWords: srs.addWords };
+}
+
+/** Streak of the active profile: days, freezes, best, and the month calendar. */
+export function useStreak(): {
+  status: StreakStatus;
+  /** One month as Monday-first weeks (month0 = 0..11). */
+  calendar: (year: number, month0: number) => CalendarCell[][];
+  /** The month `offset` months before this one. */
+  month: (offset?: number) => { year: number; month0: number };
+} {
+  const { progress } = useProgress();
+  const status = useMemo(() => streakStatus(progress, Date.now(), tzOffsetMinutesEast()), [progress]);
+  const calendar = useCallback((year: number, month0: number) => streakCalendar(progress, year, month0, Date.now(), tzOffsetMinutesEast()), [progress]);
+  const month = useCallback((offset = 0) => monthOf(Date.now(), tzOffsetMinutesEast(), offset), []);
+  return { status, calendar, month };
+}
+
+/** Today's three quests with their progress, the chest and a way to open it. Stores the day's quests on first use. */
+export function useDailyQuests(): {
+  rows: QuestRow[];
+  doneCount: number;
+  chest: ChestState;
+  /** What the chest holds right now. */
+  reward: ChestReward;
+  /** Open the chest when it is ready; returns what was in it. */
+  claim: () => ChestReward | undefined;
+  track: UserProfile['track'];
+} {
+  const { state, dispatch } = useAppStore();
+  const profile = useActiveProfile();
+  const info = useCourse();
+  const { progress } = useProgress();
+  const profileId = profile?.id ?? null;
+  const track = profile?.track ?? 'adult';
+  const course = info?.course;
+  const cardCount = useMemo(() => (profileId && course ? courseCards(Object.values(state.srs[profileId] ?? {}), course).length : 0), [state.srs, profileId, course]);
+  const ctx: QuestContext = useMemo(
+    () => ({
+      track,
+      dailyMinutes: profile?.dailyMinutes,
+      limitMinutes: profile?.parental?.dailyLimitMinutes ?? null,
+      hasReviewCards: cardCount > 0,
+      hasSpelling: course ? spellingWordList(course).length > 0 : false,
+      canMatch: course ? speedReadiness(course, progress, track).ready : false,
+      mistakeCount: course ? courseMistakeCount(course, progress) : 0,
+    }),
+    [track, profile?.dailyMinutes, profile?.parental?.dailyLimitMinutes, cardCount, course, progress],
+  );
+  const tz = tzOffsetMinutesEast();
+  const board = useMemo(() => questBoard(progress, profileId ?? 'none', Date.now(), tz, ctx), [progress, profileId, tz, ctx]);
+  const storedDay = progress.quests?.day;
+  useEffect(() => {
+    if (!profileId || storedDay === board.day) return;
+    dispatch({ type: 'ensureQuests', profileId, quests: generateQuests(profileId, board.day, ctx), day: board.day });
+  }, [dispatch, profileId, storedDay, board.day, ctx]);
+  const reward = useMemo(() => chestReward(progress, track), [progress, track]);
+  const claim = useCallback(() => {
+    if (!profileId || board.chest !== 'ready') return undefined;
+    dispatch({ type: 'claimChest', profileId, track, now: Date.now(), tzOffsetMinutes: tzOffsetMinutesEast() });
+    return reward;
+  }, [dispatch, profileId, board.chest, track, reward]);
+  return { rows: board.rows, doneCount: board.doneCount, chest: board.chest, reward, claim, track };
+}
+
+/** The family league of every learner on this phone: this week's board, last week's winners and weeks won. */
+export function useFamilyLeague(weekOffset = 0): {
+  board: LeagueBoard;
+  lastWeekWinners: LeagueRow[];
+  weeksWon: number;
+  /** Learners taking part (a league needs at least 2). */
+  players: number;
+  /** The active learner takes part. */
+  takingPart: boolean;
+  setTakingPart: (on: boolean) => void;
+} {
+  const { state, dispatch } = useAppStore();
+  const activeId = state.activeProfileId;
+  const entries: LeagueEntry[] = useMemo(() => state.profiles.map((p) => ({ profile: p, progress: state.progress[p.id] ?? emptyProgress() })), [state.profiles, state.progress]);
+  const tz = tzOffsetMinutesEast();
+  return useMemo(() => {
+    const now = Date.now();
+    const me = state.profiles.find((p) => p.id === activeId);
+    return {
+      board: familyLeague(entries, now, tz, activeId, weekOffset),
+      lastWeekWinners: leagueWinners(familyLeague(entries, now, tz, activeId, weekOffset + 1)),
+      weeksWon: activeId ? weeksWon(activeId, entries, now, tz) : 0,
+      players: state.profiles.filter((p) => inLeague(p)).length,
+      takingPart: me ? inLeague(me) : false,
+      setTakingPart: (on: boolean) => {
+        if (activeId) dispatch({ type: 'updatePrefs', profileId: activeId, patch: { familyLeague: on }, now: Date.now() });
+      },
+    };
+  }, [entries, tz, activeId, weekOffset, state.profiles, dispatch]);
+}
+
+/** Save a quick match round or a Fix mistakes session for the active profile; `save` returns the XP actually paid. */
+export function usePractice(): {
+  save: (kind: PracticeKind, xp: number, minutes: number, extra?: { matches?: number; fixedIds?: string[] }) => number;
+  /** XP that `save` would pay now (daily ceilings applied). */
+  allowed: (kind: PracticeKind, xp: number) => number;
+  /** Best quick match round in this course. */
+  speedBest: number;
+  /** Quick match round XP already earned today. */
+  roundXpToday: number;
+  /** Mistakes waiting to be fixed in this course. */
+  mistakeCount: number;
+} {
+  const { dispatch } = useAppStore();
+  const profile = useActiveProfile();
+  const info = useCourse();
+  const { progress } = useProgress();
+  const profileId = profile?.id ?? null;
+  const course = info?.course;
+  const courseId = course?.id ?? null;
+  const allowed = useCallback((kind: PracticeKind, xp: number) => practiceXpAllowed(progress, kind, xp, Date.now(), tzOffsetMinutesEast()), [progress]);
+  const save = useCallback(
+    (kind: PracticeKind, xp: number, minutes: number, extra: { matches?: number; fixedIds?: string[] } = {}) => {
+      if (!profileId || !courseId) return 0;
+      const now = Date.now();
+      const tz = tzOffsetMinutesEast();
+      const paid = practiceXpAllowed(progress, kind, xp, now, tz);
+      dispatch({ type: 'recordPractice', profileId, kind, courseId, xp, minutes, matches: extra.matches, fixedIds: extra.fixedIds, now, tzOffsetMinutes: tz });
+      return paid;
+    },
+    [dispatch, profileId, courseId, progress],
+  );
+  const roundXpToday = activityOn(progress, localDay(Date.now(), tzOffsetMinutesEast())).roundXp ?? 0;
+  return {
+    save,
+    allowed,
+    speedBest: courseId ? (progress.speedBest?.[courseId] ?? 0) : 0,
+    roundXpToday,
+    mistakeCount: course ? courseMistakeCount(course, progress) : 0,
+  };
 }
 
 /** Spelling practice for the active profile's course: stages, word records, overview and a way to save a session. */

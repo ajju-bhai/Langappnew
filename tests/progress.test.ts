@@ -171,7 +171,7 @@ test('recordLessonResult keeps best values, sums stars, dedupes words', () => {
   assert.equal(p.completedLessons['a']!.stars, 3);
   assert.equal(p.completedLessons['a']!.attempts, 2);
   assert.equal(p.stars, 5);
-  assert.equal(p.xp, 150);
+  assert.equal(p.xp, 125, 'replaying a lesson already finished with 3 stars pays half (50 + 25 + 50)');
   assert.deepEqual(p.wordsKnown, ['sun', 'apple', 'pig']);
   assert.deepEqual(nextLesson(units, p), { unitIndex: 1, lessonId: 'c' });
 });
@@ -330,4 +330,15 @@ test('progress v2 helpers: draft, submit, pronunciation, placement; normalizePro
   assert.equal(defaultPrefs('kids').speechRate, 0.85);
   assert.equal(defaultPrefs('adult').speechRate, 1);
   assert.deepEqual(defaultParental(), { allowSkip: false, allowFreeBrowse: false, dailyLimitMinutes: null, speakingEnabled: true });
+});
+
+test('recordLessonResult: replays of 3-star lessons pay half, perfect lessons are counted, wrong answers are kept to fix', () => {
+  let p = recordLessonResult(emptyProgress(), 'a', { ...summary(1, 3), mistakes: [] }, [], T0);
+  p = recordLessonResult(p, 'a', { ...summary(0.8, 2), mistakes: ['a.e1'] }, [], T0 + 1);
+  const day = String(localDay(T0, 0));
+  assert.equal(p.xp, 75);
+  assert.equal(p.activity[day]!.xp, 75);
+  assert.equal(p.activity[day]!.perfect, 1);
+  assert.deepEqual(p.mistakes, { 'a.e1': T0 + 1 });
+  assert.equal(p.completedLessons['a']!.stars, 3);
 });

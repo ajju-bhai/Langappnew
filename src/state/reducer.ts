@@ -4,8 +4,11 @@ import {
   defaultParental,
   defaultPrefs,
   emptyProgress,
+  lessonXpAwarded,
   recordLessonResult,
   recordPlacementResult,
+  recordPracticeResult,
+  recordReviewTick,
   mergeProgress,
   recordPronunciationAttempt,
   recordSpellingSession,
@@ -14,12 +17,16 @@ import {
   submitWritingResult,
   updateStreak,
   type Parental,
+  type PracticeKind,
   type Prefs,
+  type QuestItem,
   type Progress,
   type SessionSummary,
   type UserProfile,
 } from '../core/engine';
 import type { SpellingResult, SpellingSummary } from '../core/spelling';
+import { claimChest } from '../core/play/quests';
+import type { AgeTrack } from '../core/content/types';
 import { migrateState, STATE_VERSION } from './migrate';
 import { enqueue, type OutboxItem } from './sync';
 
@@ -84,7 +91,25 @@ export type AppAction =
   | { type: 'updateParental'; profileId: string; patch: Partial<Parental>; now: number }
   | { type: 'resetProgress'; profileId: string; now: number }
   | { type: 'srsAddCards'; profileId: string; cardIds: string[]; now: number }
-  | { type: 'srsReview'; profileId: string; cardId: string; grade: Grade; now: number }
+  /** Grading a review card also counts toward today's activity (reviews, capped XP, minutes, streak from the 5th review). */
+  | { type: 'srsReview'; profileId: string; cardId: string; grade: Grade; now: number; tzOffsetMinutes?: number }
+  /** A quick match round or a Fix mistakes session. */
+  | {
+      type: 'recordPractice';
+      profileId: string;
+      kind: PracticeKind;
+      courseId: string;
+      xp: number;
+      minutes: number;
+      matches?: number;
+      fixedIds?: string[];
+      now: number;
+      tzOffsetMinutes: number;
+    }
+  /** Store today's daily quests (no-op when quests for `day` are already stored). */
+  | { type: 'ensureQuests'; profileId: string; quests: QuestItem[]; day: number }
+  /** Open today's quest chest (no-op unless it is ready). */
+  | { type: 'claimChest'; profileId: string; track: AgeTrack; now: number; tzOffsetMinutes: number }
   | { type: 'ackOutbox'; ids: string[] }
   | { type: 'setTesterMode'; enabled: boolean }
   | { type: 'resetAll' };
@@ -160,6 +185,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'recordLesson': {
       const prev = state.progress[action.profileId];
       if (!prev) return state;
+      const xp = lessonXpAwarded(action.summary.xp, prev.completedLessons[action.lessonId]);
       let next = recordLessonResult(prev, action.lessonId, action.summary, action.words, action.now, { tzOffsetMinutes: action.tzOffsetMinutes, minutes: action.minutes });
       next = updateStreak(next, action.now, action.tzOffsetMinutes);
       return {
@@ -168,7 +194,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         outbox: enqueue(state.outbox, {
           profileId: action.profileId,
           op: 'progress.lesson',
-          payload: { lessonId: action.lessonId, stars: action.summary.stars, accuracy: action.summary.accuracy, xp: action.summary.xp },
+          payload: { lessonId: action.lessonId, stars: action.summary.stars, accuracy: action.summary.accuracy, xp },
           createdAt: action.now,
         }),
       };
@@ -288,10 +314,54 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const card = cards?.[action.cardId];
       if (!cards || !card) return state;
       const updated = review(card, action.grade, action.now);
+      const prog = state.progress[action.profileId];
       return {
         ...state,
         srs: { ...state.srs, [action.profileId]: { ...cards, [card.id]: updated } },
+        ...(prog ? { progress: { ...state.progress, [action.profileId]: recordReviewTick(prog, action.grade, action.now, action.tzOffsetMinutes ?? 0) } } : {}),
         outbox: enqueue(state.outbox, { profileId: action.profileId, op: 'srs.review', payload: updated, createdAt: action.now }),
+      };
+    }
+    case 'recordPractice': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      const next = recordPracticeResult(
+        prev,
+        { kind: action.kind, courseId: action.courseId, xp: action.xp, minutes: action.minutes, matches: action.matches, fixedIds: action.fixedIds },
+        action.now,
+        action.tzOffsetMinutes,
+      );
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: next },
+        outbox: enqueue(state.outbox, {
+          profileId: action.profileId,
+          op: 'progress.practice',
+          payload: { kind: action.kind, courseId: action.courseId, xp: next.xp - prev.xp, matches: action.matches, fixed: action.fixedIds?.length ?? 0 },
+          createdAt: action.now,
+        }),
+      };
+    }
+    case 'ensureQuests': {
+      const prev = state.progress[action.profileId];
+      if (!prev || prev.quests?.day === action.day || action.quests.length === 0) return state;
+      return { ...state, progress: { ...state.progress, [action.profileId]: { ...prev, quests: { day: action.day, items: action.quests } } } };
+    }
+    case 'claimChest': {
+      const prev = state.progress[action.profileId];
+      if (!prev) return state;
+      const next = claimChest(prev, action.track, action.now, action.tzOffsetMinutes);
+      if (next === prev) return state;
+      const sticker = next.stickers.find((id) => !prev.stickers.includes(id));
+      return {
+        ...state,
+        progress: { ...state.progress, [action.profileId]: next },
+        outbox: enqueue(state.outbox, {
+          profileId: action.profileId,
+          op: 'progress.chest',
+          payload: { freezes: next.freezes ?? 0, xp: next.xp - prev.xp, ...(sticker ? { stickerId: sticker } : {}) },
+          createdAt: action.now,
+        }),
       };
     }
     case 'ackOutbox': {

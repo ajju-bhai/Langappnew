@@ -11,6 +11,8 @@ export type OutboxOp =
   | 'progress.testout'
   | 'progress.reset'
   | 'progress.spelling'
+  | 'progress.practice'
+  | 'progress.chest'
   | 'profile.merge'
   | 'writing.submit'
   | 'profile.prefs'

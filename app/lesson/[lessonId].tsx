@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { findLesson, isKnownExercise, type SessionSummary } from '@/core';
+import { findLesson, isKnownExercise, lessonXpAwarded, type SessionSummary } from '@/core';
 import { Button, EmptyState, Screen } from '@/components';
 import { LessonPlayer } from '@/exercises';
 import { copy } from '@/exercises/copy';
@@ -14,7 +14,7 @@ export default function LessonRoute() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const info = useCourse();
   const profile = useActiveProfile();
-  const { progress, recordLesson } = useProgress();
+  const { progress, recordLesson, streakNow } = useProgress();
   const { addWords } = useSrs();
   const prevBest = useRef<number>(progress.completedLessons[lessonId ?? '']?.stars ?? 0);
 
@@ -29,6 +29,9 @@ export default function LessonRoute() {
   const onFinish = useCallback(
     (summary: SessionSummary, fin: FinishInfo) => {
       if (!lesson) return;
+      // Read before recording: replays of a 3-star lesson pay half, and the results screen celebrates streak milestones.
+      const xp = lessonXpAwarded(summary.xp, progress.completedLessons[lesson.id]);
+      const prevStreak = streakNow;
       recordLesson(lesson.id, summary, lesson.words ?? [], fin.minutes);
       if (lesson.words?.length) addWords(lesson.words);
       router.replace({
@@ -36,16 +39,17 @@ export default function LessonRoute() {
         params: {
           lessonId: lesson.id,
           stars: String(summary.stars),
-          xp: String(summary.xp),
+          xp: String(xp),
           accuracy: String(summary.accuracy),
           correct: String(summary.correct),
           total: String(summary.total),
           prevBest: String(prevBest.current),
+          prevStreak: String(prevStreak),
           mistakes: mistakeIds(summary.entries).join(','),
         },
       });
     },
-    [lesson, recordLesson, addWords, router],
+    [lesson, recordLesson, addWords, router, progress.completedLessons, streakNow],
   );
 
   if (!lesson || !playable) {

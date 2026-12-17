@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { appReducer, initialState, toPersisted } from '../src/state/reducer';
 import { migrateState, STATE_VERSION } from '../src/state/migrate';
-import { defaultParental, defaultPrefs, flattenLessons, getCourse, LEGACY_LESSON_IDS } from '../src/core';
+import { defaultParental, defaultPrefs, emptyProgress, flattenLessons, getCourse, LEGACY_LESSON_IDS } from '../src/core';
 
 /** A real v1 snapshot as written by the previous app version (STORAGE_KEY wordtrail.state.v1). */
 const V1 = {
@@ -118,4 +118,43 @@ test('hydrate action runs the migration; v1 JSON survives a reducer round trip',
   assert.deepEqual(back.progress, s.progress);
   assert.deepEqual(back.profiles, s.profiles);
   assert.equal(appReducer(initialState, { type: 'hydrate', state: 'corrupt' }).hydrated, true);
+});
+
+test('old saves load without any play fields; emptyProgress and STATE_VERSION are unchanged', () => {
+  const m = migrateState(JSON.parse(JSON.stringify(V1)))!;
+  assert.equal(STATE_VERSION, 2);
+  for (const p of Object.values(m.progress)) {
+    for (const k of ['freezes', 'frozenDays', 'bestStreak', 'quests', 'speedBest', 'mistakes'] as const) assert.equal(p[k], undefined, k);
+  }
+  assert.deepEqual(Object.keys(emptyProgress()).sort(), ['activity', 'completedLessons', 'pronunciation', 'stars', 'stickers', 'streak', 'testOuts', 'wordsKnown', 'writing', 'xp']);
+});
+
+test('play fields survive a round trip; malformed ones are dropped or clamped', () => {
+  const day = 20_600;
+  const raw = JSON.parse(JSON.stringify(V1));
+  raw.version = 2;
+  raw.progress.prof_a = {
+    ...raw.progress.prof_a,
+    freezes: 1, frozenDays: [day - 2], bestStreak: 12, speedBest: { 'en-adult': 14 }, mistakes: { 'en-adult.a1.u1.l1.e1': 1_700_000_000_000 },
+    quests: { day, items: [{ kind: 'xp', target: 30 }], claimedAt: 1_700_000_000_000 },
+    activity: { [String(day)]: { xp: 20, lessons: 1, minutes: 3, perfect: 1, reviews: 4, reviewXp: 4, rounds: 1, roundXp: 9, fixed: 2, fixXp: 20, bonusXp: 20, spelled: 5 } },
+  };
+  raw.progress.prof_k = { ...raw.progress.prof_k, freezes: 7, frozenDays: 'x', quests: { day: 'today' }, speedBest: [1, 2], mistakes: { a: 'bad', b: 3 } };
+  raw.profiles[2].prefs = { ...defaultPrefs('adult'), familyLeague: false };
+  const m = migrateState(raw)!;
+  const a = m.progress['prof_a']!;
+  assert.equal(a.freezes, 1);
+  assert.deepEqual(a.frozenDays, [day - 2]);
+  assert.equal(a.bestStreak, 12);
+  assert.deepEqual(a.speedBest, { 'en-adult': 14 });
+  assert.equal(a.quests!.items[0]!.kind, 'xp');
+  assert.equal(a.activity[String(day)]!.bonusXp, 20);
+  assert.equal(m.profiles[2]!.prefs.familyLeague, false);
+  const k = m.progress['prof_k']!;
+  assert.equal(k.freezes, 2, 'freezes are clamped to the maximum');
+  assert.equal(k.frozenDays, undefined);
+  assert.equal(k.quests, undefined);
+  assert.equal(k.speedBest, undefined, 'an array is not a record of bests');
+  assert.deepEqual(k.mistakes, { b: 3 });
+  assert.deepEqual(migrateState(JSON.parse(JSON.stringify(m))), m, 'idempotent');
 });

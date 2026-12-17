@@ -150,3 +150,39 @@ test('hasProgressIn looks only at lessons of that course', () => {
   assert.equal(hasProgressIn(undefined, p), false);
   assert.equal(hasProgressIn('hi-teen', undefined), false);
 });
+
+// ---------------------------------------------------------------- joining learners keeps play data
+
+import { appReducer, initialState } from '../src/state/reducer';
+import { familyLeague, localDay } from '../src/core';
+
+test('joining two records keeps freezes, best streak, quick match bests and mistakes', () => {
+  const T = Date.UTC(2026, 5, 10, 9);
+  let s = { ...initialState, hydrated: true };
+  s = appReducer(s, { type: 'addProfile', profile: mk('a', 'Ajaai', 'adult', T), now: T });
+  s = appReducer(s, { type: 'addProfile', profile: mk('b', 'Ajaai', 'adult', T + 1), now: T + 1 });
+  s = {
+    ...s,
+    progress: {
+      ...s.progress,
+      a: { ...s.progress['a']!, freezes: 1, bestStreak: 4, speedBest: { 'en-adult': 9 }, mistakes: { e1: T } },
+      b: { ...s.progress['b']!, freezes: 2, bestStreak: 11, speedBest: { 'en-adult': 15, 'fr-adult': 8 }, mistakes: { e2: T + 5 } },
+    },
+  };
+  const j = appReducer(s, { type: 'mergeProfiles', keepId: 'a', dropId: 'b', now: T + 2 });
+  const p = j.progress['a']!;
+  assert.equal(p.freezes, 2);
+  assert.equal(p.bestStreak, 11);
+  assert.deepEqual(p.speedBest, { 'en-adult': 15, 'fr-adult': 8 });
+  assert.deepEqual(p.mistakes, { e1: T, e2: T + 5 });
+});
+
+test('the family league lists every learner on the phone who takes part', () => {
+  const T = Date.UTC(2026, 5, 10, 9);
+  const day = String(localDay(T, 0));
+  const kid = { ...mk('k', 'Mia', 'kids', T), avatar: 'owl' };
+  const off = { ...mk('o', 'Raj', 'adult', T), prefs: { ...defaultPrefs('adult'), familyLeague: false } };
+  const p = (xp: number) => ({ ...emptyProgress(), activity: { [day]: { xp, lessons: 1, minutes: 5 } } });
+  const b = familyLeague([{ profile: mk('a', 'Ajaai', 'adult', T), progress: p(40) }, { profile: kid, progress: p(70) }, { profile: off, progress: p(500) }], T, 0, 'a');
+  assert.deepEqual(b.rows.map((r) => [r.name, r.rank, r.track]), [['Mia', 1, 'kids'], ['Ajaai', 2, 'adult']]);
+});

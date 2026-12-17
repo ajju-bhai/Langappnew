@@ -18,3 +18,4 @@ export * from './writing/analyze';
 export * from './writing/rules';
 export * from './writing/grader';
 export * from './spelling';
+export * from './play';

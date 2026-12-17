@@ -91,7 +91,8 @@ test('recordLesson writes activity for the local day (minutes optional)', () => 
   s = appReducer(s, { type: 'recordLesson', profileId: 'p1', lessonId: 'L1', summary, words: [], now: T1, tzOffsetMinutes: 330, minutes: 6 });
   s = appReducer(s, { type: 'recordLesson', profileId: 'p1', lessonId: 'L2', summary, words: [], now: T1 + 1000, tzOffsetMinutes: 330 });
   const a = s.progress['p1']!.activity[String(localDay(T1, 330))]!;
-  assert.deepEqual(a, { xp: 100, lessons: 2, minutes: 6 + 2 });
+  // Both lessons were 3-star lessons with scored exercises, so the daily quest counter `perfect` counts them.
+  assert.deepEqual(a, { xp: 100, lessons: 2, minutes: 6 + 2, perfect: 2 });
 });
 
 test('recordPlacement / recordTestOut (with level coverage) / outbox ops', () => {
@@ -235,4 +236,72 @@ test('selectors: skill mastery %, words known, due reviews, continue lesson, lev
   assert.equal(dueReviewCount([fresh, later], NOW + 2 * DAY), 2);
   assert.equal(cardGlossary(getCourse('en-adult')!, 'bill')?.meaning.startsWith('The paper'), true);
   assert.equal(cardGlossary(getCourse('en-adult')!, 'zzz'), undefined);
+});
+
+// ---------------------------------------------------------------- practice and play actions
+
+import { generateQuests, MAX_FREEZES } from '../src/core';
+
+test('srsReview counts toward the day: reviews, capped XP, streak from the 5th review', () => {
+  let s = withProfile();
+  s = appReducer(s, { type: 'srsAddCards', profileId: 'p1', cardIds: ['a', 'b', 'c', 'd', 'e'], now: T1 });
+  for (const id of ['a', 'b', 'c', 'd']) s = appReducer(s, { type: 'srsReview', profileId: 'p1', cardId: id, grade: 'good', now: T1, tzOffsetMinutes: 330 });
+  assert.equal(s.progress['p1']!.streak.count, 0);
+  s = appReducer(s, { type: 'srsReview', profileId: 'p1', cardId: 'e', grade: 'again', now: T1, tzOffsetMinutes: 330 });
+  const p = s.progress['p1']!;
+  assert.equal(p.streak.count, 1);
+  assert.equal(p.xp, 4);
+  assert.equal(p.activity[String(localDay(T1, 330))]!.reviews, 5);
+  // without a time zone the review still counts (UTC day)
+  const u = appReducer(s, { type: 'srsReview', profileId: 'p1', cardId: 'a', grade: 'good', now: T1 + 1 });
+  assert.equal(u.progress['p1']!.xp, 5);
+});
+
+test('recordPractice applies the daily ceiling, saves the best round and queues an outbox item', () => {
+  let s = withProfile();
+  for (let i = 0; i < 4; i++) s = appReducer(s, { type: 'recordPractice', profileId: 'p1', kind: 'speed', courseId: 'en-kids', xp: 20, minutes: 2, matches: 10 + i, now: T1 + i, tzOffsetMinutes: 0 });
+  const p = s.progress['p1']!;
+  assert.equal(p.xp, 60);
+  assert.equal(p.speedBest!['en-kids'], 13);
+  assert.equal(p.streak.count, 1);
+  assert.equal(s.outbox[s.outbox.length - 1]!.op, 'progress.practice');
+  assert.deepEqual((s.outbox[s.outbox.length - 1]!.payload as { xp: number }).xp, 0);
+  assert.equal(appReducer(s, { type: 'recordPractice', profileId: 'ghost', kind: 'speed', courseId: 'x', xp: 5, minutes: 1, now: T1, tzOffsetMinutes: 0 }), s);
+});
+
+test('lesson replays of a 3-star lesson pay half through the reducer too', () => {
+  let s = withProfile();
+  s = appReducer(s, { type: 'recordLesson', profileId: 'p1', lessonId: 'L1', summary, words: [], now: T0, tzOffsetMinutes: 0 });
+  s = appReducer(s, { type: 'recordLesson', profileId: 'p1', lessonId: 'L1', summary, words: [], now: T0 + 1, tzOffsetMinutes: 0 });
+  assert.equal(s.progress['p1']!.xp, 75);
+  assert.equal((s.outbox[s.outbox.length - 1]!.payload as { xp: number }).xp, 25);
+});
+
+test('ensureQuests stores the day once; claimChest opens a ready chest once (kids get a sticker)', () => {
+  let s = withProfile();
+  const day = localDay(T1, 0);
+  const quests = [{ kind: 'lessons' as const, target: 1 }];
+  s = appReducer(s, { type: 'ensureQuests', profileId: 'p1', quests, day });
+  assert.deepEqual(s.progress['p1']!.quests, { day, items: quests });
+  assert.equal(appReducer(s, { type: 'ensureQuests', profileId: 'p1', quests: generateQuests('p1', day, { track: 'kids', hasReviewCards: false, hasSpelling: false, canMatch: false, mistakeCount: 0 }), day }), s, 'same day: no-op');
+  assert.equal(appReducer(s, { type: 'claimChest', profileId: 'p1', track: 'kids', now: T1, tzOffsetMinutes: 0 }), s, 'not ready yet');
+  s = appReducer(s, { type: 'recordLesson', profileId: 'p1', lessonId: 'L1', summary, words: [], now: T1, tzOffsetMinutes: 0 });
+  s = appReducer(s, { type: 'claimChest', profileId: 'p1', track: 'kids', now: T1, tzOffsetMinutes: 0 });
+  const p = s.progress['p1']!;
+  assert.equal(p.freezes, 1);
+  assert.ok(p.freezes! <= MAX_FREEZES);
+  assert.equal(p.stickers.length, 1);
+  assert.equal(p.quests!.claimedAt, T1);
+  assert.equal(s.outbox[s.outbox.length - 1]!.op, 'progress.chest');
+  assert.equal(appReducer(s, { type: 'claimChest', profileId: 'p1', track: 'kids', now: T1 + 5, tzOffsetMinutes: 0 }), s, 'once a day');
+  const next = appReducer(s, { type: 'ensureQuests', profileId: 'p1', quests, day: day + 1 });
+  assert.equal(next.progress['p1']!.quests!.day, day + 1);
+  assert.equal(next.progress['p1']!.quests!.claimedAt, undefined);
+});
+
+test('the family league switch is a pref (undefined means taking part)', () => {
+  let s = withProfile();
+  assert.equal(s.profiles[0]!.prefs.familyLeague, undefined);
+  s = appReducer(s, { type: 'updatePrefs', profileId: 'p1', patch: { familyLeague: false }, now: T1 });
+  assert.equal(s.profiles[0]!.prefs.familyLeague, false);
 });
