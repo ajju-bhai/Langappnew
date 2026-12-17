@@ -5,6 +5,7 @@ import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useShare
 import { useTheme } from '../design/theme';
 import { Icon } from '../icons/Icon';
 import { PressableScale } from './PressableScale';
+import { speakWithVoice } from '../speech/voice';
 
 export interface AudioButtonProps {
   /** Text to speak with the device voice. */
@@ -37,7 +38,7 @@ export function AudioButton({ text, lang = 'en-US', rate, label, size = 'md', va
 
   const play = useCallback(() => {
     Speech.stop();
-    Speech.speak(text, {
+    speakWithVoice(text, {
       language: lang,
       rate: rate ?? (slow ? 0.6 : 1),
       onStart: () => {

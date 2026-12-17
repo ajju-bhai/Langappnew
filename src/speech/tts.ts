@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Speech from 'expo-speech';
 import { usePrefs } from '@/state/hooks';
 import { effectiveRate } from '@/exercises/logic/speak';
+import { speakWithVoice } from './voice';
 
 export interface SpeakOptions {
   /** BCP-47 locale, e.g. 'en-US'. */
@@ -25,7 +26,7 @@ export function speakText(text: string, { lang, rate = 1, pitch = 1, onStart, on
   Speech.stop()
     .catch(quiet)
     .then(() => {
-      Speech.speak(t, { language: lang, rate, pitch, onStart, onDone, onStopped: onDone, onError: onDone });
+      speakWithVoice(t, { language: lang, rate, pitch, onStart, onDone, onStopped: onDone, onError: onDone });
     });
 }
 
@@ -70,7 +71,7 @@ export function playScript(lines: readonly ScriptLine[], opts: { lang: string; r
       return;
     }
     opts.onLine?.(i);
-    Speech.speak(lines[i]!.text, {
+    speakWithVoice(lines[i]!.text, {
       language: opts.lang,
       rate: opts.rate ?? 1,
       pitch: pitches[i],

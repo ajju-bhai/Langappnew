@@ -18,6 +18,7 @@ import { useTheme } from '@/design/theme';
 import { t } from '@/i18n/ui.en';
 import { useCourse, useGradeContext, useParental, usePrefs } from '@/state/hooks';
 import { stopSpeech } from '@/speech/tts';
+import { warnIfNoVoice } from '@/speech/voice';
 import { ExerciseView } from './ExerciseView';
 import { copy } from './copy';
 import { useHaptics } from './feedback';
@@ -42,6 +43,9 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
   const h = useHaptics();
   const kids = theme.isKids;
   const locale = info?.ttsLocale ?? 'en-US';
+  useEffect(() => {
+    if (!locale.toLowerCase().startsWith('en')) warnIfNoVoice(locale);
+  }, [locale]);
 
   const [s, dispatch] = useReducer(sessionReducer, 0, () =>
     startSession(lesson ?? { id: quizId ?? 'quiz', exercises: quizItems ?? [] }, {

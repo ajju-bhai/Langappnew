@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
+import { warmUpVoices } from '@/speech/voice';
 import { Baloo2_500Medium, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
@@ -44,6 +45,10 @@ function Shell() {
   useEffect(() => {
     if (hydrated) SplashScreen.hideAsync().catch(() => undefined);
   }, [hydrated]);
+
+  useEffect(() => {
+    warmUpVoices();
+  }, []);
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.bg }]}>
