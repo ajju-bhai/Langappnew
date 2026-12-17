@@ -31,6 +31,12 @@ import {
   kidsLevelHeroes,
   familyHero,
   learnerColors,
+  pageSpecs,
+  pageKeyFor,
+  pageWashFor,
+  relativeLuminance,
+  hexToRgb,
+  status,
   type ColorRoles,
   type Scheme,
   type Track,
@@ -38,9 +44,14 @@ import {
 
 const TRACKS: Track[] = ['adult', 'teen', 'kids'];
 const SCHEMES: Scheme[] = ['light', 'dark'];
+const LANGS = ['en', 'fr', 'hi', 'ta', 'de', 'ja'] as const;
 
+/** Every track, scheme and language (each language has its own page colours). The track label carries the language. */
 function each(fn: (track: Track, scheme: Scheme, c: ColorRoles) => void) {
-  for (const t of TRACKS) for (const s of SCHEMES) fn(t, s, buildTheme({ track: t, scheme: s }).colors);
+  for (const t of TRACKS) for (const s of SCHEMES) for (const l of LANGS) fn(`${t}` as Track, s, buildTheme({ track: t, scheme: s, lang: l }).colors);
+}
+function eachLang(fn: (track: Track, scheme: Scheme, lang: string) => void) {
+  for (const t of TRACKS) for (const s of SCHEMES) for (const l of LANGS) fn(t, s, l);
 }
 
 function check(label: string, fg: string, bg: string, min: number, ctx: string) {
@@ -337,7 +348,7 @@ test('French heroes: ink and muted ink >= 4.5:1 on every stop, used only when le
       assert.deepEqual(fr.hero, h);
       assert.equal(fr.lang, 'fr');
       assert.equal(fr.colourful, true);
-      assert.equal(buildTheme({ track: t, scheme: s }).colourful, t === 'kids', 'English teen and adult keep their calm look');
+      assert.equal(buildTheme({ track: t, scheme: s }).colourful, true, 'every track and language is colourful');
       assert.ok(candyAt(0, s).fill);
     }
 });
@@ -408,10 +419,11 @@ test('Japanese heroes: ink and muted ink >= 4.5:1 on every stop, used only when 
 
 test('pro tinted tiles: body text >= 4.5:1 on every tint, and tint ink still reads (>= 3:1) on plain surface', () => {
   for (const t of ['adult', 'teen'] as const)
-    for (const s of SCHEMES) {
-      const theme = buildTheme({ track: t, scheme: s });
+    for (const s of SCHEMES)
+    for (const l of LANGS) {
+      const theme = buildTheme({ track: t, scheme: s, lang: l });
       const c = theme.colors;
-      const ctx = `${t}/${s}`;
+      const ctx = `${t}/${s}/${l}`;
       // Tiles and rows filled with a tone's container: the title is plain text, the second line is the tone's ink.
       const pairs: [string, string, string][] = [
         ['primary', c.onPrimaryContainer, c.primaryContainer],
@@ -437,10 +449,11 @@ test('pro tinted tiles: body text >= 4.5:1 on every tint, and tint ink still rea
 
 test('colourful screens: every tint the lesson, course, profile and settings screens fill with keeps its text readable', () => {
   for (const t of TRACKS)
-    for (const s of SCHEMES) {
-      const theme = buildTheme({ track: t, scheme: s });
+    for (const s of SCHEMES)
+    for (const l of LANGS) {
+      const theme = buildTheme({ track: t, scheme: s, lang: l });
       const c = theme.colors;
-      const ctx = `${t}/${s}`;
+      const ctx = `${t}/${s}/${l}`;
       const kids = t === 'kids';
       // Soft fills used by cards, rows and answer options on this track.
       const tints: [string, string][] = kids
@@ -492,4 +505,115 @@ test('colourful screens: kids answer options and the Quick match pictures keep t
     // Conversation bubbles from the other speaker use the secondary tint.
     check('text on secondaryContainer', theme.colors.text, theme.colors.secondaryContainer, 4.5, ctx);
   }
+});
+
+/* ------------------------------------------------------------------ colour everywhere: page washes, bars, inputs */
+
+/** Chroma (max - min channel, 0..255): how far a colour is from grey. */
+function chroma(hex: string): number {
+  const [r, g, b] = hexToRgb(hex);
+  return Math.max(r, g, b) - Math.min(r, g, b);
+}
+
+test('page washes: every language and English track has its own wash, picked by track and language', () => {
+  assert.equal(pageKeyFor('adult', 'en'), 'en-adult');
+  assert.equal(pageKeyFor('teen', 'en'), 'en-teen');
+  assert.equal(pageKeyFor('kids', 'ta'), 'kids');
+  for (const l of ['fr', 'hi', 'ta', 'de', 'ja'] as const) {
+    assert.equal(pageKeyFor('adult', l), l);
+    assert.equal(pageKeyFor('teen', l), l);
+  }
+  assert.equal(pageKeyFor('adult', 'xx'), 'en-adult', 'unknown languages fall back to the English track wash');
+  eachLang((t, s, l) => {
+    const th = buildTheme({ track: t, scheme: s, lang: l });
+    assert.deepEqual(th.wash, pageWashFor(t, s, l));
+    assert.equal(th.colors.bg, th.wash[0], `${t}/${s}/${l}: solid bg is the top of the wash`);
+  });
+  const keys = Object.keys(pageSpecs);
+  for (const s of SCHEMES) assert.equal(new Set(keys.map((k) => pageSpecs[k as keyof typeof pageSpecs][s].join())).size, keys.length, `${s}: washes differ`);
+});
+
+test('page washes are clearly coloured: pale tints in light (not grey-white), deep colours in dark (not near-black)', () => {
+  for (const [k, spec] of Object.entries(pageSpecs)) {
+    for (const stop of spec.light) {
+      assert.ok(chroma(stop) >= 14, `${k} light ${stop} is too grey (chroma ${chroma(stop)})`);
+      assert.ok(relativeLuminance(stop) <= 0.93, `${k} light ${stop} is too close to white`);
+    }
+    for (const stop of spec.dark) {
+      assert.ok(chroma(stop) >= 20, `${k} dark ${stop} is too grey (chroma ${chroma(stop)})`);
+      assert.ok(Math.max(...hexToRgb(stop)) >= 0x26, `${k} dark ${stop} is too close to black`);
+    }
+    // The stops are different hues, so the wash reads as a gentle gradient rather than one flat colour.
+    assert.equal(new Set(spec.light).size, 3);
+    assert.equal(new Set(spec.dark).size, 3);
+  }
+});
+
+test('page washes: text, muted text, accents and status inks stay readable on every stop of every wash', () => {
+  eachLang((t, s, l) => {
+    const th = buildTheme({ track: t, scheme: s, lang: l });
+    const c = th.colors;
+    for (const stop of th.wash) {
+      const ctx = `${t}/${s}/${l}/wash ${stop}`;
+      check('text', c.text, stop, 4.5, ctx);
+      check('textMuted', c.textMuted, stop, 4.5, ctx);
+      check('textSubtle', c.textSubtle, stop, 3, ctx);
+      check('primaryText', c.primaryText, stop, 4.5, ctx);
+      for (const k of ['success', 'warning', 'danger', 'info'] as const) check(k, c[k], stop, 4.5, ctx);
+      check('borderStrong', c.borderStrong, stop, 3, ctx);
+      check('focus', c.focus, stop, 3, ctx);
+      check('primaryPressed (edge)', c.primaryPressed, stop, 3, ctx);
+      if (!th.isKids) for (const [k, v] of Object.entries(th.skills)) check(`skill ${k}`, v.fg, stop, 3, ctx);
+      else for (const [k, v] of Object.entries(th.candy)) check(`candy ${k} ink`, v.onContainer, stop, 4.5, ctx);
+    }
+  });
+});
+
+test('header bar, tab bar and typing boxes: tinted, and their text, icons and edges stay readable', () => {
+  eachLang((t, s, l) => {
+    const th = buildTheme({ track: t, scheme: s, lang: l });
+    const c = th.colors;
+    const ctx = `${t}/${s}/${l}`;
+    for (const [name, bg] of [['bar', c.bar], ['inputBg', c.inputBg]] as const) {
+      check(`text on ${name}`, c.text, bg, 4.5, ctx);
+      check(`textMuted on ${name}`, c.textMuted, bg, 4.5, ctx);
+      check(`primaryText on ${name}`, c.primaryText, bg, 4.5, ctx);
+      check(`borderStrong on ${name}`, c.borderStrong, bg, 3, ctx);
+      check(`focus on ${name}`, c.focus, bg, 3, ctx);
+      // Not plain white or grey.
+      assert.ok(chroma(bg) >= 8, `${ctx}: ${name} ${bg} reads as plain grey`);
+    }
+    // The active tab is a solid primary pill with its icon in onPrimary; the Practice tabs use each skill's colours.
+    check('onPrimary on primary (active tab)', c.onPrimary, c.primary, 4.5, ctx);
+    // Pro: a solid primary pill. Kids: a sunny pill outlined in the darker primary edge.
+    if (th.isKids) check('kids pill edge on bar', s === 'light' ? c.primaryPressed : c.primary, c.bar, 3, ctx);
+    else check('primary pill on bar', c.primary, c.bar, 3, ctx);
+    if (!th.isKids)
+      for (const [k, v] of Object.entries(th.skills)) {
+        check(`skill ${k} ink on bar`, v.fg, c.bar, 3, ctx);
+        check(`skill ${k} ink on its tab`, v.fg, v.container, 4.5, ctx);
+      }
+    // Focused pro inputs take the primary colour as their edge.
+    if (!th.isKids) check('primary focus edge on inputBg', c.primary, c.inputBg, 3, ctx);
+    // Typed answers: placeholder text uses textMuted, the disabled box keeps its text legible.
+    check('disabledText on disabledBg', c.disabledText, c.disabledBg, 3, ctx);
+    if (!th.isKids) {
+      for (const k of ['surface', 'surfaceAlt', 'surfaceRaised', 'disabledBg', 'skeleton'] as const) assert.ok(chroma(c[k]) >= (s === 'light' && k !== 'surfaceAlt' ? 3 : 8), `${ctx}: ${k} ${c[k]} reads as plain grey`);
+    }
+  });
+});
+
+test('status inks: light inks are dark enough for tinted pages and keep white text on their fills', () => {
+  for (const k of ['success', 'warning', 'danger', 'info'] as const) {
+    check(`white on ${k}`, '#FFFFFF', status[k].light, 4.5, 'light');
+  }
+});
+
+test('English heroes are bright multi-colour gradients (not dark navy): every stop is clearly coloured', () => {
+  for (const t of ['adult', 'teen'] as const)
+    for (const s of SCHEMES)
+      for (const stop of heroGradients[t][s].stops) {
+        assert.ok(chroma(stop) >= 90, `${t}/${s} hero stop ${stop} is too dull (chroma ${chroma(stop)})`);
+        assert.ok(relativeLuminance(stop) >= 0.03, `${t}/${s} hero stop ${stop} is too dark`);
+      }
 });

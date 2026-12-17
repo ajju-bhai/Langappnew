@@ -19,9 +19,13 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction, overline
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md, marginBottom: theme.spacing.md }, style]}>
       <View style={{ flex: 1 }}>
-        <Text variant={overline ? 'overline' : 'h3'} color={overline ? 'textMuted' : 'text'} accessibilityRole="header">
-          {title}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+          {/* A short accent bar in the track colour so section titles carry colour, not just grey type. */}
+          {overline ? null : <View style={{ width: 4, alignSelf: 'stretch', minHeight: 16, marginVertical: 3, borderRadius: 2, backgroundColor: theme.colors.primary }} />}
+          <Text variant={overline ? 'overline' : 'h3'} color={overline ? 'primaryText' : 'text'} accessibilityRole="header" style={{ flexShrink: 1 }}>
+            {title}
+          </Text>
+        </View>
         {subtitle ? (
           <Text variant="bodySm" color="textMuted">
             {subtitle}

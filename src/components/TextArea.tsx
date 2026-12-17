@@ -37,9 +37,9 @@ export const TextArea = forwardRef<TextInput, TextAreaProps>(function TextArea(
         style={{
           borderRadius: theme.radius.md,
           borderWidth: focused || error ? 2 : 1.5,
-          borderColor: error ? colors.danger : focused ? colors.focus : colors.borderStrong,
+          borderColor: error ? colors.danger : focused ? (theme.isKids ? colors.focus : colors.primary) : colors.borderStrong,
           // Teens and adults write on a soft pink (writing) tint.
-          backgroundColor: editable ? (theme.isKids ? colors.surface : theme.skills.writing.container) : colors.disabledBg,
+          backgroundColor: editable ? (theme.isKids ? colors.inputBg : theme.skills.writing.container) : colors.disabledBg,
           paddingHorizontal: theme.spacing.base,
           paddingTop: theme.spacing.md,
           paddingBottom: theme.spacing.sm,

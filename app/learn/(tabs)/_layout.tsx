@@ -8,12 +8,12 @@ import { Icon, type IconName } from '@/icons/Icon';
 import { useCourseSrs } from '@/state/hooks';
 import { copy } from '@/features/learn/copy';
 
-/** Material 3 style: the active tab sits on a soft pill so the current place is clear at a glance. */
+/** Material 3 style: the active tab sits on a solid, coloured pill so the current place is clear at a glance. */
 function TabIcon({ name, color, size, focused }: { name: IconName; color: string; size: number; focused: boolean }) {
   const theme = useTheme();
   return (
-    <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? theme.colors.primaryContainer : 'transparent' }}>
-      <Icon name={name} size={size - 2} color={focused ? theme.colors.onPrimaryContainer : color} />
+    <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? theme.colors.primary : 'transparent' }}>
+      <Icon name={name} size={size - 2} color={focused ? theme.colors.onPrimary : color} />
     </View>
   );
 }
@@ -36,7 +36,7 @@ export default function LearnTabs() {
           height: 74 + insets.bottom,
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.colors.bar,
           borderTopColor: theme.colors.border,
           ...theme.elevation.e2,
         },

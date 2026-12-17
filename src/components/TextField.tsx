@@ -23,7 +23,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   const { colors } = theme;
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
-  const border = error ? colors.danger : focused ? colors.focus : colors.borderStrong;
+  const border = error ? colors.danger : focused ? (theme.isKids ? colors.focus : colors.primary) : colors.borderStrong;
   const message = error ?? helper;
   return (
     <View style={containerStyle}>
@@ -40,7 +40,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           borderRadius: theme.radius.md,
           borderWidth: focused || error ? 2 : 1.5,
           borderColor: border,
-          backgroundColor: editable ? colors.surface : colors.disabledBg,
+          backgroundColor: editable ? colors.inputBg : colors.disabledBg,
         }}
       >
         {leadingIcon ? <Icon name={leadingIcon} size={20} color={colors.textMuted} /> : null}

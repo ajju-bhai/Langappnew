@@ -22,7 +22,8 @@ function KidsTabIcon({ name, color, focused, dot = false }: { name: IconName; co
         justifyContent: 'center',
         backgroundColor: focused ? theme.colors.primaryContainer : 'transparent',
         borderWidth: focused ? 2 : 0,
-        borderColor: theme.colors.primary,
+        // The darker orange edge keeps the pill's outline clear on the pale bar (the bright orange is too light there).
+        borderColor: theme.isDark ? theme.colors.primary : theme.colors.primaryPressed,
       }}
     >
       <Icon name={name} size={30} color={focused ? theme.colors.onPrimaryContainer : color} />
@@ -55,7 +56,7 @@ export default function KidsTabs() {
           height: 88 + insets.bottom,
           paddingBottom: insets.bottom + 8,
           paddingTop: 8,
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.colors.bar,
           borderTopColor: theme.colors.border,
           borderTopWidth: 2,
           borderTopLeftRadius: theme.radius.lg,

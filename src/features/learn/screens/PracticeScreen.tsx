@@ -102,9 +102,9 @@ export function PracticeScreen() {
 
       <Tabs
         items={[
-          { key: 'speak', label: copy.practice.speak, icon: 'speaking' },
-          { key: 'listen', label: copy.practice.listen, icon: 'listening' },
-          { key: 'write', label: copy.practice.write, icon: 'writing' },
+          { key: 'speak', label: copy.practice.speak, icon: 'speaking', skill: 'speaking' },
+          { key: 'listen', label: copy.practice.listen, icon: 'listening', skill: 'listening' },
+          { key: 'write', label: copy.practice.write, icon: 'writing', skill: 'writing' },
         ]}
         value={tab}
         onChange={(k) => {

@@ -189,3 +189,13 @@ Six Duolingo-style features, all offline. Logic lives in `src/core/play/` (pure,
 
 ### Small phones
 Tested at 360 and 320 dp wide with font scale 1.3: names wrap to two lines, quest and tool titles wrap instead of being cut, the calendar cells fill seven to a row (never below 28 dp), the quick match tiles keep two lines of text, and no new bottom tabs were added.
+
+## Colour everywhere
+Every screen, track and language is now clearly colourful, light and dark, without changing layout, shapes, fonts or icons.
+- **Page wash.** `<Screen>` draws `<PageWash>` (an SVG gradient from `theme.wash`) behind every page. Each English track and each language has its own wash in `pageSpecs` (tokens.ts): adult violet → pink → peach, teen teal → sky → lilac, kids a pale sunset, French blue → violet → raspberry, Hindi saffron → magenta → peacock, Tamil temple red → plum → green, German slate → red → gold, Japanese indigo → crimson → plum. Light washes are pale tints; dark washes are deep colours, never near-black. `colors.bg` is the wash's first stop. `pageKeyFor(track, lang)` picks the wash; `buildColors(track, scheme, lang)` now takes the language.
+- **Tinted roles.** Each wash has a `hue` that tints `surface`, `surfaceAlt`, `surfaceRaised`, `border`, `borderStrong`, `disabledBg` and the skeletons (light: near-white with a hint of the hue; dark: deep coloured cards). New roles: `bar` (top app bar, bottom tab bars, sticky footers) and `inputBg` (text fields).
+- **Heroes.** English adult is now violet → magenta → deep orange (#6D28D9 → #A21CAF → #C2410C) and teen teal → blue → violet (#0F766E → #1D4ED8 → #6D28D9), replacing the dark navy and dark green.
+- **Chrome.** The active bottom tab is a solid primary pill with an `onPrimary` icon on a tinted bar. `Tabs` items take `skill` (Practice Speak/Listen/Write and Writing Plan/Write/Check use their skill colours). `SectionHeader` titles get a short primary accent bar; overlines use `primaryText`. Text fields fill with `inputBg` and take the primary colour on focus; typed answers sit on the writing tint.
+- **Units.** `theme.colourful` is true for every track and language, so English units also cycle the candy colours.
+- **Contrast.** Light status inks moved one step darker (success #166534, warning #92400E, danger #B91C1C, info #1D4ED8), teen `primaryText` and learner accents to teal 800, kids learner accent to #9A3412, so text stays >= 4.5:1 on the tinted pages. tests/tokens.test.ts checks every track × scheme × language: text, muted text, accents and status inks on every wash stop, bars and inputs, and that washes and English heroes are not grey or dark navy.
+- Unit descriptions on the Course tab are no longer cut to two lines.

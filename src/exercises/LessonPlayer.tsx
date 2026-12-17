@@ -227,7 +227,7 @@ export function LessonPlayer({ lesson, quizItems, quizId, mode, onFinish, onClos
               {answerText && !NO_SPEAK_ANSWER.has(ex.type) ? <AudioButton text={answerText} lang={locale} rate={effectiveRate(prefs.speechRate)} label={copy.audio.hearAnswer} variant="tonal" /> : null}
             </FeedbackSheet>
           ) : (
-            <View style={{ paddingHorizontal: theme.layout.gutter, paddingTop: theme.spacing.md, paddingBottom: Math.max(insets.bottom, theme.spacing.base) + theme.spacing.xs, gap: theme.spacing.xs, backgroundColor: theme.colors.bg, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+            <View style={{ paddingHorizontal: theme.layout.gutter, paddingTop: theme.spacing.md, paddingBottom: Math.max(insets.bottom, theme.spacing.base) + theme.spacing.xs, gap: theme.spacing.xs, backgroundColor: theme.colors.bar, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
               <Button
                 label={teaching ? copy.continue : copy.check}
                 fullWidth

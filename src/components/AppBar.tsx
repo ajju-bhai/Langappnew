@@ -45,10 +45,10 @@ export function AppBar({ title, subtitle, variant = 'small', onBack, backLabel =
         }
       : { height: largeH, opacity: 1 },
   );
-  const hairline = useAnimatedStyle(() => ({ opacity: scrollY ? interpolate(scrollY.value, [0, 8], [0, 1], Extrapolation.CLAMP) : large ? 0 : 1 }));
+  const hairline = useAnimatedStyle(() => ({ opacity: transparent ? (scrollY ? interpolate(scrollY.value, [0, 8], [0, 1], Extrapolation.CLAMP) : large ? 0 : 1) : 1 }));
 
   return (
-    <View style={[{ paddingTop: safeTop ? insets.top : 0, backgroundColor: transparent ? 'transparent' : theme.colors.bg }, style]}>
+    <View style={[{ paddingTop: safeTop ? insets.top : 0, backgroundColor: transparent ? 'transparent' : theme.colors.bar }, style]}>
       <View style={{ height: BAR_H + (theme.isKids ? 8 : 0), flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.sm, gap: theme.spacing.xs }}>
         {onBack ? <IconButton icon="back" label={backLabel} onPress={onBack} /> : <View style={{ width: theme.spacing.md }} />}
         <Animated.View style={[{ flex: 1 }, smallTitle]}>

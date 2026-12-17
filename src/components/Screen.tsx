@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, View, type RefreshControlProps, type St
 import Animated, { useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../design/theme';
+import { PageWash } from './PageWash';
 
 export interface ScreenProps {
   children?: React.ReactNode;
@@ -16,6 +17,7 @@ export interface ScreenProps {
   padded?: boolean;
   /** Vertical gap between direct children. */
   gap?: number;
+  /** 'bg' (default) draws the page's colourful wash behind the screen; 'surface' is a flat card-coloured page. */
   background?: 'bg' | 'surface';
   edges?: Edge[];
   keyboardAvoiding?: boolean;
@@ -69,12 +71,17 @@ export function Screen({
     <>
       {typeof appBar === 'function' ? appBar(scrollY) : appBar}
       {body}
-      {footer ? <View style={{ paddingHorizontal: padded ? theme.layout.gutter : 0, paddingVertical: theme.spacing.md, backgroundColor: bg }}>{footer}</View> : null}
+      {footer ? (
+        <View style={{ paddingHorizontal: padded ? theme.layout.gutter : 0, paddingVertical: theme.spacing.md, backgroundColor: background === 'bg' ? theme.colors.bar : bg, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+          {footer}
+        </View>
+      ) : null}
     </>
   );
 
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: bg }} testID={testID}>
+      {background === 'bg' ? <PageWash /> : null}
       {keyboardAvoiding ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {content}

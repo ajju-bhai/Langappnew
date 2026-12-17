@@ -117,9 +117,9 @@ export default function WritingStudioScreen() {
       <Text variant="h3">{exercise.prompt}</Text>
       <Tabs
         items={[
-          { key: 'plan', label: 'Plan', icon: 'list' },
-          { key: 'write', label: 'Write', icon: 'pencil' },
-          { key: 'check', label: 'Check', icon: 'check-circle' },
+          { key: 'plan', label: 'Plan', icon: 'list', skill: 'vocabulary' },
+          { key: 'write', label: 'Write', icon: 'pencil', skill: 'writing' },
+          { key: 'check', label: 'Check', icon: 'check-circle', skill: 'reading' },
         ]}
         value={tab}
         onChange={(k) => setTab(k as TabKey)}

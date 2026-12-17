@@ -60,7 +60,7 @@ export function UnitCardView({ card, index, onOpen, onTestOut }: { card: UnitCar
           <Text variant="title" color={soon ? 'disabledText' : 'text'}>
             {unit.title}
           </Text>
-          <Text variant="bodySm" color={soon ? 'disabledText' : proTint ? proTint.fg : 'textMuted'} numberOfLines={2}>
+          <Text variant="bodySm" color={soon ? 'disabledText' : proTint ? proTint.fg : 'textMuted'}>
             {unit.description}
           </Text>
           <Text variant="caption" color={soon ? 'disabledText' : proTint ? proTint.fg : 'textMuted'}>

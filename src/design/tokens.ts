@@ -29,6 +29,7 @@ export const teal = {
   400: '#2DD4BF',
   600: '#0D9488',
   700: '#0F766E',
+  800: '#115E59',
   900: '#134E4A',
 } as const;
 
@@ -73,10 +74,11 @@ export const kidsPalette = {
 } as const;
 
 export const status = {
-  success: { light: '#15803D', dark: '#4ADE80' },
-  warning: { light: '#B45309', dark: '#FBBF24' },
-  danger: { light: '#D12020', dark: '#F87171' },
-  info: { light: '#2563EB', dark: '#60A5FA' },
+  // Light inks are one step darker than usual so they stay 4.5:1 on the tinted, colourful page backgrounds.
+  success: { light: '#166534', dark: '#4ADE80' },
+  warning: { light: '#92400E', dark: '#FBBF24' },
+  danger: { light: '#B91C1C', dark: '#F87171' },
+  info: { light: '#1D4ED8', dark: '#60A5FA' },
 } as const;
 
 export const amber = '#F59E0B';
@@ -143,13 +145,15 @@ export interface HeroGradient {
 }
 
 export const heroGradients: Record<Track, Record<Scheme, HeroGradient>> = {
+  // Adults: the track's own violet into magenta and a deep sunset orange.
   adult: {
-    light: { stops: ['#1E1B4B', '#4C1D95', '#6D28D9'], on: neutral[0], onMuted: '#E4DCFB', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
-    dark: { stops: ['#15123A', '#3B1677', '#6D28D9'], on: neutral[0], onMuted: '#DCD3F7', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.18)' },
+    light: { stops: ['#6D28D9', '#A21CAF', '#C2410C'], on: neutral[0], onMuted: '#FFF5FA', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#5B21B6', '#86198F', '#9A3412'], on: neutral[0], onMuted: '#FBE4F4', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
   },
+  // Young learners: the track's own teal into bright blue and violet.
   teen: {
-    light: { stops: ['#042F2E', '#115E59', '#0F766E'], on: neutral[0], onMuted: '#D3F1EE', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
-    dark: { stops: ['#03211F', '#0D4A46', '#155E75'], on: neutral[0], onMuted: '#CBEDEA', glass: 'rgba(255,255,255,0.10)', glassBorder: 'rgba(255,255,255,0.18)' },
+    light: { stops: ['#0F766E', '#1D4ED8', '#6D28D9'], on: neutral[0], onMuted: '#ECFEFF', glass: 'rgba(255,255,255,0.16)', glassBorder: 'rgba(255,255,255,0.28)' },
+    dark: { stops: ['#0F766E', '#1E40AF', '#5B21B6'], on: neutral[0], onMuted: '#E0F7FA', glass: 'rgba(255,255,255,0.12)', glassBorder: 'rgba(255,255,255,0.22)' },
   },
   // Kids: a warm sunset (orange, pink, purple) for the map greeting, Sounds and Rewards headers.
   kids: {
@@ -354,10 +358,57 @@ export interface LearnerColor {
 }
 
 export const learnerColors: Record<Track, Record<Scheme, LearnerColor>> = {
-  kids: { light: { accent: '#C2410C', container: '#FFEDD5' }, dark: { accent: '#FDBA74', container: '#3A2412' } },
-  teen: { light: { accent: teal[700], container: teal[100] }, dark: { accent: teal[300], container: '#0F2E2C' } },
+  kids: { light: { accent: '#9A3412', container: '#FFEDD5' }, dark: { accent: '#FDBA74', container: '#3A2412' } },
+  teen: { light: { accent: teal[800], container: teal[100] }, dark: { accent: teal[300], container: '#0F2E2C' } },
   adult: { light: { accent: violet[700], container: violet[100] }, dark: { accent: violet[300], container: '#2A1F4D' } },
 };
+
+/* ------------------------------------------------------------------ page colours */
+
+/**
+ * Every page sits on a soft, multi-colour wash (top-left to bottom-right) instead of plain grey or near-black. Each
+ * language, and each English track, has its own wash and a `hue` that tints cards, bars, inputs and borders so the
+ * whole screen reads in that colour family. Light washes stay pale enough for body text and status inks (>= 4.5:1);
+ * dark washes are deep colours, not black.
+ */
+export interface PageSpec {
+  /** Tints cards, bars, inputs, borders and skeletons. */
+  hue: string;
+  light: readonly [string, string, string];
+  dark: readonly [string, string, string];
+}
+
+export const pageSpecs = {
+  // English adults: the adult violet into pink and peach (the hero's violet, magenta and sunset orange).
+  'en-adult': { hue: violet[600], light: ['#EFE7FF', '#FBE8F5', '#FFEEDF'], dark: ['#22124A', '#33103F', '#341611'] },
+  // English young learners: the teen teal into sky blue and lilac.
+  'en-teen': { hue: teal[600], light: ['#DDF7F2', '#E3EDFF', '#EFE8FF'], dark: ['#062E2C', '#0D2150', '#22154D'] },
+  // Kids (every language): a pale sunset, cream to blush to lilac; deep plum at night.
+  kids: { hue: kidsPalette.berry, light: ['#FFF4E6', '#FFEEF4', '#F6EFFF'], dark: ['#26173D', '#33153A', '#2E1A16'] },
+  // French: blue to violet to raspberry.
+  fr: { hue: '#4F46E5', light: ['#E5ECFF', '#EEE7FF', '#FFE7EF'], dark: ['#0F1D4A', '#25124D', '#3B1028'] },
+  // Hindi: saffron to magenta to peacock.
+  hi: { hue: '#BE185D', light: ['#FFEEDB', '#FCE7F2', '#DCF3F5'], dark: ['#381B0A', '#3A0F2D', '#06303A'] },
+  // Tamil: temple red to plum to green.
+  ta: { hue: '#A21CAF', light: ['#FFE7E7', '#F7E6F8', '#DEF4EA'], dark: ['#3B0F12', '#31103A', '#062E1F'] },
+  // German: slate to red to gold.
+  de: { hue: '#B45309', light: ['#E2E7F8', '#FFE8E6', '#FFF3D4'], dark: ['#151B2E', '#381010', '#332507'] },
+  // Japanese: indigo blue to crimson to plum.
+  ja: { hue: '#BE123C', light: ['#E0EFFB', '#FFE6EC', '#F5E6F8'], dark: ['#0A2640', '#3B0F1C', '#2E103A'] },
+} as const satisfies Record<string, PageSpec>;
+export type PageKey = keyof typeof pageSpecs;
+
+/** Which page colours a learner gets: kids share one sunset, other languages their own, English teen and adult their track's. */
+export function pageKeyFor(track: Track, lang = 'en'): PageKey {
+  if (track === 'kids') return 'kids';
+  if (lang === 'fr' || lang === 'hi' || lang === 'ta' || lang === 'de' || lang === 'ja') return lang;
+  return track === 'teen' ? 'en-teen' : 'en-adult';
+}
+
+/** The page wash for a track, scheme and language. */
+export function pageWashFor(track: Track, scheme: Scheme, lang = 'en'): readonly [string, string, string] {
+  return pageSpecs[pageKeyFor(track, lang)][scheme];
+}
 
 /* ------------------------------------------------------------------ semantic roles */
 
@@ -367,6 +418,10 @@ export interface ColorRoles {
   surfaceAlt: string;
   /** Raised surface (elevated cards, sheets). */
   surfaceRaised: string;
+  /** Top header bar and bottom tab bar: a tint of the page colour so the chrome is never plain white or grey. */
+  bar: string;
+  /** Fill of text inputs and typing boxes. */
+  inputBg: string;
   border: string;
   /** Meets 3:1 against bg/surface; use for input outlines and control edges. */
   borderStrong: string;
@@ -464,7 +519,7 @@ export const trackAccents: Record<Track, Record<Scheme, Accent>> = {
       primaryPressed: teal[900],
       primaryContainer: teal[50],
       onPrimaryContainer: teal[900],
-      primaryText: teal[700],
+      primaryText: teal[800],
       secondary: violet[600],
       onSecondary: neutral[0],
       secondaryContainer: violet[100],
@@ -512,25 +567,53 @@ export const trackAccents: Record<Track, Record<Scheme, Accent>> = {
   },
 };
 
-function baseColors(scheme: Scheme, track: Track): Omit<ColorRoles, keyof Accent> {
+const DARK_BASE = neutral[950];
+const WHITE = neutral[0];
+
+function baseColors(scheme: Scheme, track: Track, lang: string): Omit<ColorRoles, keyof Accent> {
   const light = scheme === 'light';
   const kids = track === 'kids';
   const sc = statusContainers[scheme];
-  const bg = light ? (kids ? kidsPalette.cream : neutral[50]) : kids ? kidsPalette.bgDark : neutral[950];
-  const surface = light ? neutral[0] : kids ? kidsPalette.surfaceDark : neutral[900];
-  const surfaceAlt = light ? (kids ? kidsPalette.sunContainer : neutral[100]) : kids ? kidsPalette.surfaceAltDark : '#201E33';
+  const spec: PageSpec = pageSpecs[pageKeyFor(track, lang)];
+  const wash = spec[scheme];
+  const hue = spec.hue;
+  // Light: near-white cards with a hint of the page hue. Dark: deep coloured cards, never grey.
+  const tintL = (a: number) => blend(hue, WHITE, a);
+  const tintD = (a: number) => blend(hue, DARK_BASE, a);
+  const page = light
+    ? {
+        bg: wash[0],
+        surface: kids ? WHITE : tintL(0.06),
+        surfaceAlt: kids ? kidsPalette.sunContainer : tintL(0.12),
+        surfaceRaised: kids ? WHITE : tintL(0.03),
+        bar: tintL(kids ? 0.1 : 0.19),
+        inputBg: tintL(0.08),
+        border: kids ? kidsPalette.borderLight : tintL(0.26),
+        borderStrong: blend(hue, neutral[500], 0.4),
+        disabledBg: tintL(0.1),
+        skeleton: tintL(0.14),
+        skeletonHighlight: tintL(0.05),
+      }
+    : {
+        bg: wash[0],
+        surface: kids ? kidsPalette.surfaceDark : tintD(0.3),
+        surfaceAlt: kids ? kidsPalette.surfaceAltDark : tintD(0.4),
+        surfaceRaised: kids ? '#302A4C' : tintD(0.35),
+        bar: tintD(kids ? 0.27 : 0.33),
+        inputBg: tintD(kids ? 0.27 : 0.38),
+        border: kids ? kidsPalette.borderDark : tintD(0.58),
+        borderStrong: blend(blend(hue, WHITE, 0.45), DARK_BASE, 0.75),
+        disabledBg: tintD(0.2),
+        skeleton: tintD(0.24),
+        skeletonHighlight: tintD(0.36),
+      };
   return {
-    bg,
-    surface,
-    surfaceAlt,
-    surfaceRaised: light ? neutral[0] : kids ? '#302A4C' : '#1B1930',
-    border: light ? (kids ? kidsPalette.borderLight : neutral[200]) : kids ? kidsPalette.borderDark : '#2E2B45',
-    borderStrong: light ? neutral[450] : kids ? '#8C86B3' : neutral[750],
+    ...page,
     text: light ? neutral[900] : '#F3F2F8',
-    textMuted: light ? neutral[600] : '#A9A6BD',
+    textMuted: light ? neutral[600] : '#B1AEC6',
     textSubtle: light ? neutral[500] : neutral[400],
     overlay: light ? 'rgba(14,13,26,0.48)' : 'rgba(0,0,0,0.6)',
-    focus: violet[500],
+    focus: light ? violet[600] : violet[400],
     success: status.success[scheme],
     onSuccess: light ? neutral[0] : neutral[900],
     successContainer: sc.success.bg,
@@ -549,17 +632,15 @@ function baseColors(scheme: Scheme, track: Track): Omit<ColorRoles, keyof Accent
     onInfoContainer: sc.info.on,
     streak: amber,
     star: amber,
-    disabledBg: light ? neutral[100] : '#252238',
-    disabledText: light ? neutral[500] : neutral[400],
-    skeleton: light ? neutral[100] : '#252238',
-    skeletonHighlight: light ? neutral[50] : '#312D4A',
+    disabledText: light ? neutral[600] : neutral[400],
     white: neutral[0],
     black: '#000000',
   };
 }
 
-export function buildColors(track: Track, scheme: Scheme): ColorRoles {
-  return { ...baseColors(scheme, track), ...trackAccents[track][scheme] };
+/** All colour roles for a track and scheme. `lang` picks the page colours (each language has its own wash). */
+export function buildColors(track: Track, scheme: Scheme, lang = 'en'): ColorRoles {
+  return { ...baseColors(scheme, track, lang), ...trackAccents[track][scheme] };
 }
 
 /* ------------------------------------------------------------------ typography */
@@ -812,9 +893,11 @@ export interface Theme {
   minTarget: number;
   /** Hero banner gradient for this track and scheme (and language: French is more colourful). */
   hero: HeroGradient;
+  /** The page background wash, top-left to bottom-right (drawn by <PageWash>, used by <Screen>). */
+  wash: readonly [string, string, string];
   /** Language being learned ('en', 'fr'). */
   lang: string;
-  /** True for kids and for French: units and letters cycle through the candy colours. */
+  /** Units and letters cycle through the candy colours (every track and language). */
   colourful: boolean;
   /** Per-skill colour families for this scheme. */
   skills: Record<SkillKey, SkillColor>;
@@ -852,7 +935,7 @@ export function buildTheme({ track, scheme, textScale = 1, lang = 'en' }: BuildT
     isKids: kids,
     isDark: scheme === 'dark',
     textScale: scale,
-    colors: buildColors(track, scheme),
+    colors: buildColors(track, scheme, lang),
     type,
     fonts: kids
       ? { body: K.regular, bodyMedium: K.medium, bodyBold: K.bold, heading: K.extrabold, numeric: K.extrabold }
@@ -865,8 +948,9 @@ export function buildTheme({ track, scheme, textScale = 1, lang = 'en' }: BuildT
     a11y,
     minTarget: kids ? a11y.minTargetKids : a11y.minTarget,
     hero: heroFor(track, scheme, lang),
+    wash: pageWashFor(track, scheme, lang),
     lang,
-    colourful: kids || lang !== 'en',
+    colourful: true,
     skills: skillsFor(scheme),
     candy: candyFor(scheme),
   };

@@ -265,9 +265,11 @@ export function AnswerInput({ value, onChangeText, variant, locked, label, multi
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const { colors } = theme;
-  // Typed answers sit on a soft blue tint (sky for kids); right and wrong fill with their status containers.
-  const tint = useOptionTint(0, variant === 'kids');
-  const border = state === 'correct' ? colors.success : state === 'wrong' ? colors.danger : focused ? colors.focus : tint.edge;
+  // Typed answers sit on the soft writing tint (sky for kids) with a coloured edge that turns the track colour on focus;
+  // right and wrong fill with their status containers.
+  const optionTone = useOptionTint(0, variant === 'kids');
+  const tint = variant === 'kids' ? optionTone : { bg: theme.skills.writing.container, edge: theme.skills.writing.fg };
+  const border = state === 'correct' ? colors.success : state === 'wrong' ? colors.danger : focused ? (variant === 'kids' ? colors.focus : colors.primary) : tint.edge;
   const bg = state === 'correct' ? colors.successContainer : state === 'wrong' ? colors.dangerContainer : locked ? colors.disabledBg : tint.bg;
   return (
     <TextInput
