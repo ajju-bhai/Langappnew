@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { AppBar, ListItem, Avatar, Card, Chip, EmptyState, HeroSurface, Icon, IconBadge, IconButton, ProgressBar, Screen, SectionHeader, SegmentedControl, StatTile, Text, useTheme } from '../components/ui';
 import { useActivity, useContinue } from '@/state/hooks';
+import { useStreakCalendar } from '@/features/play/StreakCalendarSheet';
+import { playCopy } from '@/features/play/copy';
 import { t } from '@/i18n/ui.en';
 import { ActivityChart } from '../components/ActivityChart';
 import { ListSkeleton } from '../components/Skeletons';
@@ -18,6 +20,7 @@ const AVATAR_KEYWORDS = new Set(['owl', 'kid', 'initial', '']);
 export function ProfileScreen() {
   const theme = useTheme();
   const { loading, profile, info, progress, streakNow } = useLearn();
+  const calendar = useStreakCalendar();
   const nav = useLearnNav();
   const act = useActivity();
   const cont = useContinue();
@@ -93,7 +96,7 @@ export function ProfileScreen() {
       <Reveal index={1}>
         <SectionHeader title={copy.profile.stats} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
-          <StatTile label={copy.profile.streak} value={streakNow} unit={streakNow === 1 ? 'day' : 'days'} icon="flame" tone="streak" style={{ flexBasis: 140 }} />
+          <StatTile label={copy.profile.streak} value={streakNow} unit={streakNow === 1 ? 'day' : 'days'} icon="flame" tone="streak" style={{ flexBasis: 140 }} onPress={calendar.open} accessibilityHint={playCopy.pro.calendarHint} testID="profile-streak" />
           <StatTile label={copy.profile.xp} value={progress.xp} unit="XP" icon="star" tone="warning" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.words} value={progress.wordsKnown.length} icon="vocabulary" tone="vocabulary" style={{ flexBasis: 140 }} />
           <StatTile label={copy.profile.lessons} value={lessonsDone} icon="check-circle" tone="success" style={{ flexBasis: 140 }} />
@@ -177,6 +180,7 @@ export function ProfileScreen() {
           </View>
         )}
       </Reveal>
+      {calendar.ui}
     </Screen>
   );
 }

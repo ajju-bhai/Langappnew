@@ -1,10 +1,13 @@
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import { HeroSurface, ProgressBar, Screen, Text } from '../../components';
+import { HeroSurface, PressableScale, ProgressBar, Screen, Text } from '../../components';
 import { useTheme } from '../../design/theme';
 import { candyAt } from '../../design/tokens';
 import { Icon, type IconName } from '../../icons/Icon';
 import { useProgress } from '../../state/hooks';
+import { playCopy } from '../play/copy';
+import { QuestsCard } from '../play/QuestsCard';
+import { useStreakCalendar } from '../play/StreakCalendarSheet';
 import { kidsCopy as copy } from './copy';
 import { KidsPicture } from './KidsPicture';
 import { CandyBubble } from './parts';
@@ -14,21 +17,30 @@ const COLUMNS = 3;
 const GAP = 12;
 
 /** One count on the rewards header (stars, streak, stickers). */
-function HeroStat({ icon, iconColor, value, label }: { icon: IconName; iconColor: string; value: string; label: string }) {
+function HeroStat({ icon, iconColor, value, label, onPress, hint, testID }: { icon: IconName; iconColor: string; value: string; label: string; onPress?: () => void; hint?: string; testID?: string }) {
   const theme = useTheme();
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${value} ${label}`}
-      style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: theme.spacing.md, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder }}
-    >
+  const box = { flex: 1, alignItems: 'center' as const, gap: 2, minHeight: theme.minTarget, paddingVertical: theme.spacing.md, paddingHorizontal: 2, borderRadius: theme.radius.md, backgroundColor: theme.hero.glass, borderWidth: 2, borderColor: theme.hero.glassBorder };
+  const body = (
+    <>
       <Icon name={icon} size={30} color={iconColor} />
       <Text variant="stat" color={theme.hero.on}>
         {value}
       </Text>
-      <Text variant="caption" color={theme.hero.onMuted} align="center" numberOfLines={1}>
+      <Text variant="caption" color={theme.hero.onMuted} align="center" numberOfLines={2}>
         {label}
       </Text>
+    </>
+  );
+  if (onPress) {
+    return (
+      <PressableScale accessibilityRole="button" accessibilityLabel={`${value} ${label}`} accessibilityHint={hint} onPress={onPress} style={box} testID={testID}>
+        {body}
+      </PressableScale>
+    );
+  }
+  return (
+    <View accessible accessibilityLabel={`${value} ${label}`} style={box}>
+      {body}
     </View>
   );
 }
@@ -42,6 +54,7 @@ export function RewardsScreen() {
   const cell = Math.floor((usable - GAP * (COLUMNS - 1)) / COLUMNS);
   const pic = Math.min(88, cell - 24);
   const berry = theme.candy.berry;
+  const calendar = useStreakCalendar();
 
   return (
     <Screen edges={['top', 'left', 'right']} gap={theme.spacing.base}>
@@ -61,10 +74,12 @@ export function RewardsScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
           <HeroStat icon="star" iconColor={theme.colors.star} value={`${progress.stars}`} label={copy.stars} />
-          <HeroStat icon="flame" iconColor={streakNow > 0 ? theme.colors.streak : theme.hero.onMuted} value={`${streakNow}`} label={copy.streak} />
+          <HeroStat icon="flame" iconColor={streakNow > 0 ? theme.colors.streak : theme.hero.onMuted} value={`${streakNow}`} label={copy.streak} onPress={calendar.open} hint={playCopy.kids.calendarHint} testID="kids-rewards-streak" />
           <HeroStat icon="sticker" iconColor={theme.hero.on} value={`${owned}`} label={copy.stickers} />
         </View>
       </HeroSurface>
+
+      <QuestsCard />
 
       <View style={{ gap: theme.spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
@@ -128,6 +143,7 @@ export function RewardsScreen() {
           );
         })}
       </View>
+      {calendar.ui}
     </Screen>
   );
 }

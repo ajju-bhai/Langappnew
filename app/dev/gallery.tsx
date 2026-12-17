@@ -41,6 +41,12 @@ import {
 } from '@/components';
 import { Icon, ICONS, type IconName } from '@/icons/Icon';
 import type { PictureTint } from '@/design/tokens';
+import { emptyProgress, localDay, streakStatus, type Progress } from '@/core/engine/progress';
+import { streakCalendar } from '@/core/play/calendar';
+import type { QuestRow } from '@/core/play/quests';
+import { StreakCalendarBody } from '@/features/play/StreakCalendarSheet';
+import { QuestsView } from '@/features/play/QuestsCard';
+import { ChestButton, ChestRewardSheet } from '@/features/play/ChestButton';
 
 /** Dev-only component gallery. Open /dev/gallery in a development build. Renders nothing in release builds. */
 export default function GalleryRoute() {
@@ -87,6 +93,46 @@ function Row({ children }: { children: React.ReactNode }) {
 
 const TINTS: PictureTint[] = ['violet', 'teal', 'sun', 'sky', 'grass', 'berry', 'rose', 'amber'];
 const EMOJI = ['\u{1F34E}', '\u{1F431}', '\u{1F436}', '\u{1F41F}', '\u{1F98A}', '\u{1F43B}', '\u{1F33F}', '\u{2600}\u{FE0F}'];
+
+/** Sample data for the play pieces: a 6-day streak with one frozen day, one freeze held. */
+function samplePlay(): { progress: Progress; now: number } {
+  const now = Date.now();
+  const today = localDay(now, 0);
+  const activity: Progress['activity'] = {};
+  for (const d of [1, 2, 4, 5, 6]) activity[String(today - d)] = { xp: 20, lessons: 1, minutes: 6 };
+  return { progress: { ...emptyProgress(), streak: { count: 6, lastDayUTC: today - 1 }, freezes: 1, frozenDays: [today - 3], bestStreak: 9, activity }, now };
+}
+
+const SAMPLE_QUESTS: QuestRow[] = [
+  { kind: 'lessons', target: 2, value: 2, done: true },
+  { kind: 'spell', target: 5, value: 3, done: false },
+  { kind: 'perfect', target: 1, value: 0, done: false },
+];
+
+function PlayBlock() {
+  const theme = useTheme();
+  const [offset, setOffset] = useState(0);
+  const [opened, setOpened] = useState(false);
+  const { progress, now } = React.useMemo(samplePlay, []);
+  const d = new Date(now);
+  const m = d.getUTCFullYear() * 12 + d.getUTCMonth() - offset;
+  const year = Math.floor(m / 12);
+  const month0 = m % 12;
+  const kids = theme.isKids;
+  return (
+    <>
+      <Block title="Streak calendar">
+        <StreakCalendarBody status={streakStatus(progress, now, 0)} weeks={streakCalendar(progress, year, month0, now, 0)} year={year} month0={month0} offset={offset} onOffset={setOffset} />
+      </Block>
+      <Block title="Daily quests and chest">
+        <QuestsView rows={SAMPLE_QUESTS} doneCount={1} chest="locked" reward={{ freeze: true, bonusXp: 0, ...(kids ? { stickerId: 'sticker-sun' } : {}) }} onOpenChest={() => undefined} />
+        <ChestButton state="ready" reward={{ freeze: false, bonusXp: 20 }} onOpen={() => setOpened(true)} />
+        <ChestButton state="claimed" reward={{ freeze: false, bonusXp: 20 }} onOpen={() => undefined} />
+        <ChestRewardSheet reward={opened ? { freeze: true, bonusXp: 0, ...(kids ? { stickerId: 'sticker-sun' } : {}) } : null} onClose={() => setOpened(false)} />
+      </Block>
+    </>
+  );
+}
 
 function GalleryBody({ track, setTrack, scheme, setScheme, scale, setScale }: BodyProps) {
   const theme = useTheme();
@@ -267,6 +313,8 @@ function GalleryBody({ track, setTrack, scheme, setScheme, scale, setScale }: Bo
           <Button label="Toast" variant="secondary" size="sm" onPress={() => toast.show({ message: 'Saved your progress', actionLabel: 'Undo', onAction: () => undefined })} />
         </Row>
       </Block>
+
+      <PlayBlock />
 
       <Block title="Loading and empty">
         <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>

@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../design/theme';
 import { Icon, type IconName } from '../icons/Icon';
 import { IconBadge } from './IconBadge';
+import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export interface StatTileProps {
@@ -12,18 +13,42 @@ export interface StatTileProps {
   icon?: IconName;
   tone?: 'primary' | 'success' | 'warning' | 'info' | 'streak' | 'secondary' | 'vocabulary' | 'grammar' | 'listening' | 'speaking' | 'reading' | 'writing';
   style?: StyleProp<ViewStyle>;
+  /** Makes the tile a button (e.g. the streak tile opens the streak calendar). */
+  onPress?: () => void;
+  accessibilityHint?: string;
+  testID?: string;
 }
 
-export function StatTile({ label, value, unit, icon, tone = 'primary', style }: StatTileProps) {
+/** A plain View, or a PressableScale button when `onPress` is set. */
+function TileRoot({ onPress, accessibilityHint, label, style, testID, children }: { onPress?: () => void; accessibilityHint?: string; label: string; style: StyleProp<ViewStyle>; testID?: string; children: React.ReactNode }) {
+  if (onPress) {
+    return (
+      <PressableScale accessibilityRole="button" accessibilityLabel={label} accessibilityHint={accessibilityHint} onPress={onPress} style={style} testID={testID}>
+        {children}
+      </PressableScale>
+    );
+  }
+  return (
+    <View accessible accessibilityLabel={label} style={style} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
+export function StatTile({ label, value, unit, icon, tone = 'primary', style, onPress, accessibilityHint, testID }: StatTileProps) {
   const theme = useTheme();
   const { colors } = theme;
+  const a11y = `${label}: ${value}${unit ? ` ${unit}` : ''}`;
+  const minHeight = onPress ? theme.minTarget : undefined;
   if (!theme.isKids) {
     return (
-      <View
-        accessible
-        accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
+      <TileRoot
+        onPress={onPress}
+        accessibilityHint={accessibilityHint}
+        label={a11y}
+        testID={testID}
         style={[
-          { flex: 1, minWidth: 140, flexDirection: 'row', alignItems: 'center', padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: theme.spacing.md, ...theme.elevation.e1 },
+          { flex: 1, minWidth: 140, minHeight, flexDirection: 'row', alignItems: 'center', padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: theme.spacing.md, ...theme.elevation.e1 },
           style,
         ]}
       >
@@ -41,15 +66,18 @@ export function StatTile({ label, value, unit, icon, tone = 'primary', style }: 
             {label}
           </Text>
         </View>
-      </View>
+        {onPress ? <Icon name="chevron" size={20} color="textSubtle" /> : null}
+      </TileRoot>
     );
   }
   const accent = tone === 'streak' ? colors.streak : tone === 'primary' ? colors.primaryText : tone in colors ? colors[tone as 'success'] : colors.primaryText;
   return (
-    <View
-      accessible
-      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
-      style={[{ flex: 1, minWidth: 120, padding: theme.spacing.base, borderRadius: theme.radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: theme.spacing.xs }, style]}
+    <TileRoot
+      onPress={onPress}
+      accessibilityHint={accessibilityHint}
+      label={a11y}
+      testID={testID}
+      style={[{ flex: 1, minWidth: 120, minHeight, padding: theme.spacing.base, borderRadius: theme.radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: theme.spacing.xs }, style]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
         {icon ? <Icon name={icon} size={18} color={accent} /> : null}
@@ -65,6 +93,6 @@ export function StatTile({ label, value, unit, icon, tone = 'primary', style }: 
           </Text>
         ) : null}
       </View>
-    </View>
+    </TileRoot>
   );
 }

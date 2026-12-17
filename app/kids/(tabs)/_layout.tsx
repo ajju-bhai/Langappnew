@@ -6,9 +6,11 @@ import { TabLabel } from '@/components';
 import { useTheme } from '@/design/theme';
 import { Icon, type IconName } from '@/icons/Icon';
 import { kidsCopy as copy } from '@/features/kids/copy';
+import { playCopy } from '@/features/play/copy';
+import { useDailyQuests } from '@/state/hooks';
 
 /** The active tab sits on a sunny pill so a child can see where they are at a glance. */
-function KidsTabIcon({ name, color, focused }: { name: IconName; color: string; focused: boolean }) {
+function KidsTabIcon({ name, color, focused, dot = false }: { name: IconName; color: string; focused: boolean; dot?: boolean }) {
   const theme = useTheme();
   return (
     <View
@@ -24,6 +26,12 @@ function KidsTabIcon({ name, color, focused }: { name: IconName; color: string; 
       }}
     >
       <Icon name={name} size={30} color={focused ? theme.colors.onPrimaryContainer : color} />
+      {dot ? (
+        <View
+          testID="kids-tab-dot"
+          style={{ position: 'absolute', top: -2, right: 8, width: 14, height: 14, borderRadius: 7, backgroundColor: theme.colors.danger, borderWidth: 2, borderColor: theme.colors.surface }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -33,6 +41,9 @@ export default function KidsTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  // A dot on Prizes while today's quest chest waits to be opened.
+  const chestReady = useDailyQuests().chest === 'ready';
+  const prizesLabel = chestReady ? `${copy.tabRewards}, ${playCopy.kids.tabChestReady}` : copy.tabRewards;
   return (
     <Tabs
       screenOptions={{
@@ -57,7 +68,7 @@ export default function KidsTabs() {
     >
       <Tabs.Screen name="index" options={{ title: copy.tabMap, tabBarAccessibilityLabel: copy.tabMap, tabBarIcon: ({ color, focused }) => <KidsTabIcon name="map" color={color} focused={focused} /> }} />
       <Tabs.Screen name="sounds" options={{ title: copy.tabSounds, tabBarAccessibilityLabel: copy.tabSounds, tabBarIcon: ({ color, focused }) => <KidsTabIcon name="phonics" color={color} focused={focused} /> }} />
-      <Tabs.Screen name="rewards" options={{ title: copy.tabRewards, tabBarAccessibilityLabel: copy.tabRewards, tabBarIcon: ({ color, focused }) => <KidsTabIcon name="trophy" color={color} focused={focused} /> }} />
+      <Tabs.Screen name="rewards" options={{ title: copy.tabRewards, tabBarAccessibilityLabel: prizesLabel, tabBarIcon: ({ color, focused }) => <KidsTabIcon name="trophy" color={color} focused={focused} dot={chestReady} /> }} />
       <Tabs.Screen
         name="grownups"
         options={{ title: copy.tabGrownups, tabBarAccessibilityLabel: copy.tabGrownups, tabBarIcon: ({ color, focused }) => <KidsTabIcon name="parent" color={color} focused={focused} /> }}

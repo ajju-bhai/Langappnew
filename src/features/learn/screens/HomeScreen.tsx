@@ -1,7 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { AppBar, Button, Card, EmptyState, HeroPill, HeroSurface, Icon, IconBadge, IconButton, LessonRow, ProgressBar, Screen, SectionHeader, Text, useTheme, Chip } from '../components/ui';
-import { useActivity, useContinue, useCourseSrs, useTesterMode } from '@/state/hooks';
+import { useActivity, useContinue, useCourseSrs, useStreak, useTesterMode } from '@/state/hooks';
+import { useStreakCalendar } from '@/features/play/StreakCalendarSheet';
+import { QuestsCard } from '@/features/play/QuestsCard';
 import { TesterChip } from '@/features/tester/TesterChip';
 import { useRouter } from 'expo-router';
 import { metWords, unitCompletion } from '@/core';
@@ -30,6 +32,8 @@ export function HomeScreen() {
   const { unlockOptions } = useTesterMode();
   const router = useRouter();
   const languages = useLanguages();
+  const streak = useStreak();
+  const calendar = useStreakCalendar();
   const langs = React.useMemo(() => (profile ? learnerLanguages(profile, progress) : []), [profile, progress]);
   const nowLang = langs.find((l) => l.current);
   const learningCount = splitLanguages(langs).learning.length;
@@ -134,7 +138,11 @@ export function HomeScreen() {
 
       <Reveal index={idx++} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.layout.cardGap }}>
         <GoalCard minutes={act.goal.minutes} goal={act.goal.goal} ratio={act.goal.ratio} reached={act.goal.reached} xp={act.today.xp} />
-        <StreakCard days={streakNow} practisedToday={act.today.minutes > 0 || act.today.lessons > 0} />
+        <StreakCard days={streakNow} practisedToday={streak.status.practisedToday} freezes={streak.status.freezes} onPress={calendar.open} />
+      </Reveal>
+
+      <Reveal index={idx++}>
+        <QuestsCard />
       </Reveal>
 
       {cards.length > 0 ? (
@@ -204,6 +212,7 @@ export function HomeScreen() {
       ) : null}
       {sheet}
       {languages.ui}
+      {calendar.ui}
     </Screen>
   );
 }

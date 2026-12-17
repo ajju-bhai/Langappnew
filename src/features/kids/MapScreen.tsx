@@ -12,7 +12,9 @@ import { LanguagePill, useLanguages } from '../profiles/LanguagesSheet';
 import { useLearnerSwitcher } from '../profiles/LearnerSwitcher';
 import { avatarEmoji } from '../profiles/logic/learners';
 import { learnerLanguages, splitLanguages } from '../profiles/logic/languages';
-import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useSpelling, useTestOuts, useTesterMode } from '../../state/hooks';
+import { useActiveProfile, useCoursePath, useLessonAccess, useParental, useProgress, useSpelling, useStreak, useTestOuts, useTesterMode } from '../../state/hooks';
+import { playCopy } from '../play/copy';
+import { useStreakCalendar } from '../play/StreakCalendarSheet';
 import { TesterChip } from '../tester/TesterChip';
 import { testerCopy } from '../tester/copy';
 import { levelPickerOptions } from '../tester/logic/panel';
@@ -96,6 +98,9 @@ export function MapScreen() {
   const path = useCoursePath();
   const { progress, streakNow } = useProgress();
   const spelling = useSpelling();
+  const calendar = useStreakCalendar();
+  const shields = useStreak().status.freezes;
+  const play = playCopy.kids;
   const languages = useLanguages();
   const switcher = useLearnerSwitcher();
   const langs = useMemo(() => (profile ? learnerLanguages(profile, progress) : []), [profile, progress]);
@@ -288,16 +293,33 @@ export function MapScreen() {
             </View>
           </PressableScale>
           <KidsStatPill compact icon="star" value={progress.stars} label={`${progress.stars} ${copy.stars}`} bg={theme.colors.warningContainer} edge={theme.colors.star} ink={theme.colors.onWarningContainer} iconColor={theme.colors.star} />
-          <KidsStatPill
-            compact
-            icon="flame"
-            value={streakNow}
-            label={`${streakNow} ${copy.streak}`}
-            bg={theme.candy.rose.container}
-            edge={streakNow > 0 ? theme.colors.streak : theme.colors.border}
-            ink={theme.candy.rose.onContainer}
-            iconColor={streakNow > 0 ? theme.colors.streak : theme.colors.textSubtle}
-          />
+          <PressableScale
+            onPress={calendar.open}
+            testID="kids-streak"
+            accessibilityRole="button"
+            accessibilityLabel={`${streakNow} ${copy.streak}. ${shields > 0 ? play.freezes(shields) : play.freezesNone}`}
+            accessibilityHint={play.calendarHint}
+            hitSlop={{ top: (theme.minTarget - 48) / 2, bottom: (theme.minTarget - 48) / 2, left: 4, right: 4 }}
+            style={{ minHeight: 48, justifyContent: 'center' }}
+          >
+            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <KidsStatPill
+                compact
+                icon="flame"
+                value={streakNow}
+                label={`${streakNow} ${copy.streak}`}
+                bg={theme.candy.rose.container}
+                edge={streakNow > 0 ? theme.colors.streak : theme.colors.border}
+                ink={theme.candy.rose.onContainer}
+                iconColor={streakNow > 0 ? theme.colors.streak : theme.colors.textSubtle}
+              />
+              {shields > 0 ? (
+                <View style={{ position: 'absolute', right: -4, top: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: theme.candy.sky.container, borderWidth: 2, borderColor: theme.candy.sky.edge, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="shield" size={11} color={theme.candy.sky.onContainer} />
+                </View>
+              ) : null}
+            </View>
+          </PressableScale>
         </View>
       }
     >
@@ -484,6 +506,7 @@ export function MapScreen() {
       </BottomSheet>
       {languages.ui}
       {switcher.ui}
+      {calendar.ui}
     </Screen>
   );
 }

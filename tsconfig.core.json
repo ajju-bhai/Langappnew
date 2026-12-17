@@ -33,6 +33,8 @@
     "src/features/profiles/logic",
     "src/features/spelling/logic",
     "src/features/tester/logic",
+    "src/features/play/logic",
+    "src/features/play/copy.ts",
     "src/icons/names.ts",
     "tests"
   ]

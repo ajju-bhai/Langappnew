@@ -8,6 +8,7 @@ import { copy } from '@/exercises/copy';
 import { describeExercise } from '@/exercises/logic/flow';
 import { findExercise } from '@/exercises/logic/find';
 import { useActiveProfile, useCourse, useProgress } from '@/state/hooks';
+import { milestoneBanner } from '@/features/play/logic';
 
 const num = (v: string | string[] | undefined, fallback = 0): number => {
   const n = Number(Array.isArray(v) ? v[0] : v);
@@ -69,6 +70,8 @@ export default function LessonResultsRoute() {
   }, [info, params.mistakes]);
 
   const next = info && lessonId ? lessonAfter(info.course, lessonId) : undefined;
+  // "7-day streak!" when this lesson moved the streak past a milestone.
+  const milestone = useMemo(() => milestoneBanner(str(params.prevStreak) || undefined, streakNow, kids), [params.prevStreak, streakNow, kids]);
 
   if (!info || !lessonId) {
     return (
@@ -87,6 +90,7 @@ export default function LessonResultsRoute() {
       total={num(params.total)}
       mistakes={mistakes}
       streak={streakNow}
+      banner={milestone}
       sticker={sticker ? { label: sticker.label, imageId: sticker.imageId } : undefined}
       primary={next ? { label: copy.results.next, onPress: () => router.replace({ pathname: '/lesson/[lessonId]', params: { lessonId: next.lessonId } }) } : { label: kids ? copy.results.backKids : copy.results.back, onPress: () => router.replace(home) }}
       secondary={next ? { label: kids ? copy.results.backKids : copy.results.back, onPress: () => router.replace(home) } : undefined}
